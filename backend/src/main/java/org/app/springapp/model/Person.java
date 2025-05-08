@@ -10,6 +10,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -35,13 +36,23 @@ public class Person {
 
     @NotBlank
     private String password;
-    List<String> clientIds;
 
-    public Person(String lastName, String email, String firstName,String password) {
-        this.lastName = lastName;
-        this.email = email;
+    private List<String> clientIds = new ArrayList<>();
+
+
+
+    public Person(String firstName, String lastName,LocalDate dateOfBirth,String gender, String email,String role, String password) {
         this.firstName = firstName;
+        this.lastName = lastName;
+        this.dateOfBirth = dateOfBirth;
+        this.gender = gender;
+        this.email = email;
+        this.role = role;
         this.password = password;
+
+        if(role.equalsIgnoreCase("Dietetic")){
+            clientIds = new ArrayList<>();
+        }
     }
 
 

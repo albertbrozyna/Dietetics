@@ -16,6 +16,10 @@ public class PersonService {
         this.personRepository = personRepository;
     }
 
+    public Optional<Person> getPersonById(String id) {
+        return personRepository.findById(id);
+    }
+
     public List<Person> getAllPersons() {
         return personRepository.findAll();
     }
@@ -29,7 +33,7 @@ public class PersonService {
     }
 
     public Optional<Person> getPersonByEmail(String email) {
-        return Optional.ofNullable(personRepository.findByEmail(email));
+        return personRepository.findByEmail(email);
     }
 
     public Person savePerson(Person person) {
@@ -45,4 +49,9 @@ public class PersonService {
             throw new IllegalArgumentException("Person with id " + id + " does not exist");
         }
     }
+
+    public void deleteAllPersons(){
+        personRepository.deleteAll();
+    }
+
 }

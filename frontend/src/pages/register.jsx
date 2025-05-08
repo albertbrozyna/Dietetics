@@ -33,11 +33,11 @@ function Register() {
         const userData = {
             firstName: name,
             lastName: lastName,
-            email: email,
-            password: password,
             dateOfBirth: dateOfBirth,
             gender: gender,
-            role: role
+            email: email,
+            role: role,
+            password: password
         };
 
         try {
