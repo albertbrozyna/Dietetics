@@ -1,18 +1,41 @@
 package org.app.springapp.model;
 
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotBlank;
+import lombok.Builder;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.time.LocalDate;
+import java.util.List;
+
 
 @Document(collection = "persons")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Person {
 
     @Id
     private String id;
+    @NotBlank
     private String firstName;
+    @NotBlank
     private String lastName;
+    private LocalDate dateOfBirth;
+    private String gender;
+    @Email
+    @NotBlank
     private String email;
+    private String role;
+
+    @NotBlank
     private String password;
+    List<String> clientIds;
 
     public Person(String lastName, String email, String firstName,String password) {
         this.lastName = lastName;
@@ -21,48 +44,7 @@ public class Person {
         this.password = password;
     }
 
-    public Person(String email,String password){
-        this.email = email;
-        this.password = password;
-    }
 
-    public Person(){
 
-    }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
 }

@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import UserProfile from './UserProfile.jsx';  
-import LogoutButton from './LogoutButton';  
-import AddPostForm from './AddPostForm.jsx';
+import UserProfile from '../features/blog/UserProfile.jsx';  
+import LogoutButton from '../features/blog/LogoutButton.jsx';    
+import AddPostForm from '../features/blog/AddPostForm.jsx';  
 import axios from "axios";
 import { useState, useEffect } from 'react';
-import { POST_BASE_URL } from "./config";
+import { POST_BASE_URL } from "../config.js";
 
 export default function Blog() {
   const navigate = useNavigate();

@@ -1,11 +1,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css'
-import Register from './register.jsx';
+import Register from './pages/register.jsx';
 import { Route,Routes,BrowserRouter } from 'react-router-dom';
-import Login from './login.jsx';
-import Blog from './blog.jsx';
-import ProtectedRoute from './ProtectedRoute.jsx';
+import Login from './pages/login.jsx';
+import Blog from './pages/blog.jsx';
+import ProtectedRoute from './routes/ProtectedRoute.jsx';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
