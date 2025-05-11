@@ -9,20 +9,26 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/person")
+@RequestMapping("person")
 public class PersonController {
 
-    private final PersonService personService;
+    private PersonService personService;
+
 
     public PersonController(PersonService personService) {
         this.personService = personService;
     }
 
     @GetMapping("/persons")
-    public List<Person>getAllPersons(){
+    public List<Person> getAllPersons() {
         return personService.getAllPersons();
     }
 
+    @PostMapping("/deleteall")
+    public ResponseEntity<String> deleteAll() {
+        personService.deleteAllPersons();
+        return ResponseEntity.status(HttpStatus.OK).body("All persons deleted successfully");
+    }
 
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody Person person) {
@@ -53,5 +59,4 @@ public class PersonController {
         }
         return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
     }
-
 }
