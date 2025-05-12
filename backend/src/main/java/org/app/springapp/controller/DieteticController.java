@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/person")
+@RequestMapping("/dietetic")
 public class DieteticController {
 
     private final DieteticService dieteticService;

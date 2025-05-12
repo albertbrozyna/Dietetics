@@ -1,5 +1,7 @@
 package org.app.springapp.controller;
 
+import org.app.springapp.dto.ApiResponse;
+import org.app.springapp.dto.UserResponse;
 import org.app.springapp.model.Person;
 import org.app.springapp.service.PersonService;
 import org.springframework.http.HttpStatus;
@@ -13,7 +15,6 @@ import java.util.List;
 public class PersonController {
 
     private PersonService personService;
-
 
     public PersonController(PersonService personService) {
         this.personService = personService;
@@ -31,19 +32,12 @@ public class PersonController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@RequestBody Person person) {
-
-        //Checking if user exists
-        if (personService.getPersonByEmail(person.getEmail()).isPresent()) {
-            return new ResponseEntity<>("Error: Email is already in use", HttpStatus.CONFLICT);
-        }
-
-        //Adding person to database
+    public ResponseEntity<UserResponse> registerPerson(@RequestBody Person person) {
         try {
-            personService.savePerson(person);
-            return new ResponseEntity<>("User registered successfully!", HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity<>("Error: " + e.getMessage(), HttpStatus.BAD_REQUEST);
+            Person saved = personService.savePerson(person);
+            return ResponseEntity.ok(new UserResponse(person.getFirstName(), person.getLastName(), person.getId()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 

@@ -48,7 +48,7 @@ function Login() {
 
     return (
         <Container fluid className="m-0 p-0">
-            <TopLoginRegisterBar />
+            <TopLoginRegisterBar activeButton={""}/>
 
             <Container
                 fluid
