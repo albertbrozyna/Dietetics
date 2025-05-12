@@ -8,12 +8,13 @@ import Blog from './pages/blog.jsx';
 import AddClient from './pages/addClient.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AddPostForm from './features/blog/AddPostForm.jsx';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AddClient />} />
+        <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/blog" element={<ProtectedRoute element={<Blog />} />} />
       </Routes>
