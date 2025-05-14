@@ -31,7 +31,7 @@ public class Person {
     @Email
     @NotBlank
     private String email;
-    private String role;
+    private Role role;
 
     @NotBlank
     private String password;
