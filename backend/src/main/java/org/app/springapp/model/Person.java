@@ -20,7 +20,6 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class Person {
-
     @Id
     private String id;
     @NotBlank
@@ -32,14 +31,12 @@ public class Person {
     @Email
     @NotBlank
     private String email;
-    private String role;
+    private Role role;
 
     @NotBlank
     private String password;
 
     private List<String> clientIds = new ArrayList<>();
-
-
 
     public Person(String firstName, String lastName,LocalDate dateOfBirth,String gender, String email,String role, String password) {
         this.firstName = firstName;

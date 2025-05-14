@@ -1,5 +1,6 @@
 package org.app.springapp.service;
 
+import org.app.springapp.exception.PersonAlreadyExistsException;
 import org.app.springapp.model.Person;
 import org.app.springapp.repository.PersonRepository;
 import org.springframework.stereotype.Service;
@@ -36,9 +37,18 @@ public class PersonService {
         return personRepository.findByEmail(email);
     }
 
+    public long countRecords(){
+        return personRepository.count();
+    }
+
     public Person savePerson(Person person) {
         Optional<Person> existingPerson = getPersonByEmail(person.getEmail());
-        return existingPerson.orElseGet(() -> personRepository.save(person));
+
+        if (existingPerson.isPresent()) {
+            throw new PersonAlreadyExistsException("This email is already registered.");
+        }
+
+        return personRepository.save(person);
     }
 
     public void deletePerson(String id) {

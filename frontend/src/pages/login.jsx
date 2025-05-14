@@ -2,13 +2,18 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config";
 import axios from "axios";
+import 'bootstrap/dist/css/bootstrap.min.css';
+import TopLoginRegisterBar from '../components/TopLoginRegisterBar';
+import { Container, Button } from 'react-bootstrap';
+import colors from "../constans/colors";
+import theme from "../constans/theme";
 
 function Login() {
     const navigate = useNavigate();
 
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
-    const [message, setMessage] = useState("")
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [message, setMessage] = useState("");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -21,12 +26,12 @@ function Login() {
 
             if (response) {
                 localStorage.setItem("user", JSON.stringify(response.data));
-                setMessage("User logged succesfully.")
+                setMessage("User logged successfully.");
                 setTimeout(() => {
                     navigate("/blog");
-                }, 2000)
+                }, 2000);
             } else {
-                setMessage("Email or password is incorrect.")
+                setMessage("Email or password is incorrect.");
             }
         } catch (error) {
             if (error.response) {
@@ -38,64 +43,156 @@ function Login() {
     };
 
     const handleRegister = () => {
-        navigate("/register")
-    }
-
+        navigate("/register");
+    };
 
     return (
+        <Container fluid className="m-0 p-0">
+            <TopLoginRegisterBar activeButton={""}/>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ paddingTop: "50px" }}>
-                <h1 style={{ textAlign: "center" }}>Logowanie</h1><br />
+            <Container
+                fluid
+                className="d-flex justify-content-center align-items-center"
+                style={{
+                    minHeight: "100vh",
+                    backgroundImage: 'url("/images/Login_bg.png")',
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    backgroundRepeat: "no-repeat",
+                }}
+            >
+                <div
+                    style={{
+                        backgroundColor: "white",
+                        width: "35%",
+                        borderRadius: theme.borderRadius.regular,
+                        padding: "30px",
+                    }}
+                >
+                    <h1
+                        style={{
+                            textAlign: "center",
+                            color: colors.primary_green,
+                            fontWeight: "bold",
+                            marginBottom: "20px",
+                        }}
+                    >
+                        Logowanie
+                    </h1>
 
+                    <form onSubmit={handleSubmit}>
+                        <div
+                            style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                justifyContent: "center",
+                                marginBottom: "20px",
+                            }}
+                        >
+                            <label>Email</label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                style={{
+                                    padding: "10px",
+                                    borderRadius: theme.borderRadius.medium,
+                                    border: `1px solid black`,
+                                    backgroundColor:theme.colors.primary_lightgray,
+                                }}
+                            />
+                        </div>
 
-                <form onSubmit={handleSubmit}>
-                    <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                        <label>Email</label>
-                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                        <div
+                            style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                justifyContent: "center",
+                                marginBottom: "20px",
+                            }}
+                        >
+                            <label>Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                style={{
+                                    padding: "10px",
+                                    borderRadius: theme.borderRadius.medium,
+                                    border: `1px solid black`,
+                                    backgroundColor:theme.colors.primary_lightgray,
+                                }}
+                            />
+                        </div>
+
+                        <div
+                            style={{
+                                display: "flex",
+                                justifyContent: "center",
+                                marginBottom: "20px",
+                            }}
+                        >
+                            <Button
+                                type="submit"
+                                style={{
+                                    backgroundColor: colors.primary_green,
+                                    color: "white",
+                                    width: "100%",
+                                    padding: "12px",
+                                    borderRadius: theme.borderRadius.medium,
+                                    fontWeight: "bold",
+                                }}
+                            >
+                                Login
+                            </Button>
+                        </div>
+                    </form>
+
+                    <div
+                        style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            marginTop: "20px",
+                        }}
+                    >
+                        <p style={{ color: "blue" }}>{message}</p>
                     </div>
 
-                    <div style={{ marginTop: "10px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                        <label>Password</label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
+                    <div
+                        style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            marginTop: "20px",
+                        }}
+                    >
 
-                    <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                        <button type="submit">
-                            Login
+
+                        <span style={{ marginRight: "8px" }}>Not registered? </span>
+                        <span>
+                            <button
+                            onClick={handleRegister}
+                            style={{
+                                background: "None",
+                                color: theme.colors.primary_green,
+                                border: "None",
+                                cursor: "pointer",
+                                margin:"0",
+                                padding:"0"
+                            }}
+                        >
+                             Create account
                         </button>
+                        </span>
+
+
+                        
                     </div>
-
-
-                </form >
-
-                <div style={{ display: "flex", justifyContent: "center", marginTop: "20px" }}>
-                    <p style={{color: "blue" }}>{message}</p>
                 </div>
-
-
-                <div style={{ display: "flex", justifyContent: "center", marginTop: "20px" }}>
-
-
-                    <button onClick={handleRegister} style={{
-                        background: "None", color: "red", fontSize: "14px", fontFamily: "sans-serif", border: "None",
-                        cursor: "pointer"
-                    }}>
-                        Create account
-                    </button>
-                </div>
-
-
-            </div>
-        </div>
-    )
-
-
-
+            </Container>
+        </Container>
+    );
 }
-export default Login
+
+export default Login;
