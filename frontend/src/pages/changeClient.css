@@ -12,7 +12,7 @@ body {
 .client-card {
     border-radius: 24px;
     background-color: rgba(255, 255, 255, 0.95);
-    max-width: 1100px;
+    max-width: 900px;
     width: 80%;
 }
 

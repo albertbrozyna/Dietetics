@@ -20,8 +20,8 @@ const ClientList = () => {
             className="client-card d-flex flex-column shadow-lg text-center p-5"
             style={{
                 width: '100%',
-                maxWidth: '1000px',
-                height: '900px',
+                maxWidth: '900px',
+                height: '790px',
                 overflow: 'hidden'
             }}
         >

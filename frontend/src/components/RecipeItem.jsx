@@ -3,11 +3,13 @@ import { Card, Button, Row, Col } from 'react-bootstrap';
 
 const RecipeItem = ({ title }) => {
     return (
-        <Card className="p-3 my-2 border rounded-pill">
+        <Card className="recipe-item px-3 py-2 my-2">
             <Row className="align-items-center">
-                <Col><strong>{title}</strong></Col>
-                <Col xs="auto">
-                    <Button variant="success">View</Button>
+                <Col className="d-flex align-items-center">
+                    <strong className="recipe-title-text mb-0">{title}</strong>
+                </Col>
+                <Col xs="auto" className="d-flex align-items-center">
+                    <Button className="view-button" size="sm">View</Button>
                 </Col>
             </Row>
         </Card>
