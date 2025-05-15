@@ -7,7 +7,7 @@ function Recipe() {
     return (
         <>
             <TopNavbar />
-            <div className="recipe-page-wrapper d-flex align-items-center justify-content-center">
+            <div className="recipe-page-wrapper">
                 <div className="recipe-container">
                     <RecipeList />
                 </div>

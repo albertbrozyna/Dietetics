@@ -54,11 +54,12 @@ body {
 }
 
 .recipe-page-wrapper {
-    min-height: calc(100vh - 100px);
+    height: 100vh;
+    padding-top: 80px;
+    box-sizing: border-box;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 2rem;
 }
 
 .recipe-scroll-area {
@@ -97,4 +98,12 @@ body {
     font-family: 'Open Sans', sans-serif;
     font-weight: 500;
     color: black;
+}
+
+.recipe-container {
+    max-width: 900px;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
 }

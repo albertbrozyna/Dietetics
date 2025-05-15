@@ -4,7 +4,7 @@ import { PersonFill, Trash } from 'react-bootstrap-icons';
 import colors from '../constans/colors.js';
 import theme from "../constans/theme.js";
 
-const ClientCard = ({ name, age, weight, height }) => {
+const ClientCard = ({ name, age, weight, height, selected }) => {
     return (
         <>
             <Card
@@ -12,10 +12,11 @@ const ClientCard = ({ name, age, weight, height }) => {
                 style={{
                     backgroundColor: colors.lightGray,
                     borderRadius: '16px',
-                    border: '1px solid black',
+                    border: selected ? '2px solid #32B032' : '1px solid black',
                     maxWidth: '900px',
                     margin: '0 auto',
                     width: '100%',
+                    transition: 'border 0.2s ease-in-out',
                 }}
             >
                 <div

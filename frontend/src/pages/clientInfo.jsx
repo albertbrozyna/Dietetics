@@ -9,12 +9,13 @@ function ClientInfo() {
     return (
         <>
             <TopNavbar />
-            <Container className="mt-4">
-                <Row>
-                    <Col md={6}><ClientInfoCard /></Col>
-                    <Col md={6}><ReportList /></Col>
-                </Row>
-            </Container>
+            <div className="client-info-wrapper">
+                <div className="client-info-inner">
+                    <ClientInfoCard />
+                    <ReportList />
+                </div>
+            </div>
+
         </>
     );
 }

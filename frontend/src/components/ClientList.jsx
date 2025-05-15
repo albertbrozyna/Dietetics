@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, Button } from 'react-bootstrap';
 import ClientCard from './ClientCard';
 import colors from '../constans/colors';
@@ -15,6 +15,8 @@ const clients = [
 ];
 
 const ClientList = () => {
+    const [selectedIdx, setSelectedIdx] = useState(null);
+
     return (
         <Card
             className="client-card d-flex flex-column shadow-lg text-center p-5"
@@ -46,13 +48,19 @@ const ClientList = () => {
                 }}
             >
                 {clients.map((client, idx) => (
-                    <ClientCard
+                    <div
                         key={idx}
-                        name={client.name}
-                        age={client.age}
-                        weight={client.weight}
-                        height={client.height}
-                    />
+                        onClick={() => setSelectedIdx(idx)}
+                        style={{ cursor: 'pointer' }}
+                    >
+                        <ClientCard
+                            name={client.name}
+                            age={client.age}
+                            weight={client.weight}
+                            height={client.height}
+                            selected={selectedIdx === idx}
+                        />
+                    </div>
                 ))}
             </div>
 
