@@ -1,0 +1,31 @@
+import React from 'react';
+import { Card, Button, Row, Col } from 'react-bootstrap';
+
+const reports = [
+    { title: "24 october 2024", date: "24 october 2024" },
+    { title: "24 october 2024", date: "24 october 2024" }
+];
+
+const ReportList = () => {
+    return (
+        <Card className="p-4 shadow-sm">
+            <h4 className="text-center text-primary mb-4">Raports:</h4>
+            {reports.map((report, idx) => (
+                <Card key={idx} className="mb-3 p-3 border">
+                    <div><strong className="text-danger">Title:</strong> <span className="text-success">{report.title}</span></div>
+                    <div><strong className="text-danger">Date:</strong> <span className="text-success">{report.date}</span></div>
+                    <Row className="mt-3">
+                        <Col>
+                            <Button variant="success" className="w-100">Check</Button>
+                        </Col>
+                        <Col>
+                            <Button variant="danger" className="w-100">Delete</Button>
+                        </Col>
+                    </Row>
+                </Card>
+            ))}
+        </Card>
+    );
+};
+
+export default ReportList;

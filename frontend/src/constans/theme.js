@@ -18,6 +18,7 @@ const theme = {
     small: "0.875rem",
     base: "1rem",
     large: "1.5rem",
+    huge: "3.5rem"
   },
 };
 

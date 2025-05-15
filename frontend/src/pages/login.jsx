@@ -15,6 +15,10 @@ function Login() {
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
 
+    const handleLogin = () => {
+        navigate("/changeClient")
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -135,6 +139,7 @@ function Login() {
                             }}
                         >
                             <Button
+                                onClick={handleLogin}
                                 type="submit"
                                 style={{
                                     backgroundColor: colors.primary_green,
