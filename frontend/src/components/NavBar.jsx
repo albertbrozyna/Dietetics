@@ -17,6 +17,15 @@ const TopNavbar = () => {
         { label: 'Change client', route: '/changeClient' },
     ];
 
+    const handleLogoClick = () => {
+        const user = localStorage.getItem("user");
+        if (user) {
+            navigate("/changeClient");
+        } else {
+            navigate("/");
+        }
+    };
+
     return (
         <Navbar
             bg="white"
@@ -29,7 +38,7 @@ const TopNavbar = () => {
                     fontStyle: 'italic',
                     cursor: 'pointer',
                 }}
-                onClick={() => navigate('/')}
+                onClick={handleLogoClick}
             >
                 <span style={{ color: '#DA1B1B' }}>Dietetician</span>
                 <span style={{ color: '#32B032' }}>+</span>

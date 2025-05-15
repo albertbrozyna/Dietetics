@@ -19,9 +19,9 @@ public class  DataInitializer implements CommandLineRunner {
     public void run(String... args) throws Exception {
 
         if(personService.countRecords() == 0){
-            Person person1 = new Person("Jakub","Bak", LocalDate.now(),"Female","bakjakub@gmail.com","Client","bb");
-            Person person2 = new Person("Albert","Brozyna", LocalDate.now(),"Male","brozynaalbert@gmail.com","Dietetic","bb");
-            Person person3 = new Person("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client","bb");
+            Person person1 = Person.fromRegistrationData("Jakub","Bak", LocalDate.now(),"Female","bakjakub@gmail.com","Client","bb");
+            Person person2 = Person.fromRegistrationData("Albert","Brozyna", LocalDate.now(),"Male","brozynaalbert@gmail.com","Dietetic","bb");
+            Person person3 = Person.fromRegistrationData("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client","bb");
 
             personService.savePerson(person1);
             personService.savePerson(person2);
