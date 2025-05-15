@@ -38,7 +38,7 @@ const ClientList = () => {
             </h3>
 
             <div
-                className="d-flex flex-column gap-4 mb-4"
+                className="d-flex flex-column gap-2 mb-4"
                 style={{
                     overflowY: 'auto',
                     flexGrow: 1,
