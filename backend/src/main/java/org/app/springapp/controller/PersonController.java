@@ -16,11 +16,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+// TODO(CHECK IF THATS GOOD APPROACH)
+@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 @RestController
 @RequestMapping("person")
 public class PersonController {
 
-    private PersonService personService;
+    private final PersonService personService;
     private final JwtTokenProvider jwtTokenProvider;
 
     public PersonController(PersonService personService, JwtTokenProvider jwtTokenProvider) {
@@ -33,6 +35,12 @@ public class PersonController {
         return personService.getAllPersons();
     }
 
+    @GetMapping("/clients")
+    public ResponseEntity<List<Person>> getClients(@RequestParam String dietitianId) {
+        List<Person> clients = personService.getClientsByDietitianId(dietitianId);
+        return ResponseEntity.ok(clients);
+    }
+
     @PostMapping("/deleteall")
     public ResponseEntity<String> deleteAll() {
         personService.deleteAllPersons();
@@ -42,7 +50,7 @@ public class PersonController {
     @PostMapping("/register")
     public ResponseEntity<UserResponse> registerPerson(@RequestBody Person person) {
         try {
-            Person saved = personService.savePerson(person);
+            personService.savePerson(person);
             return ResponseEntity.ok(UserResponse.builder()
                     .name(person.getFirstName())
                     .lastName(person.getLastName())
@@ -58,7 +66,6 @@ public class PersonController {
         }
     }
 
-    @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody Person person, HttpServletResponse response) {
         List<Person> persons = personService.getAllPersons();
@@ -75,7 +82,7 @@ public class PersonController {
                 cookie.setMaxAge(86400); // 1 dzień
                 response.addCookie(cookie);
 
-                return ResponseEntity.ok("Logged in");
+                return ResponseEntity.ok(p);
             }
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid credentials");

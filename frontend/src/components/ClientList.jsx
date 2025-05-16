@@ -1,20 +1,50 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import { Card, Button } from 'react-bootstrap';
 import ClientCard from './ClientCard';
 import colors from '../constans/colors';
 import theme from '../constans/theme';
-
-const clients = [
-    { name: 'Jan Nowak', age: 22, weight: 80, height: 168 },
-    { name: 'Katarzyna Wiśniewska', age: 30, weight: 65, height: 172 },
-    { name: 'Tomasz Zieliński', age: 27, weight: 90, height: 183 },
-    { name: 'Anna Kowalska', age: 40, weight: 70, height: 165 },
-    { name: 'Marek Nowicki', age: 45, weight: 85, height: 178 },
-    { name: 'Karolina Lewandowska', age: 23, weight: 60, height: 160 },
-    { name: 'Piotr Bąk', age: 35, weight: 88, height: 180 }
-];
+import axios from "axios";
+import {API_BASE_URL} from "../config.js";
 
 const ClientList = () => {
+    const [clients, setClients] = useState([]);
+
+    useEffect(() => {
+        const fetchClients = async () => {
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                console.log(user)
+
+                const response = await axios.get(`${API_BASE_URL}/clients?dietitianId=${user.id}`, {
+                    withCredentials: true
+                });
+
+                console.log("Fetched clients:", response.data);
+                setClients(response.data);
+                console.log("Clients in state:", clients);
+
+            } catch (error) {
+                console.error("Error fetching clients:", error);
+            }
+        };
+
+        fetchClients();
+    }, []);
+
+    const calculateAge = (dobString) => {
+        const dob = new Date(dobString);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const monthDiff = today.getMonth() - dob.getMonth();
+        if (
+            monthDiff < 0 ||
+            (monthDiff === 0 && today.getDate() < dob.getDate())
+        ) {
+            age--;
+        }
+        return age;
+    };
+
     return (
         <Card
             className="client-card d-flex flex-column shadow-lg text-center p-5"
@@ -45,13 +75,14 @@ const ClientList = () => {
                     minHeight: 0
                 }}
             >
-                {clients.map((client, idx) => (
+                {
+                    clients.map((client, idx) => (
                     <ClientCard
                         key={idx}
-                        name={client.name}
-                        age={client.age}
-                        weight={client.weight}
-                        height={client.height}
+                        name={client.firstName + " " + client.lastName}
+                        age={calculateAge(client.dateOfBirth)}
+                        weight={client.weight == null ? "-" : client.weight}
+                        height={client.height == null ? "-" : client.height}
                     />
                 ))}
             </div>

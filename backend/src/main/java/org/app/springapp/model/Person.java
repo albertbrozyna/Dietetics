@@ -38,6 +38,9 @@ public class Person {
 
     private List<String> clientIds;
 
+    private String additionalInfo;
+
+
     public static Person fromRegistrationData(
             String firstName,
             String lastName,
@@ -59,6 +62,10 @@ public class Person {
                 .password(password)
                 .clientIds(parsedRole == Role.DIETETIC ? new ArrayList<>() : null)
                 .build();
+    }
+
+    public void assignClientToDietician(String clientId) {
+        this.clientIds.add(clientId);
     }
 
 }
