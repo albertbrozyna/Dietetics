@@ -2,6 +2,7 @@ package org.app.springapp.model;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
+
 import lombok.Builder;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,7 +13,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 
 @Document(collection = "persons")
 @Data
@@ -36,23 +36,36 @@ public class Person {
     @NotBlank
     private String password;
 
-    private List<String> clientIds = new ArrayList<>();
+    private List<String> clientIds;
 
-    public Person(String firstName, String lastName,LocalDate dateOfBirth,String gender, String email,String role, String password) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.dateOfBirth = dateOfBirth;
-        this.gender = gender;
-        this.email = email;
-        this.role = role;
-        this.password = password;
+    private String additionalInfo;
 
-        if(role.equalsIgnoreCase("Dietetic")){
-            clientIds = new ArrayList<>();
-        }
+
+    public static Person fromRegistrationData(
+            String firstName,
+            String lastName,
+            LocalDate dateOfBirth,
+            String gender,
+            String email,
+            String role,
+            String password
+    ) {
+        Role parsedRole = role.equalsIgnoreCase("Dietetic") ? Role.DIETETIC : Role.CLIENT;
+
+        return Person.builder()
+                .firstName(firstName)
+                .lastName(lastName)
+                .dateOfBirth(dateOfBirth)
+                .gender(gender)
+                .email(email)
+                .role(parsedRole)
+                .password(password)
+                .clientIds(parsedRole == Role.DIETETIC ? new ArrayList<>() : null)
+                .build();
     }
 
-
-
+    public void assignClientToDietician(String clientId) {
+        this.clientIds.add(clientId);
+    }
 
 }

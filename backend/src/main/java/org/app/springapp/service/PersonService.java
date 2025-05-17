@@ -25,6 +25,16 @@ public class PersonService {
         return personRepository.findAll();
     }
 
+    public List<Person> getClientsByDietitianId(String dietitianId) {
+        Optional<Person> dietitian = personRepository.findById(dietitianId);
+
+        if (dietitian.isEmpty() || dietitian.get().getClientIds() == null) {
+            return List.of();
+        }
+
+        return personRepository.findAllById(dietitian.get().getClientIds());
+    }
+
     public List<Person> getPersonsByFirstName(String firstName) {
         return personRepository.findByFirstName(firstName);
     }
@@ -49,6 +59,10 @@ public class PersonService {
         }
 
         return personRepository.save(person);
+    }
+
+    public void updatePerson(Person person) {
+        personRepository.save(person);
     }
 
     public void deletePerson(String id) {

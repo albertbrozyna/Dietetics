@@ -15,36 +15,41 @@ function Login() {
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
 
-    const handleLogin = () => {
-        navigate("/changeClient")
-    }
-
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         try {
-            const response = await axios.post(`${API_BASE_URL}/login`, {
-                email: email,
-                password: password,
-            });
+            const response = await axios.post(
+                `${API_BASE_URL}/login`,
+                {
+                    email: email,
+                    password: password,
+                },
+                {
+                    withCredentials: true, // ważne, żeby wysyłać ciasteczka!
+                }
+            );
 
-            if (response) {
-                localStorage.setItem("user", JSON.stringify(response.data));
+            if (response.status === 200) {
+                // Jeśli backend nie zwraca usera w body, to zapiszemy komunikat
                 setMessage("User logged successfully.");
+                localStorage.setItem("user", JSON.stringify(response.data));
+
                 setTimeout(() => {
-                    navigate("/blog");
+                    navigate("/changeClient");
                 }, 2000);
             } else {
                 setMessage("Email or password is incorrect.");
             }
         } catch (error) {
-            if (error.response) {
+            if (error.response && error.response.status === 400) {
                 setMessage("Email or password is incorrect.");
             } else {
                 setMessage("Something went wrong.");
             }
         }
     };
+
 
     const handleRegister = () => {
         navigate("/register");
@@ -139,7 +144,7 @@ function Login() {
                             }}
                         >
                             <Button
-                                onClick={handleLogin}
+                                onClick={handleSubmit}
                                 type="submit"
                                 style={{
                                     backgroundColor: colors.primary_green,
@@ -192,7 +197,7 @@ function Login() {
                         </span>
 
 
-                        
+
                     </div>
                 </div>
             </Container>
