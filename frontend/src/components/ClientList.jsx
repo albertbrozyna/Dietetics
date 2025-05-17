@@ -1,19 +1,20 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, Button } from 'react-bootstrap';
 import ClientCard from './ClientCard';
 import colors from '../constans/colors';
 import theme from '../constans/theme';
 import axios from "axios";
-import {API_BASE_URL} from "../config.js";
+import { API_BASE_URL } from "../config.js";
 
 const ClientList = () => {
     const [clients, setClients] = useState([]);
+    const [selectedIdx, setSelectedIdx] = useState(null);
 
     useEffect(() => {
         const fetchClients = async () => {
             try {
                 const user = JSON.parse(localStorage.getItem('user'));
-                console.log(user)
+                console.log(user);
 
                 const response = await axios.get(`${API_BASE_URL}/clients?dietitianId=${user.id}`, {
                     withCredentials: true
@@ -50,8 +51,8 @@ const ClientList = () => {
             className="client-card d-flex flex-column shadow-lg text-center p-5"
             style={{
                 width: '100%',
-                maxWidth: '1000px',
-                height: '900px',
+                maxWidth: '900px',
+                height: '790px',
                 overflow: 'hidden'
             }}
         >
@@ -75,15 +76,20 @@ const ClientList = () => {
                     minHeight: 0
                 }}
             >
-                {
-                    clients.map((client, idx) => (
-                    <ClientCard
+                {clients.map((client, idx) => (
+                    <div
                         key={idx}
-                        name={client.firstName + " " + client.lastName}
-                        age={calculateAge(client.dateOfBirth)}
-                        weight={client.weight == null ? "-" : client.weight}
-                        height={client.height == null ? "-" : client.height}
-                    />
+                        onClick={() => setSelectedIdx(idx)}
+                        style={{ cursor: 'pointer' }}
+                    >
+                        <ClientCard
+                            name={`${client.firstName} ${client.lastName}`}
+                            age={calculateAge(client.dateOfBirth)}
+                            weight={client.weight == null ? "-" : client.weight}
+                            height={client.height == null ? "-" : client.height}
+                            selected={selectedIdx === idx}
+                        />
+                    </div>
                 ))}
             </div>
 

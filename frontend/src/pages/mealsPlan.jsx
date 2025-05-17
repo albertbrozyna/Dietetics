@@ -8,8 +8,12 @@ function MealsPlan() {
     return (
         <>
             <TopNavbar />
-            <DateRangePicker />
-            <MealPlan />
+            <div className="meals-plan-wrapper">
+                <div className="meals-plan-content">
+                    <DateRangePicker />
+                    <MealPlan />
+                </div>
+            </div>
         </>
     );
 }

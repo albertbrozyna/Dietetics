@@ -29,6 +29,7 @@ const TopNavbar = () => {
     return (
         <Navbar
             bg="white"
+            fixed="top"
             className="border-bottom w-100 m-0 px-4 d-flex align-items-center justify-content-between"
         >
             <Navbar.Brand

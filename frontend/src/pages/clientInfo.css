@@ -12,3 +12,18 @@ body {
 h5 {
     margin-top: 1.5rem;
 }
+
+.client-info-wrapper {
+    height: 100vh;
+    padding-top: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.client-info-inner {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+}
