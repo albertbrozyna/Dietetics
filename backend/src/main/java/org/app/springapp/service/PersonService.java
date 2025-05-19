@@ -47,7 +47,7 @@ public class PersonService {
         return personRepository.findByEmail(email);
     }
 
-    public long countRecords(){
+    public long countRecords() {
         return personRepository.count();
     }
 
@@ -74,7 +74,16 @@ public class PersonService {
         }
     }
 
-    public void deleteAllPersons(){
+    public Person checkUserCredentials(String email,String password){
+        return getAllPersons()
+                .stream()
+                .filter(p -> p.getEmail().equalsIgnoreCase(email) && p.getPassword().equals(password))
+                .findFirst()
+                .orElse(null);
+    }
+
+
+    public void deleteAllPersons() {
         personRepository.deleteAll();
     }
 
