@@ -1,31 +1,29 @@
 package org.app.springapp.service;
 
-import org.app.springapp.model.Person;
-import org.app.springapp.repository.PersonRepository;
+import lombok.RequiredArgsConstructor;
+import org.app.springapp.model.User;
+
+import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class DieteticService {
 
-    private final PersonRepository personRepository;
-
-    public DieteticService(PersonRepository personRepository){
-        this.personRepository = personRepository;
-    }
+    private final UserRepository userRepository;
 
     public String addClient(String dieteticID, String clientEmail) {
-        Optional<Person> dietetic = personRepository.findById(dieteticID);
-
+        Optional<User> dietetic = userRepository.findById(dieteticID);
 
         // Check dietetic id
         if (dietetic.isEmpty()) {
             return "Dietetic id is not correct";
         }
 
-        Optional<Person> client = personRepository.findByEmail(clientEmail);
+        Optional<User> client = userRepository.findByEmail(clientEmail);
 
         // Check if client exists
         if (client.isEmpty()) {
@@ -43,8 +41,8 @@ public class DieteticService {
             return "Dietetic can not add another dietetic";
         }
 
-        Person dieteticPerson = dietetic.get();
-        List<String> clientIds = dieteticPerson.getClientIds();
+        User dieteticUser = dietetic.get();
+        List<String> clientIds = dieteticUser.getClientIds();
 
         // Prevent adding the same client multiple times
         if (clientIds.contains(client.get().getId())) {
@@ -53,8 +51,8 @@ public class DieteticService {
 
         // Add client and save the updated dietetic
         clientIds.add(client.get().getId());
-        dieteticPerson.setClientIds(clientIds);
-        personRepository.save(dieteticPerson);
+        dieteticUser.setClientIds(clientIds);
+        userRepository.save(dieteticUser);
 
         return "Client added successfully";
     }

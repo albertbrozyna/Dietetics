@@ -9,9 +9,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Document(collection = "persons")
@@ -19,7 +23,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Person {
+public class User implements UserDetails {
     @Id
     private String id;
     @NotBlank
@@ -32,23 +36,12 @@ public class Person {
     @NotBlank
     private String email;
     private Role role;
-
     @NotBlank
     private String password;
-
     private List<String> clientIds;
-
     private String additionalInfo;
 
-    public Person(
-            String firstName,
-            String lastName,
-            LocalDate dateOfBirth,
-            String gender,
-            String email,
-            String roleString,
-            String password
-    ) {
+    public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.dateOfBirth = dateOfBirth;
@@ -63,8 +56,42 @@ public class Person {
         }
     }
 
-
-    public void assignClientToDietician(String clientId) {
+    public void assignClientToDietitian(String clientId) {
         this.clientIds.add(clientId);
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
+    }
+
+    @Override
+    public String getPassword() {
+        return password;
     }
 }
