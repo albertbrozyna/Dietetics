@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.app.springapp.dto.user.UserLoginResponse;
 import org.app.springapp.dto.user.UserLoginRequest;
+import org.app.springapp.dto.user.UserRegisterRequest;
+import org.app.springapp.dto.user.UserRegisterResponse;
 import org.app.springapp.model.Person;
 import org.app.springapp.security.JwtTokenProvider;
 import org.app.springapp.service.PersonService;
@@ -46,20 +48,37 @@ public class PersonController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserLoginResponse> registerPerson(@RequestBody Person person) {
+    public ResponseEntity<UserRegisterResponse> registerPerson(@Valid @RequestBody UserRegisterRequest registerRequest) {
         try {
+            Person person = new Person(
+                    registerRequest.firstName(),
+                    registerRequest.lastName(),
+                    registerRequest.dateOfBirth(),
+                    registerRequest.gender(),
+                    registerRequest.email(),
+                    registerRequest.role(),
+                    registerRequest.password()
+            );
+
             personService.savePerson(person);
-            return ResponseEntity.ok(UserLoginResponse.builder()
-                    .name(person.getFirstName())
-                    .lastName(person.getLastName())
-                    .id(person.getId())
-                    .message("Person registered successfully!")
-                    .build());
+
+            UserRegisterResponse response = new UserRegisterResponse(
+                    person.getFirstName(),
+                    person.getLastName(),
+                    person.getEmail(),
+                    "Person registered successfully!"
+            );
+
+            return ResponseEntity.ok(response);
+
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(
-                    UserLoginResponse.builder()
-                            .message(e.getMessage())
-                            .build()
+                    new UserRegisterResponse(
+                            null,
+                            null,
+                            null,
+                            "Registration failed: " + e.getMessage()
+                    )
             );
         }
     }

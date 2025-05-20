@@ -40,32 +40,31 @@ public class Person {
 
     private String additionalInfo;
 
-
-    public static Person fromRegistrationData(
+    public Person(
             String firstName,
             String lastName,
             LocalDate dateOfBirth,
             String gender,
             String email,
-            String role,
+            String roleString,
             String password
     ) {
-        Role parsedRole = role.equalsIgnoreCase("Dietetic") ? Role.DIETETIC : Role.CLIENT;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.dateOfBirth = dateOfBirth;
+        this.gender = gender;
+        this.email = email;
+        this.password = password;
 
-        return Person.builder()
-                .firstName(firstName)
-                .lastName(lastName)
-                .dateOfBirth(dateOfBirth)
-                .gender(gender)
-                .email(email)
-                .role(parsedRole)
-                .password(password)
-                .clientIds(parsedRole == Role.DIETETIC ? new ArrayList<>() : null)
-                .build();
+        this.role = roleString.equalsIgnoreCase("Dietetic") ? Role.DIETETIC : Role.CLIENT;
+
+        if (this.role == Role.DIETETIC) {
+            this.clientIds = new ArrayList<>();
+        }
     }
+
 
     public void assignClientToDietician(String clientId) {
         this.clientIds.add(clientId);
     }
-
 }
