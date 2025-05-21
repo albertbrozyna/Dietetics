@@ -10,6 +10,10 @@ public record RecipeDTO(
         String name,
         @NotBlank
         String mealType,
+        float totalKcal,
+        float totalProtein,
+        float totalFats,
+        float totalCarbs,
         List<IngredientDTO> ingredientDTOList
 ) {
 }

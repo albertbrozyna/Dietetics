@@ -7,6 +7,8 @@ import org.app.springapp.model.Recipe;
 import org.app.springapp.repository.RecipeRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -46,6 +48,17 @@ public class RecipeService {
         return recipeRepository.save(recipe);
     }
 
+    // Method to get all recipes
+    public List<RecipeDTO> getAllRecipes(){
+        List<Recipe> recipes = recipeRepository.findAll();
+        List<RecipeDTO> recipesDtoList = new ArrayList<>();
+        for(Recipe r : recipes){
+            recipesDtoList.add(mapToDTO(r));
+        }
+
+        return recipesDtoList;
+    }
+
     public RecipeDTO getRecipeByName(String recipeName) {
         Optional<Recipe> optionalRecipe = recipeRepository.findRecipeByName(recipeName);
 
@@ -60,6 +73,10 @@ public class RecipeService {
         return new RecipeDTO(
                 recipe.getName(),
                 recipe.getMealType(),
+                recipe.getTotalKcal(),
+                recipe.getTotalProtein(),
+                recipe.getTotalFats(),
+                recipe.getTotalCarbs(),
                 recipe.getIngredientList()
         );
     }
