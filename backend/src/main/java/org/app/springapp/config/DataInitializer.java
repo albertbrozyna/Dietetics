@@ -34,6 +34,10 @@ public class  DataInitializer implements CommandLineRunner {
 
             userService.updateUser(person2);
 
+            person2.assignClientToDietitian(person3.getId());
+
+            userService.updateUser(person2);
+
             System.out.println("Sample data initialized.");
         }
     }

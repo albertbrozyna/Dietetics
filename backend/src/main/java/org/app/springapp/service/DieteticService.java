@@ -49,6 +49,27 @@ public class DieteticService {
         return false;
     }
 
+    // Get dietitian clients
+    public List<User> getClientsByDietitianId(String dietitianId) {
+        User dietitian = userService.getUser(dietitianId);
+
+        // If do not exist or list is empty return empty list
+        if (dietitian == null || dietitian.getClientIds().isEmpty()) {
+            return List.of();
+        }
+
+        for(String c : dietitian.getClientIds()){
+           Optional<User> client = userService.getUserById(c);
+           if(client.isPresent()){
+               Respon
+           }
+
+        }
+
+        return userRepository.findAllById(dietitian.getClientIds());
+    }
+
+    // Add new clients to dietitian
     public String addClient(String dieteticID, String clientEmail) {
         Optional<User> dietetic = userRepository.findById(dieteticID);
 
@@ -91,16 +112,14 @@ public class DieteticService {
         return "Client added successfully";
     }
 
-
     // Method to get client info by id
-    ClientInfo getClientInfo(String dieteticId,String clientId) {
+    public ClientInfo getClientInfo(String dieteticId,String clientId) {
 
         //Check if dietetic exists
         User dietetic = userService.getUser(dieteticId);
 
         // Check if users exists
         User client =  userService.getUser(clientId);
-
 
         // Check if dietetic has this client
         boolean dieteticHasClient = hasClient(dieteticId,clientId);
@@ -109,18 +128,15 @@ public class DieteticService {
             throw new NotDieteticClientException("This client is not assigned as dietetic client");
         }
 
-
-        ClientInfo clientInfo = new ClientInfo(
-                user.getDateOfBirth(),
-                user.getGender(),
-                user.getEmail(),
-                user.getWeight(),
-                user.getHeight(),
-                user.getAllergies(),
-                user.getAdditionalInfo()
+        return new ClientInfo(
+                client.getDateOfBirth(),
+                client.getGender(),
+                client.getEmail(),
+                client.getWeight(),
+                client.getHeight(),
+                client.getAllergies(),
+                client.getAdditionalInfo()
         );
-
-        return clientInfo;
     }
 
 

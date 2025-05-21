@@ -3,18 +3,13 @@ import { Card, Row, Col, Form } from 'react-bootstrap';
 import { API_BASE_URL } from "../constans/config";
 
 
-
-
-
-
 const ClientInfoCard = () => {
-
     const [client, setClient] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetch(`${API_BASE_URL}/`) // adjust URL as needed
+        fetch(`${API_BASE_URL}/clientinfo`) // adjust URL as needed
             .then((res) => {
                 if (!res.ok) {
                     throw new Error('Failed to fetch client data');

@@ -29,23 +29,25 @@ public class UserService {
     private final AuthenticationProvider authenticationProvider;
     private final PasswordEncoder passwordEncoder;
 
-    public Optional<User> getUserById(String id) {
-        return userRepository.findById(id);
-    }
-
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    public List<User> getClientsByDietitianId(String dietitianId) {
-        Optional<User> dietitian = userRepository.findById(dietitianId);
-
-        if (dietitian.isEmpty() || dietitian.get().getClientIds() == null) {
-            return List.of();
-        }
-
-        return userRepository.findAllById(dietitian.get().getClientIds());
+    public Optional<User> getUserById(String id) {
+        return userRepository.findById(id);
     }
+
+    // Method to get user by id
+    public User getUser(String  id){
+        User user = userRepository.findPersonById(id);
+
+        if(user == null){
+            throw new UserNotExists("User with this id not exists");
+        }
+        return user;
+    }
+
+
 
     public List<User> getUsersByFirstName(String firstName) {
         return userRepository.findByFirstName(firstName);
@@ -62,17 +64,6 @@ public class UserService {
     public long countRecords() {
         return userRepository.count();
     }
-
-    // Method to get user by id
-    public User getUser(String  id){
-        User user = userRepository.findPersonById(id);
-
-        if(user == null){
-            throw new UserNotExists("User with this id not exists");
-        }
-        return user;
-    }
-
 
     public User saveUser(User user) {
         Optional<User> existingPerson = getUserByEmail(user.getEmail());
@@ -112,6 +103,7 @@ public class UserService {
         String token = jwtTokenProvider.generateToken(user.getEmail());
 
         return new UserLoginResponse(
+                user.getId(),
                 "Login successful",
                 token,
                 user.getFirstName(),

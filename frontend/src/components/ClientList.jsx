@@ -4,7 +4,7 @@ import ClientCard from './ClientCard';
 import colors from '../constans/colors';
 import theme from '../constans/theme';
 import axios from "axios";
-import { API_BASE_URL } from "../config.js";
+import { API_BASE_URL } from "../constans/config.js";
 
 const ClientList = () => {
     const [clients, setClients] = useState([]);

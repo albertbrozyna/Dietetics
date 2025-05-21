@@ -3,6 +3,8 @@ package org.app.springapp.controller;
 import ch.qos.logback.core.net.server.Client;
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.client.ClientInfo;
+import org.app.springapp.dto.dietitian.DietitianUserResponse;
+import org.app.springapp.dto.dietitian.DietitianUsersListResponse;
 import org.app.springapp.model.User;
 import org.app.springapp.service.DieteticService;
 import org.app.springapp.service.UserService;
@@ -20,9 +22,9 @@ public class DieteticController {
     private final UserService userService;
 
     @GetMapping("/clients")
-    public ResponseEntity<List<User>> getClients(@RequestParam String dietitianId) {
-        List<User> clients = userService.getClientsByDietitianId(dietitianId);
-        return ResponseEntity.ok(clients);
+    public ResponseEntity<List<DietitianUserResponse>> getClients(@RequestParam String dietitianId) {
+        List<DietitianUserResponse> clients = dieteticService.getClientsByDietitianId(dietitianId);
+        return ResponseEntity.status(HttpStatus.OK).body(clients);
     }
 
     @GetMapping("/users")
@@ -50,9 +52,9 @@ public class DieteticController {
         };
     }
 
-    @GetMapping("/clientinfo/{clientId}")
-    public ResponseEntity<ClientInfo> getClientInfo(@PathVariable String clientId){
-        return ResponseEntity.status()
+    @GetMapping("/clientinfo")
+    public ResponseEntity<ClientInfo> getClientInfo(@RequestParam String dieteticId, @RequestParam String clientId){
+        return ResponseEntity.status(HttpStatus.OK).body(dieteticService.getClientInfo(dieteticId,clientId));
     }
 
 }
