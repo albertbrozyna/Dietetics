@@ -6,7 +6,7 @@ import org.app.springapp.dto.user.UserLoginResponse;
 import org.app.springapp.dto.user.UserRegisterRequest;
 import org.app.springapp.dto.user.UserRegisterResponse;
 import org.app.springapp.exception.PersonAlreadyExistsException;
-import org.app.springapp.exception.UserNotExists;
+import org.app.springapp.exception.UserNotExistsException;
 import org.app.springapp.exception.UserNotFoundException;
 import org.app.springapp.model.User;
 import org.app.springapp.repository.UserRepository;
@@ -42,7 +42,7 @@ public class UserService {
         User user = userRepository.findPersonById(id);
 
         if(user == null){
-            throw new UserNotExists("User with this id not exists");
+            throw new UserNotExistsException("User with this id not exists");
         }
         return user;
     }

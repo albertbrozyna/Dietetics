@@ -1,4 +1,4 @@
-package org.app.springapp.exception;
+package org.app.springapp.exception.user;
 
 public class InvalidCredentials extends RuntimeException {
     public InvalidCredentials(String message) {

@@ -2,12 +2,13 @@ package org.app.springapp.service;
 
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.client.ClientInfo;
+import org.app.springapp.dto.dietitian.DietitianResponse;
 import org.app.springapp.dto.dietitian.DietitianUserResponse;
 import org.app.springapp.exception.NotDieteticClientException;
 import org.app.springapp.exception.UserIsNotClient;
 import org.app.springapp.exception.UserIsNotDietetic;
-import org.app.springapp.exception.UserNotExists;
-import org.app.springapp.model.Product;
+import org.app.springapp.exception.UserNotExistsException;
+import org.app.springapp.exception.dietitian.ClientAssignmentException;
 import org.app.springapp.model.Role;
 import org.app.springapp.model.User;
 
@@ -86,30 +87,30 @@ public class DieteticService {
     }
 
     // Add new clients to dietitian
-    public String addClient(String dieteticID, String clientEmail) {
+    public DietitianResponse addClient(String dieteticID, String clientEmail) {
         Optional<User> dietetic = userRepository.findById(dieteticID);
 
         // Check dietetic id
         if (dietetic.isEmpty()) {
-            return "Dietetic id is not correct";
+            throw new UserNotExistsException("Dietetic don't exists");
         }
 
         Optional<User> client = userRepository.findByEmail(clientEmail);
 
         // Check if client exists
         if (client.isEmpty()) {
-            return "Client not found";
+            throw new UserNotExistsException("Client with this email don't exist.");
         }
 
         // Check if dietetic and client are not the same
         if (dietetic.get().getEmail().equals(client.get().getEmail())) {
-            return "Dietetic can not add yourself to list";
+            throw new ClientAssignmentException("Dietetic cannot add yourself.");
         }
 
         // Check if client is not a dietetic
 
-        if (client.get().getRole().equals("Dietetic")) {
-            return "Dietetic can not add another dietetic";
+        if (client.get().getRole().equals(Role.DIETETIC)) {
+            throw new ClientAssignmentException("Dietetic cannot add another dietetic to clients.");
         }
 
         User dieteticUser = dietetic.get();
@@ -117,7 +118,7 @@ public class DieteticService {
 
         // Prevent adding the same client multiple times
         if (clientIds.contains(client.get().getId())) {
-            return "Client already added";
+            throw new ClientAssignmentException("Client already added.");
         }
 
         // Add client and save the updated dietetic
@@ -125,7 +126,7 @@ public class DieteticService {
         dieteticUser.setClientIds(clientIds);
         userRepository.save(dieteticUser);
 
-        return "Client added successfully";
+        return new DietitianResponse("Client added successfully");
     }
 
     // Method to get client info by id

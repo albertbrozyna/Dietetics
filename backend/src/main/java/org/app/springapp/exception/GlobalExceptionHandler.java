@@ -1,5 +1,7 @@
 package org.app.springapp.exception;
 
+import org.app.springapp.dto.ErrorResponse;
+import org.app.springapp.exception.user.InvalidCredentials;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
@@ -33,6 +35,10 @@ public class GlobalExceptionHandler {
     }
 
 
+    @ExceptionHandler(UserNotExistsException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotExist(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
+    }
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGenericException(Exception ex) {
         return ResponseEntity
