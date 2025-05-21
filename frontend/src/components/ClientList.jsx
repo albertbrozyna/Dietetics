@@ -111,7 +111,6 @@ const ClientList = () => {
 
             <div className="mt-3 d-flex justify-content-center">
                 <Button
-                    onClick={handleAddClient}
                     variant="success"
                     className="px-5 py-3"
                     style={{

@@ -11,8 +11,6 @@ import ClientInfo from './pages/clientInfo.jsx';
 import Diets from './pages/diets.jsx';
 import Recipe from './pages/recipe.jsx';
 import ChangeClient from './pages/changeClient.jsx';
-
-
 import AddClient from './pages/addClient.jsx';
 import ModifyDiet from './pages/modifyDiet.jsx';
 import Report from './pages/report.jsx';
@@ -45,7 +43,6 @@ createRoot(document.getElementById('root')).render(
           <Route path="/dietsModifyDiets" element={<DietsModifyDiet />} />
           <Route path="/addDiet" element={<AddDiet />} />
           <Route path="/recipesView" element={<RecipesView />} />
-          <Route path="/blog" element={<ProtectedRoute element={<Blog />} />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

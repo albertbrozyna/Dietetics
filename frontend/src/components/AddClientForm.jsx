@@ -1,14 +1,67 @@
-import React, { useState } from 'react';
+import React, { useState ,useEffect} from 'react';
 import { Card, Form, Button, Alert } from 'react-bootstrap';
-import {useNavigate} from "react-router-dom";
+import {Await, useNavigate} from "react-router-dom";
+import axios from 'axios';
 
 const AddClientForm = () => {
-    const [email, setEmail] = useState('brozynaalbert@gmail.com');
-    const [error, setError] = useState(true);
-    const navigate = useNavigate();
+    const [userId,setUserId] = useState(null);
 
-    const handleAdd = () => {
-        navigate("/changeClient");
+  useEffect(() => { // On start read user id
+    const user = JSON.parse(localStorage.getItem('user'));
+        setUserId(user); // Dietetic id
+    }, []);
+
+  const [formData, setFormData] = useState({
+    dieteticId: '',
+    clientEmail: '',
+  });
+
+//   const [responseMsg, setResponseMsg] = useState('');
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+//     setFormData((prev) => ({ ...prev, [name]: value }));
+//   };
+
+//   const handleSubmit = async () => {
+//     if (!formData.dieteticId || !formData.clientEmail) {
+//       alert('Both fields are required.');
+//       return;
+//     }
+
+//     try {
+//       const response = await axios.post(`${DIETETIC_API}/addclient`, null, {
+//         params: {
+//           dieteticId: formData.dieteticId,
+//           clientEmail: formData.clientEmail,
+//         },
+//         withCredentials: true, // Optional: if you're using cookies/auth
+//       });
+//       setResponseMsg(response.data.message);
+//     } catch (error) {
+//       setResponseMsg(error.response?.data?.message || 'An error occurred.');
+//     }
+
+
+//   }
+
+    const [email, setEmail] = useState(null);
+    const [error, setError] = useState(false);
+    const navigate = useNavigate();
+    
+    const handleAdd = async () => {
+       try {
+      const response = await axios.post(`${DIETETIC_API}/addclient`, null, {
+        params: {
+          dieteticId: formData.dieteticId,
+          clientEmail: formData.clientEmail,
+        },
+        withCredentials: true, // Optional: if you're using cookies/auth
+      });
+      setResponseMsg(response.data.message);
+    } catch (error) {
+      setResponseMsg(error.response?.data?.message || 'An error occurred.');
+    }
     };
 
     const handleCancel = () => {
