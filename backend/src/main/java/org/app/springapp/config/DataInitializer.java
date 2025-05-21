@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.app.springapp.model.User;
 import org.app.springapp.service.UserService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class  DataInitializer implements CommandLineRunner {
     private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) throws Exception {
@@ -20,9 +22,9 @@ public class  DataInitializer implements CommandLineRunner {
         userService.deleteAllPersons();
 
         if(userService.countRecords() == 0){
-            User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Female","bakjakub@gmail.com","Client","bb");
-            User person2 = new User("Albert","Brozyna", LocalDate.now(),"Male","brozynaalbert@gmail.com","Dietetic","bb");
-            User person3 = new User("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client","bb");
+            User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Female","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
+            User person2 = new User("Albert","Brozyna", LocalDate.now(),"Male","brozynaalbert@gmail.com","Dietetic", passwordEncoder.encode("bb"));
+            User person3 = new User("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client", passwordEncoder.encode("bb"));
 
             userService.saveUser(person1);
             userService.saveUser(person2);
