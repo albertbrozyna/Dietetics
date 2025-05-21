@@ -145,10 +145,13 @@ public class DieteticService {
             throw new NotDieteticClientException("This client is not assigned as dietetic client");
         }
 
+        int age = Period.between(client.getDateOfBirth(),LocalDate.now()).getYears();
+
         return new ClientInfo(
                 client.getDateOfBirth(),
                 client.getGender(),
                 client.getEmail(),
+                age,
                 client.getWeight(),
                 client.getHeight(),
                 client.getAllergies(),

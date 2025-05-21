@@ -9,6 +9,7 @@ public record ClientInfo(
         LocalDate dateOfBirth,
         String gender,
         String email,
+        int age,
         int weight,
         int height,
         List<Product> allergies,

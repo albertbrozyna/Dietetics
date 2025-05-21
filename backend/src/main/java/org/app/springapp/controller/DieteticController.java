@@ -46,8 +46,9 @@ public class DieteticController {
     }
 
     @GetMapping("/clientinfo")
-    public ResponseEntity<ClientInfo> getClientInfo(@RequestParam String dieteticId, @RequestParam String clientId){
-        return ResponseEntity.status(HttpStatus.OK).body(dieteticService.getClientInfo(dieteticId,clientId));
+    public ResponseEntity<ClientInfo> getClientInfo(@RequestParam String dietitianId, @RequestParam String clientId){
+        System.out.println("clientinfo for " + clientId);
+        return ResponseEntity.status(HttpStatus.OK).body(dieteticService.getClientInfo(dietitianId,clientId));
     }
 
     @DeleteMapping("/delete")

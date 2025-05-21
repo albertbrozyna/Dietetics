@@ -13,6 +13,8 @@ const ClientList = () => {
     const [clients, setClients] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(null);
     const [dietitianId, setDietitianId] = useState(null)
+    const [selectedClientId, setSelectedClientId] = useState(null);
+
 
     const handleAddClient = () => {
         navigate("/addclient")
@@ -39,6 +41,12 @@ const ClientList = () => {
             console.error("Error fetching clients:", error);
         }
     };
+
+    useEffect(() => {   // Saves id when it changes
+        if (selectedClientId !== null) {
+            localStorage.setItem("selectedClient", JSON.stringify(selectedClientId));
+        }
+    }, [selectedClientId]);
 
 
     useEffect(() => {
@@ -80,7 +88,11 @@ const ClientList = () => {
                 {clients.map((client, idx) => (
                     <div
                         key={idx}
-                        onClick={() => setSelectedIdx(idx)}
+                        onClick={() => {
+                            setSelectedIdx(idx);
+                            setSelectedClientId(client.id);
+                            saveCurrentSelectedClientId() // save selected client ID here
+                        }}
                         style={{ cursor: 'pointer' }}
                     >
                         <ClientCard
@@ -91,7 +103,7 @@ const ClientList = () => {
                             weight={client.weight == null ? "-" : client.weight}
                             height={client.height == null ? "-" : client.height}
                             selected={selectedIdx === idx}
-                            refreshClients={fetchClients}
+                            refreshClients={fetchClients} // Function to refresh users after delete
                         />
                     </div>
                 ))}
@@ -107,7 +119,7 @@ const ClientList = () => {
                         fontFamily: theme.fonts.body
                     }}
                     onClick={handleAddClient}
-                
+
                 >
                     Add client
                 </Button>
