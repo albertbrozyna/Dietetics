@@ -1,26 +1,36 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, Button } from 'react-bootstrap';
 import RecipeItem from './RecipeItem';
-
-const recipes = [
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego",
-    "Schabowe i żeberka w sosie :)* wie z czego"
-];
+import {RECIPE_API } from '../constans/config'
 
 const RecipeList = () => {
+    const [recipes,setRecipes] = useState([]);
+
+
+
+    const fetchRecipes = anync () => {
+        try{
+        const response = await axios.get(`${RECIPE_API}/getrecipes`, {
+            withCredentials: true
+        });
+
+            console.log("Fetched clients:", response.data);
+            setRecipes(response.data); // Set recipes here
+            console.log("Clients in state:", clients);
+
+        } catch (error) {
+            console.error("Error fetching clients:", error);
+        }
+    }
+
+    
+      useEffect(() => {   
+           fetchRecipes();
+        }, []);
+
+
+
+
     return (
         <Card className="p-5 shadow card">
             <div className="position-relative text-center mb-3">
