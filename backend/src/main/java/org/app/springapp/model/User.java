@@ -45,6 +45,8 @@ public class User implements UserDetails {
     private List<Product> allergies;
     private String additionalInfo;
 
+
+
     public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
