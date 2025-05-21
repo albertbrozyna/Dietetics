@@ -9,30 +9,36 @@ import { DIETETIC_API } from "../constans/config.js";
 const ClientList = () => {
     const [clients, setClients] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(null);
+    const [dietitianId, setDietitianId] = useState(null)
+
+    const fetchClients = async () => {
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            console.log(user);
+
+            // Set dietitianId
+            setDietitianId(user.id)
+
+            const response = await axios.get(`${DIETETIC_API}/clients?dietitianId=${user.id}`, {
+                withCredentials: true
+            });
+
+            console.log("Fetched clients:", response.data);
+            setClients(response.data);
+            console.log("Clients in state:", clients);
+
+        } catch (error) {
+            console.error("Error fetching clients:", error);
+        }
+    };
+
 
     useEffect(() => {
-        const fetchClients = async () => {
-            try {
-                const user = JSON.parse(localStorage.getItem('user'));
-                console.log(user);
-
-                const response = await axios.get(`${DIETETIC_API}/clients?dietitianId=${user.id}`, {
-                    withCredentials: true
-                });
-
-                console.log("Fetched clients:", response.data);
-                setClients(response.data);
-                console.log("Clients in state:", clients);
-
-            } catch (error) {
-                console.error("Error fetching clients:", error);
-            }
-        };
 
         fetchClients();
     }, []);
 
-   
+
     return (
         <Card
             className="client-card d-flex flex-column shadow-lg text-center p-5"
@@ -70,11 +76,14 @@ const ClientList = () => {
                         style={{ cursor: 'pointer' }}
                     >
                         <ClientCard
+                            dietitianId={dietitianId}
+                            clientid={client.id}
                             name={`${client.firstName} ${client.lastName}`}
                             age={client.age}
                             weight={client.weight == null ? "-" : client.weight}
                             height={client.height == null ? "-" : client.height}
                             selected={selectedIdx === idx}
+                            refreshClients={fetchClients}
                         />
                     </div>
                 ))}

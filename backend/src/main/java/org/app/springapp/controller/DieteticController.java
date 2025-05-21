@@ -57,4 +57,9 @@ public class DieteticController {
         return ResponseEntity.status(HttpStatus.OK).body(dieteticService.getClientInfo(dieteticId,clientId));
     }
 
+    @DeleteMapping("/delete")
+    public ResponseEntity<List<DietitianUserResponse>> deleteClient(@RequestParam String dietitianId, @RequestParam String clientId){
+        System.out.println("Endpont hitted");
+        return ResponseEntity.status(HttpStatus.OK).body(dieteticService.deleteClientById(dietitianId,clientId));
+    }
 }

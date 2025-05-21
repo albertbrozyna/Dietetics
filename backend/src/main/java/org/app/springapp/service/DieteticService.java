@@ -72,6 +72,7 @@ public class DieteticService {
                int age = Period.between(client.get().getDateOfBirth(),LocalDate.now()).getYears();
 
                clientList.add(new DietitianUserResponse(
+                       client.get().getId(),
                        client.get().getFirstName(),
                        client.get().getLastName(),
                        age,
@@ -152,6 +153,32 @@ public class DieteticService {
                 client.getAllergies(),
                 client.getAdditionalInfo()
         );
+    }
+
+    // Delete client
+    public List<DietitianUserResponse> deleteClientById(String dietitianId,String clientId){
+        //Check if dietetic exists
+        User dietetic = userService.getUser(dietitianId);
+
+        // Check if users exists
+        User client =  userService.getUser(clientId);
+
+        // Check if dietetic has this client
+        boolean dieteticHasClient = hasClient(dietitianId,clientId);
+
+        if(!dieteticHasClient){
+            throw new NotDieteticClientException("This client is not assigned as dietetic client");
+        }
+
+        // Delete client
+        List<String> clients = dietetic.getClientIds();
+        clients.removeIf(id -> id.equals(clientId));
+        dietetic.setClientIds(clients);
+        userService.updateUser(dietetic);
+
+        System.out.println(clients);
+
+        return getClientsByDietitianId(dietitianId);
     }
 
 
