@@ -1,7 +1,14 @@
 import React from 'react';
 import { Card, Button } from 'react-bootstrap';
+import {useNavigate} from "react-router-dom";
 
 const MealCard = ({ day, date, meals, isAddCard }) => {
+    const navigate = useNavigate();
+
+    const handleAdd = () => {
+        navigate("/modifyDiet");
+    };
+
     return (
         <Card className="text-center p-3 mx-2 shadow-sm" style={{ width: '200px', borderRadius: '16px' }}>
             <h5 className="mb-1">
@@ -10,7 +17,7 @@ const MealCard = ({ day, date, meals, isAddCard }) => {
             </h5>
             <hr />
             {isAddCard ? (
-                <Button variant="success">Add</Button>
+                <Button variant="success" onClick={handleAdd}>Add</Button>
             ) : (
                 meals.map((meal, idx) => (
                     <div key={idx} className="my-3">

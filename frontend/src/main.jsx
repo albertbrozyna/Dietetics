@@ -11,7 +11,15 @@ import ClientInfo from './pages/clientInfo.jsx';
 import Diets from './pages/diets.jsx';
 import Recipe from './pages/recipe.jsx';
 import ChangeClient from './pages/changeClient.jsx';
-import AddClient from './pages/addClient.jsx'
+
+
+import AddClient from './pages/addClient.jsx';
+import ModifyDiet from './pages/modifyDiet.jsx';
+import Report from './pages/report.jsx';
+import DietsModifyDiet from './pages/dietsModifyDiet.jsx';
+import AddDiet from './pages/addDiet.jsx';
+import RecipesView from './pages/recipesView.jsx';
+
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -30,7 +38,14 @@ createRoot(document.getElementById('root')).render(
           <Route path="/mealsPlan" element={<MealsPlan />} />
           <Route path="/clientInfo" element={<ClientInfo />} />
           <Route path="/diets" element={<Diets />} />
-          <Route path="/addclient" element={<AddClient />} />
+          <Route path="/recipes" element={<Recipe />} />
+          <Route path="/addClient" element={<AddClient />} />
+          <Route path="/modifyDiet" element={<ModifyDiet />} />
+          <Route path="/report" element={<Report />} />
+          <Route path="/dietsModifyDiets" element={<DietsModifyDiet />} />
+          <Route path="/addDiet" element={<AddDiet />} />
+          <Route path="/recipesView" element={<RecipesView />} />
+          <Route path="/blog" element={<ProtectedRoute element={<Blog />} />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

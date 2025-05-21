@@ -7,13 +7,13 @@ import axios from "axios";
 import { DIETETIC_API } from "../constans/config.js";
 import { useNavigate } from 'react-router-dom';
 
-
 const ClientList = () => {
     const navigate = useNavigate();
     const [clients, setClients] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(null);
     const [dietitianId, setDietitianId] = useState(null)
     const [selectedClientId, setSelectedClientId] = useState(null);
+
 
 
     const handleAddClient = () => {
@@ -111,6 +111,7 @@ const ClientList = () => {
 
             <div className="mt-3 d-flex justify-content-center">
                 <Button
+                    onClick={handleAddClient}
                     variant="success"
                     className="px-5 py-3"
                     style={{
