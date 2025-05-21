@@ -1,6 +1,7 @@
 import React from 'react';
 import '../pages/diets.css';
 import PatternCard from './PatternCard';
+import {useNavigate} from "react-router-dom";
 
 const patterns = [
     { duration: 1, name: 'CalBurns diet' },
@@ -15,6 +16,12 @@ const patterns = [
 ];
 
 const PatternList = () => {
+    const navigate = useNavigate();
+
+    const handleAdd = () => {
+        navigate("/addDiet");
+    };
+
     return (
         <div className="right-centered-card">
             <div className="pattern-header">
@@ -30,7 +37,7 @@ const PatternList = () => {
                 ))}
             </div>
 
-            <button className="add-pattern-button" type="button">Add pattern</button>
+            <button className="add-pattern-button" type="button" onClick={handleAdd}>Add pattern</button>
         </div>
     );
 };

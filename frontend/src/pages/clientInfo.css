@@ -1,5 +1,5 @@
 body {
-    background: url('/kitchen-background.jpg') no-repeat center center fixed;
+    background: url('../assets/changeClient_bg.jpg') no-repeat center center fixed;
     background-size: cover;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }

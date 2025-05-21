@@ -1,3 +1,10 @@
+html, body {
+    height: 100%;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+}
+
 body {
     background: url('../assets/changeClient_bg.jpg') no-repeat center center fixed;
     background-size: cover;
@@ -7,7 +14,7 @@ body {
 }
 
 .change-client-wrapper {
-    min-height: 100vh;
+    min-height: calc(100vh - 80px);
     padding-top: 80px;
     display: flex;
     justify-content: center;

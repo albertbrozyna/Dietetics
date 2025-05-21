@@ -5,10 +5,16 @@ import colors from '../constans/colors';
 import theme from '../constans/theme';
 import axios from "axios";
 import { API_BASE_URL } from "../config.js";
+import {useNavigate} from "react-router-dom";
 
 const ClientList = () => {
     const [clients, setClients] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(null);
+    const navigate = useNavigate();
+
+    const handleAddClient = () => {
+        navigate("/addClient");
+    };
 
     useEffect(() => {
         const fetchClients = async () => {
@@ -95,6 +101,7 @@ const ClientList = () => {
 
             <div className="mt-3 d-flex justify-content-center">
                 <Button
+                    onClick={handleAddClient}
                     variant="success"
                     className="px-5 py-3"
                     style={{
