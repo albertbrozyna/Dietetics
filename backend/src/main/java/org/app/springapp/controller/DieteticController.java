@@ -41,6 +41,7 @@ public class DieteticController {
 
     @PostMapping("/addclient")
     public ResponseEntity<DietitianResponse>addClient(@RequestParam String dieteticId, @RequestParam String clientEmail){
+        System.out.println("Endpoint hitted");
         return  ResponseEntity.status(HttpStatus.OK).body(dieteticService.addClient(dieteticId,clientEmail));
     }
 

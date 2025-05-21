@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { DIETETIC_API } from "../constans/config.js";
 
 export default function DieteticsClientManager() {
   const [formData, setFormData] = useState({
@@ -21,15 +22,20 @@ export default function DieteticsClientManager() {
     }
 
     try {
-      const response = await axios.post(
-        `http://localhost:8080/person/addclient?dieteticId=${encodeURIComponent(formData.dieteticId)}&clientEmail=${encodeURIComponent(formData.clientEmail)}`
-      );
-      setResponseMsg(response.data);
+      const response = await axios.post(`${DIETETIC_API}/addclient`, null, {
+        params: {
+          dieteticId: formData.dieteticId,
+          clientEmail: formData.clientEmail,
+        },
+        withCredentials: true, // Optional: if you're using cookies/auth
+      });
+      setResponseMsg(response.data.message);
     } catch (error) {
-      setResponseMsg(error.response?.data || 'An error occurred.');
+      setResponseMsg(error.response?.data?.message || 'An error occurred.');
     }
-  };
 
+
+  }
   return (
     <div className="max-w-md mx-auto p-4">
       <h1 className="text-2xl font-bold mb-4">Assign Client to Dietetic</h1>

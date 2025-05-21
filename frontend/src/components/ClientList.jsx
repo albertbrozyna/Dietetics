@@ -5,11 +5,19 @@ import colors from '../constans/colors';
 import theme from '../constans/theme';
 import axios from "axios";
 import { DIETETIC_API } from "../constans/config.js";
+import { useNavigate } from 'react-router-dom';
+
 
 const ClientList = () => {
+    const navigate = useNavigate();
     const [clients, setClients] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(null);
     const [dietitianId, setDietitianId] = useState(null)
+
+    const handleAddClient = () => {
+        navigate("/addclient")
+    }
+
 
     const fetchClients = async () => {
         try {
@@ -98,6 +106,8 @@ const ClientList = () => {
                         fontSize: theme.fontSizes.large,
                         fontFamily: theme.fonts.body
                     }}
+                    onClick={handleAddClient}
+                
                 >
                     Add client
                 </Button>
