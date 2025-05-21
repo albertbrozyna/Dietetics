@@ -2,6 +2,7 @@ package org.app.springapp.service;
 
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.client.ClientInfo;
+import org.app.springapp.dto.dietitian.DietitianUserResponse;
 import org.app.springapp.exception.NotDieteticClientException;
 import org.app.springapp.exception.UserIsNotClient;
 import org.app.springapp.exception.UserIsNotDietetic;
@@ -14,6 +15,8 @@ import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -50,7 +53,7 @@ public class DieteticService {
     }
 
     // Get dietitian clients
-    public List<User> getClientsByDietitianId(String dietitianId) {
+    public List<DietitianUserResponse> getClientsByDietitianId(String dietitianId) {
         User dietitian = userService.getUser(dietitianId);
 
         // If do not exist or list is empty return empty list
@@ -58,15 +61,27 @@ public class DieteticService {
             return List.of();
         }
 
+        List<DietitianUserResponse> clientList = new ArrayList<>();
+
+        // Transfer user to DTO
         for(String c : dietitian.getClientIds()){
            Optional<User> client = userService.getUserById(c);
-           if(client.isPresent()){
-               Respon
-           }
 
+           if(client.isPresent()){
+                // Calculate date of birth
+               int age = Period.between(client.get().getDateOfBirth(),LocalDate.now()).getYears();
+
+               clientList.add(new DietitianUserResponse(
+                       client.get().getFirstName(),
+                       client.get().getLastName(),
+                       age,
+                       client.get().getWeight(),
+                       client.get().getHeight()
+               ));
+           }
         }
 
-        return userRepository.findAllById(dietitian.getClientIds());
+        return clientList;
     }
 
     // Add new clients to dietitian

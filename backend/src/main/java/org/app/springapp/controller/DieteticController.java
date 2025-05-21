@@ -4,7 +4,7 @@ import ch.qos.logback.core.net.server.Client;
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.client.ClientInfo;
 import org.app.springapp.dto.dietitian.DietitianUserResponse;
-import org.app.springapp.dto.dietitian.DietitianUsersListResponse;
+import org.app.springapp.dto.dietitian.DietitianUserResponse;
 import org.app.springapp.model.User;
 import org.app.springapp.service.DieteticService;
 import org.app.springapp.service.UserService;

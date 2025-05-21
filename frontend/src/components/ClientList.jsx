@@ -4,7 +4,7 @@ import ClientCard from './ClientCard';
 import colors from '../constans/colors';
 import theme from '../constans/theme';
 import axios from "axios";
-import { API_BASE_URL } from "../constans/config.js";
+import { DIETETIC_API } from "../constans/config.js";
 
 const ClientList = () => {
     const [clients, setClients] = useState([]);
@@ -16,7 +16,7 @@ const ClientList = () => {
                 const user = JSON.parse(localStorage.getItem('user'));
                 console.log(user);
 
-                const response = await axios.get(`${API_BASE_URL}/clients?dietitianId=${user.id}`, {
+                const response = await axios.get(`${DIETETIC_API}/clients?dietitianId=${user.id}`, {
                     withCredentials: true
                 });
 
@@ -32,20 +32,7 @@ const ClientList = () => {
         fetchClients();
     }, []);
 
-    const calculateAge = (dobString) => {
-        const dob = new Date(dobString);
-        const today = new Date();
-        let age = today.getFullYear() - dob.getFullYear();
-        const monthDiff = today.getMonth() - dob.getMonth();
-        if (
-            monthDiff < 0 ||
-            (monthDiff === 0 && today.getDate() < dob.getDate())
-        ) {
-            age--;
-        }
-        return age;
-    };
-
+   
     return (
         <Card
             className="client-card d-flex flex-column shadow-lg text-center p-5"
@@ -84,7 +71,7 @@ const ClientList = () => {
                     >
                         <ClientCard
                             name={`${client.firstName} ${client.lastName}`}
-                            age={calculateAge(client.dateOfBirth)}
+                            age={client.age}
                             weight={client.weight == null ? "-" : client.weight}
                             height={client.height == null ? "-" : client.height}
                             selected={selectedIdx === idx}
