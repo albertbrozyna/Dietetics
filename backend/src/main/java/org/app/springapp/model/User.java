@@ -39,6 +39,10 @@ public class User implements UserDetails {
     @NotBlank
     private String password;
     private List<String> clientIds;
+
+    private int weight;
+    private int height;
+    private List<Product> allergies;
     private String additionalInfo;
 
     public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
@@ -48,6 +52,8 @@ public class User implements UserDetails {
         this.gender = gender;
         this.email = email;
         this.password = password;
+
+        allergies = new ArrayList<>();
 
         this.role = roleString.equalsIgnoreCase("Dietetic") ? Role.DIETETIC : Role.CLIENT;
 
