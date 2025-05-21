@@ -2,21 +2,22 @@ import React, { useState ,useEffect} from 'react';
 import { Card, Form, Button, Alert } from 'react-bootstrap';
 import {Await, useNavigate} from "react-router-dom";
 import axios from 'axios';
+import {DIETETIC_API} from "../constans/config.js";
 
 const AddClientForm = () => {
-    const [userId,setUserId] = useState(null);
+    const [userId, setUserId] = useState(null);
 
   useEffect(() => { // On start read user id
     const user = JSON.parse(localStorage.getItem('user'));
         setUserId(user); // Dietetic id
     }, []);
 
-  const [formData, setFormData] = useState({
+  const [formData] = useState({
     dieteticId: '',
     clientEmail: '',
   });
 
-//   const [responseMsg, setResponseMsg] = useState('');
+  const [responseMsg, setResponseMsg] = useState('');
 
 //   const handleChange = (e) => {
 //     const { name, value } = e.target;
@@ -58,9 +59,9 @@ const AddClientForm = () => {
         },
         withCredentials: true, // Optional: if you're using cookies/auth
       });
-      setResponseMsg(response.data.message);
+           setError(response.data.message);
     } catch (error) {
-      setResponseMsg(error.response?.data?.message || 'An error occurred.');
+           setError(error.response?.data?.message || 'An error occurred.');
     }
     };
 
@@ -69,7 +70,7 @@ const AddClientForm = () => {
     };
 
     return (
-        <Card className="p-5 text-center shadow-sm" style={{ maxWidth: '500px', margin: 'auto' }}>
+        <Card className="p-5 text-center shadow-sm" style={{ minWidth: '500px', maxHeight: '500px', margin: 'auto' }}>
             <h1 className="text-danger fw-bold">Dietician<span className="text-success">+</span></h1>
             <h3 className="text-success mt-3">Add new client</h3>
 
