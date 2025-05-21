@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_BASE_URL } from "../config";
+import { API_BASE_URL } from "../constans/config";
 import axios from "axios";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import TopLoginRegisterBar from '../components/TopLoginRegisterBar';

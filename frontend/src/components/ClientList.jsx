@@ -4,53 +4,56 @@ import ClientCard from './ClientCard';
 import colors from '../constans/colors';
 import theme from '../constans/theme';
 import axios from "axios";
-import { API_BASE_URL } from "../config.js";
-import {useNavigate} from "react-router-dom";
+import { DIETETIC_API } from "../constans/config.js";
+import { useNavigate } from 'react-router-dom';
 
 const ClientList = () => {
+    const navigate = useNavigate();
     const [clients, setClients] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(null);
-    const navigate = useNavigate();
+    const [dietitianId, setDietitianId] = useState(null)
+    const [selectedClientId, setSelectedClientId] = useState(null);
+
+
 
     const handleAddClient = () => {
-        navigate("/addClient");
+        navigate("/addclient")
+    }
+
+
+    const fetchClients = async () => {
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            console.log(user);
+
+            // Set dietitianId
+            setDietitianId(user.id)
+
+            const response = await axios.get(`${DIETETIC_API}/clients?dietitianId=${user.id}`, {
+                withCredentials: true
+            });
+
+            console.log("Fetched clients:", response.data);
+            setClients(response.data);
+            console.log("Clients in state:", clients);
+
+        } catch (error) {
+            console.error("Error fetching clients:", error);
+        }
     };
 
+    useEffect(() => {   // Saves id when it changes
+        if (selectedClientId !== null) {
+            localStorage.setItem("selectedClient", JSON.stringify(selectedClientId));
+        }
+    }, [selectedClientId]);
+
+
     useEffect(() => {
-        const fetchClients = async () => {
-            try {
-                const user = JSON.parse(localStorage.getItem('user'));
-                console.log(user);
-
-                const response = await axios.get(`${API_BASE_URL}/clients?dietitianId=${user.id}`, {
-                    withCredentials: true
-                });
-
-                console.log("Fetched clients:", response.data);
-                setClients(response.data);
-                console.log("Clients in state:", clients);
-
-            } catch (error) {
-                console.error("Error fetching clients:", error);
-            }
-        };
 
         fetchClients();
     }, []);
 
-    const calculateAge = (dobString) => {
-        const dob = new Date(dobString);
-        const today = new Date();
-        let age = today.getFullYear() - dob.getFullYear();
-        const monthDiff = today.getMonth() - dob.getMonth();
-        if (
-            monthDiff < 0 ||
-            (monthDiff === 0 && today.getDate() < dob.getDate())
-        ) {
-            age--;
-        }
-        return age;
-    };
 
     return (
         <Card
@@ -85,15 +88,22 @@ const ClientList = () => {
                 {clients.map((client, idx) => (
                     <div
                         key={idx}
-                        onClick={() => setSelectedIdx(idx)}
+                        onClick={() => {
+                            setSelectedIdx(idx);
+                            setSelectedClientId(client.id);
+                            saveCurrentSelectedClientId() // save selected client ID here
+                        }}
                         style={{ cursor: 'pointer' }}
                     >
                         <ClientCard
+                            dietitianId={dietitianId}
+                            clientid={client.id}
                             name={`${client.firstName} ${client.lastName}`}
-                            age={calculateAge(client.dateOfBirth)}
+                            age={client.age}
                             weight={client.weight == null ? "-" : client.weight}
                             height={client.height == null ? "-" : client.height}
                             selected={selectedIdx === idx}
+                            refreshClients={fetchClients} // Function to refresh users after delete
                         />
                     </div>
                 ))}
@@ -109,6 +119,8 @@ const ClientList = () => {
                         fontSize: theme.fontSizes.large,
                         fontFamily: theme.fonts.body
                     }}
+                    onClick={handleAddClient}
+
                 >
                     Add client
                 </Button>

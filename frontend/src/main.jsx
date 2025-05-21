@@ -4,7 +4,6 @@ import './index.css'
 import Register from './pages/register.jsx';
 import { Route,Routes,BrowserRouter } from 'react-router-dom';
 import Login from './pages/login.jsx';
-import Blog from './pages/blog.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import MealsPlan from './pages/mealsPlan.jsx';
@@ -12,12 +11,15 @@ import ClientInfo from './pages/clientInfo.jsx';
 import Diets from './pages/diets.jsx';
 import Recipe from './pages/recipe.jsx';
 import ChangeClient from './pages/changeClient.jsx';
+
+
 import AddClient from './pages/addClient.jsx';
 import ModifyDiet from './pages/modifyDiet.jsx';
 import Report from './pages/report.jsx';
 import DietsModifyDiet from './pages/dietsModifyDiet.jsx';
 import AddDiet from './pages/addDiet.jsx';
 import RecipesView from './pages/recipesView.jsx';
+
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

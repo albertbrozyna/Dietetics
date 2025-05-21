@@ -1,6 +1,11 @@
 package org.app.springapp.controller;
 
+import ch.qos.logback.core.net.server.Client;
 import lombok.RequiredArgsConstructor;
+import org.app.springapp.dto.client.ClientInfo;
+import org.app.springapp.dto.dietitian.DietitianResponse;
+import org.app.springapp.dto.dietitian.DietitianUserResponse;
+import org.app.springapp.dto.dietitian.DietitianUserResponse;
 import org.app.springapp.model.User;
 import org.app.springapp.service.DieteticService;
 import org.app.springapp.service.UserService;
@@ -18,9 +23,9 @@ public class DieteticController {
     private final UserService userService;
 
     @GetMapping("/clients")
-    public ResponseEntity<List<User>> getClients(@RequestParam String dietitianId) {
-        List<User> clients = userService.getClientsByDietitianId(dietitianId);
-        return ResponseEntity.ok(clients);
+    public ResponseEntity<List<DietitianUserResponse>> getClients(@RequestParam String dietitianId) {
+        List<DietitianUserResponse> clients = dieteticService.getClientsByDietitianId(dietitianId);
+        return ResponseEntity.status(HttpStatus.OK).body(clients);
     }
 
     @GetMapping("/users")
@@ -35,16 +40,20 @@ public class DieteticController {
     }
 
     @PostMapping("/addclient")
-    public ResponseEntity<String>addClient(@RequestParam String dieteticId,@RequestParam String clientEmail){
-        String result = dieteticService.addClient(dieteticId,clientEmail);
+    public ResponseEntity<DietitianResponse>addClient(@RequestParam String dieteticId, @RequestParam String clientEmail){
+        System.out.println("Endpoint hitted");
+        return  ResponseEntity.status(HttpStatus.OK).body(dieteticService.addClient(dieteticId,clientEmail));
+    }
 
+    @GetMapping("/clientinfo")
+    public ResponseEntity<ClientInfo> getClientInfo(@RequestParam String dietitianId, @RequestParam String clientId){
+        System.out.println("clientinfo for " + clientId);
+        return ResponseEntity.status(HttpStatus.OK).body(dieteticService.getClientInfo(dietitianId,clientId));
+    }
 
-        return switch (result) {
-            case "Client added successfully" -> ResponseEntity.status(HttpStatus.CREATED).body(result);
-            case "Client already added" -> ResponseEntity.status(HttpStatus.CONFLICT).body(result);
-            case "Dietetic id is not correct", "Client not found", "Dietetic can not add yourself to list","Dietetic can not add another dietetic" ->
-                    ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
-            default -> ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected error");
-        };
+    @DeleteMapping("/delete")
+    public ResponseEntity<List<DietitianUserResponse>> deleteClient(@RequestParam String dietitianId, @RequestParam String clientId){
+        System.out.println("Endpont hitted");
+        return ResponseEntity.status(HttpStatus.OK).body(dieteticService.deleteClientById(dietitianId,clientId));
     }
 }

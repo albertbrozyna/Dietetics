@@ -1,10 +1,46 @@
-import React from 'react';
-import { Card, Row, Col, Button } from 'react-bootstrap';
-import { PersonFill, Trash } from 'react-bootstrap-icons';
+import React, { useState } from 'react';
+import { Card, Row, Col, Button, Modal } from 'react-bootstrap';
+import { PersonFill, Trash, Trophy } from 'react-bootstrap-icons';
 import colors from '../constans/colors.js';
 import theme from "../constans/theme.js";
+import axios from 'axios'
+import { DIETETIC_API } from '../constans/config.js';
 
-const ClientCard = ({ name, age, weight, height, selected }) => {
+const ClientCard = ({ dietitianId, clientid, name, age, weight, height, selected, refreshClients }) => {
+    const [showConfirm, setShowConfirm] = useState(false);
+
+
+    const onDelete = async () => {
+
+        try {
+            const response = await axios.delete(`${DIETETIC_API}/delete`, {
+                withCredentials: true,
+                params:{
+                    dietitianId:dietitianId,
+                    clientId:clientid
+                }
+            });
+
+            refreshClients();
+        } catch (error) {
+            console.error("Error fetching clients:", error);
+        }
+
+    }
+
+    const handleDeleteClick = () => {
+        setShowConfirm(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        await onDelete();
+        setShowConfirm(false);
+    };
+
+    const handleCancel = () => {
+        setShowConfirm(false);
+    };
+
     return (
         <>
             <Card
@@ -56,22 +92,34 @@ const ClientCard = ({ name, age, weight, height, selected }) => {
                     </div>
 
                     <div className="flex-shrink-0">
-                        <Button variant="link" className="p-0">
+                        <Button variant="link" className="p-0" onClick={handleDeleteClick}>
                             <Trash size={30} color="#DA1B1B" />
                         </Button>
                     </div>
                 </div>
             </Card>
 
+            {/* Confirmation Modal */}
+            <Modal show={showConfirm} onHide={handleCancel} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Confirm Deletion</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>Are you sure you want to delete this client?</Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={handleCancel}>Cancel</Button>
+                    <Button variant="danger" onClick={handleConfirmDelete}>Yes, Delete</Button>
+                </Modal.Footer>
+            </Modal>
+
             <style>{`
-        .user-icon {
-          width: 40px;
-          height: 40px;
-          background-color: white;
-          border-radius: 50%;
-          border: 1px solid black;
-        }
-      `}</style>
+                .user-icon {
+                    width: 40px;
+                    height: 40px;
+                    background-color: white;
+                    border-radius: 50%;
+                    border: 1px solid black;
+                }
+            `}</style>
         </>
     );
 };
