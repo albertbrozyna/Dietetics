@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Container, Form, Button, Row, Col, Alert } from "react-bootstrap";
-import { API_BASE_URL } from "../config";
+import { API_BASE_URL } from "../constans/config";
 import theme from "../constans/theme";
 import "bootstrap/dist/css/bootstrap.min.css";
 import SignupForm from "../features/auth/SignupForm";
@@ -48,6 +48,7 @@ function Register() {
     try {
       const response = await axios.post(`${API_BASE_URL}/register`, userData);
       if (response.status === 200) {
+        Alert
         setMessage("Registered successfully.");
         setTimeout(() => {
           navigate("/");

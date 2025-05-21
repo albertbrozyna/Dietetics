@@ -1,6 +1,8 @@
 package org.app.springapp.controller;
 
+import ch.qos.logback.core.net.server.Client;
 import lombok.RequiredArgsConstructor;
+import org.app.springapp.dto.client.ClientInfo;
 import org.app.springapp.model.User;
 import org.app.springapp.service.DieteticService;
 import org.app.springapp.service.UserService;
@@ -47,4 +49,10 @@ public class DieteticController {
             default -> ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected error");
         };
     }
+
+    @GetMapping("/clientinfo/{clientId}")
+    public ResponseEntity<ClientInfo> getClientInfo(@PathVariable String clientId){
+        return ResponseEntity.status()
+    }
+
 }

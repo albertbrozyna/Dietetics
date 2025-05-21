@@ -1,7 +1,40 @@
 import React from 'react';
 import { Card, Row, Col, Form } from 'react-bootstrap';
+import { API_BASE_URL } from "../constans/config";
+
+
+
+
+
 
 const ClientInfoCard = () => {
+
+    const [client, setClient] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        fetch(`${API_BASE_URL}/`) // adjust URL as needed
+            .then((res) => {
+                if (!res.ok) {
+                    throw new Error('Failed to fetch client data');
+                }
+                return res.json();
+            })
+            .then((data) => {
+                setClient(data);
+                setLoading(false);
+            })
+            .catch((err) => {
+                setError(err.message);
+                setLoading(false);
+            });
+    }, []);
+
+    if (loading) return <p>Loading client info...</p>;
+    if (error) return <p>Error: {error}</p>;
+
+
     return (
         <Card className="p-4 shadow-sm mb-4">
             <h3 className="text-center">Albert Brożyna</h3>

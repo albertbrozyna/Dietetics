@@ -1,12 +1,21 @@
 package org.app.springapp.service;
 
 import lombok.RequiredArgsConstructor;
+import org.app.springapp.dto.client.ClientInfo;
+import org.app.springapp.exception.NotDieteticClientException;
+import org.app.springapp.exception.UserIsNotClient;
+import org.app.springapp.exception.UserIsNotDietetic;
+import org.app.springapp.exception.UserNotExists;
+import org.app.springapp.model.Product;
+import org.app.springapp.model.Role;
 import org.app.springapp.model.User;
 
 import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -14,6 +23,31 @@ import java.util.Optional;
 public class DieteticService {
 
     private final UserRepository userRepository;
+    private final UserService userService;
+
+    // Method to check if dietetic has client
+    public boolean hasClient(String dieteticId, String clientId){
+        User dietetic = userService.getUser(dieteticId);
+        User client = userService.getUser(clientId);
+
+        // Check if these are correct roles
+        if(dietetic.getRole() != Role.DIETETIC){
+            throw new UserIsNotDietetic("User with this id is not dietetic");
+        }
+
+        if(client.getRole() != Role.CLIENT){
+            throw new UserIsNotClient("User with this id is not client");
+        }
+
+        List<String> clientIds = dietetic.getClientIds();
+
+        for(String id : clientIds){
+            if(Objects.equals(id, clientId)){
+                return true;
+            }
+        }
+        return false;
+    }
 
     public String addClient(String dieteticID, String clientEmail) {
         Optional<User> dietetic = userRepository.findById(dieteticID);
@@ -56,4 +90,38 @@ public class DieteticService {
 
         return "Client added successfully";
     }
+
+
+    // Method to get client info by id
+    ClientInfo getClientInfo(String dieteticId,String clientId) {
+
+        //Check if dietetic exists
+        User dietetic = userService.getUser(dieteticId);
+
+        // Check if users exists
+        User client =  userService.getUser(clientId);
+
+
+        // Check if dietetic has this client
+        boolean dieteticHasClient = hasClient(dieteticId,clientId);
+
+        if(!dieteticHasClient){
+            throw new NotDieteticClientException("This client is not assigned as dietetic client");
+        }
+
+
+        ClientInfo clientInfo = new ClientInfo(
+                user.getDateOfBirth(),
+                user.getGender(),
+                user.getEmail(),
+                user.getWeight(),
+                user.getHeight(),
+                user.getAllergies(),
+                user.getAdditionalInfo()
+        );
+
+        return clientInfo;
+    }
+
+
 }
