@@ -1,68 +1,60 @@
-import React, { useState ,useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, Form, Button, Alert } from 'react-bootstrap';
-import {Await, useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from 'axios';
-import {DIETETIC_API} from "../constans/config.js";
+import { DIETETIC_API } from "../constans/config.js";
 
 const AddClientForm = () => {
-    const [userId, setUserId] = useState(null);
+    const [formData, setFormData] = useState({
+        dieteticId: '',
+        clientEmail: '',
+    });
 
-  useEffect(() => { // On start read user id
-    const user = JSON.parse(localStorage.getItem('user'));
-        setUserId(user); // Dietetic id
-    }, []);
-
-  const [formData] = useState({
-    dieteticId: '',
-    clientEmail: '',
-  });
-
-  const [responseMsg, setResponseMsg] = useState('');
-
-//   const handleChange = (e) => {
-//     const { name, value } = e.target;
-//     setFormData((prev) => ({ ...prev, [name]: value }));
-//   };
-
-//   const handleSubmit = async () => {
-//     if (!formData.dieteticId || !formData.clientEmail) {
-//       alert('Both fields are required.');
-//       return;
-//     }
-
-//     try {
-//       const response = await axios.post(`${DIETETIC_API}/addclient`, null, {
-//         params: {
-//           dieteticId: formData.dieteticId,
-//           clientEmail: formData.clientEmail,
-//         },
-//         withCredentials: true, // Optional: if you're using cookies/auth
-//       });
-//       setResponseMsg(response.data.message);
-//     } catch (error) {
-//       setResponseMsg(error.response?.data?.message || 'An error occurred.');
-//     }
-
-
-//   }
-
-    const [email, setEmail] = useState(null);
+    const [responseMsg, setResponseMsg] = useState('');
     const [error, setError] = useState(false);
     const navigate = useNavigate();
-    
-    const handleAdd = async () => {
-       try {
-      const response = await axios.post(`${DIETETIC_API}/addclient`, null, {
-        params: {
-          dieteticId: formData.dieteticId,
-          clientEmail: formData.clientEmail,
-        },
-        withCredentials: true, // Optional: if you're using cookies/auth
-      });
-           setError(response.data.message);
-    } catch (error) {
-           setError(error.response?.data?.message || 'An error occurred.');
-    }
+
+    useEffect(() => {
+        const userString = localStorage.getItem('user');
+        if (userString) {
+            const userObj = JSON.parse(userString);
+            setFormData((prev) => ({
+                ...prev,
+                dieteticId: userObj.id,
+            }));
+        }
+    }, []);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        setError(false);
+    };
+
+    const handleSubmit = async () => {
+        if (!formData.dieteticId || !formData.clientEmail) {
+            alert('Both fields are required.');
+            return;
+        }
+
+        try {
+            const response = await axios.post(`${DIETETIC_API}/addclient`, null, {
+                params: {
+                    dieteticId: formData.dieteticId,
+                    clientEmail: formData.clientEmail,
+                },
+                withCredentials: true,
+            });
+
+            setResponseMsg(response.data.message); // "Client added successfully"
+            setTimeout(() => {
+                navigate("/changeClient");
+            }, 2000); // Poczekaj 2 sekundy przed przekierowaniem
+
+        } catch (err) {
+            console.log('Backend error:', err);
+            setError(err.response?.data?.message || 'An error occurred.');
+        }
     };
 
     const handleCancel = () => {
@@ -79,20 +71,27 @@ const AddClientForm = () => {
                     <Form.Label>Email</Form.Label>
                     <Form.Control
                         type="email"
-                        value={email}
-                        isInvalid={error}
-                        onChange={(e) => setEmail(e.target.value)}
+                        name="clientEmail"
+                        value={formData.clientEmail}
+                        isInvalid={!!error}
+                        onChange={handleChange}
                     />
                     {error && (
                         <Form.Control.Feedback type="invalid">
-                            Client doesn’t exists
+                            {error}
                         </Form.Control.Feedback>
                     )}
                 </Form.Group>
 
+                {responseMsg && (
+                    <Alert variant="success" className="mt-3">
+                        {responseMsg}
+                    </Alert>
+                )}
+
                 <div className="d-grid gap-2 mt-4">
                     <Button
-                        onClick={handleAdd}
+                        onClick={handleSubmit}
                         variant="success"
                         size="lg">
                         Add

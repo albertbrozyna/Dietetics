@@ -104,7 +104,7 @@ public class DieteticService {
 
         // Check if dietetic and client are not the same
         if (dietetic.get().getEmail().equals(client.get().getEmail())) {
-            throw new ClientAssignmentException("Dietetic cannot add yourself.");
+            throw new ClientAssignmentException("Dietetic cannot add himself.");
         }
 
         // Check if client is not a dietetic
