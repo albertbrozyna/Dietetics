@@ -3,6 +3,7 @@ package org.app.springapp.service;
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.ingredient.IngredientDTO;
 import org.app.springapp.dto.recipe.RecipeDTO;
+import org.app.springapp.model.Ingredient;
 import org.app.springapp.model.Recipe;
 import org.app.springapp.repository.RecipeRepository;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,8 @@ public class RecipeService {
             totalFats += ingredient.product().getFatsPerKg() * ingredient.quantity();
             totalCarbs += ingredient.product().getCarbsPerKg() * ingredient.quantity();
         }
+
+
 
         return Recipe.builder()
                 .name(dto.name())
@@ -81,19 +84,19 @@ public class RecipeService {
         );
     }
 
-    public Float calculateKcal(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public Float calculateKcal(Ingredient ingredient){
+       return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
     }
 
-    public Float calculateProteins(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public Float calculateProteins(Ingredient ingredient){
+        return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
     }
 
-    public Float calculateFats(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public Float calculateFats(Ingredient ingredient){
+        return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
     }
 
-    public Float calculateCarbs(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public Float calculateCarbs(Ingredient ingredient){
+        return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
     }
 }

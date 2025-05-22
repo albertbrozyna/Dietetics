@@ -26,5 +26,5 @@ public class Recipe {
     float totalProtein;
     float totalFats;
     float totalCarbs;
-    List<IngredientDTO> ingredientList;
+    List<Ingredient> ingredientList;
 }
