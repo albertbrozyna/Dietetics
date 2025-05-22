@@ -7,5 +7,6 @@ import java.util.Optional;
 
 public interface RecipeRepository extends MongoRepository<Recipe, String> {
     Optional<Recipe> findRecipeByName(String recipeName);
+    Optional<Recipe> findRecipeByRecipeId(String recipeId);
 
 }

@@ -85,10 +85,10 @@ public class  DataInitializer implements CommandLineRunner {
                     .totalProtein(recipeService.calculateTotalProteins(fruitIngredients))
                     .totalFats(recipeService.calculateTotalFats(fruitIngredients))
                     .totalCarbs(recipeService.calculateTotalCarbs(fruitIngredients))
+                    .preparationSteps("bvbfdfdfdsf\fdsfdsfds1\fgfdfsdfdsfdf")
                     .build();
 
             Recipe chickenRecipe = Recipe.builder()
-                    .recipeId("R002")
                     .name("Grilled Chicken")
                     .mealType("Lunch")
                     .ingredientList(chickenIngredients)
@@ -96,6 +96,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .totalProtein(recipeService.calculateTotalProteins(chickenIngredients))
                     .totalFats(recipeService.calculateTotalFats(chickenIngredients))
                     .totalCarbs(recipeService.calculateTotalCarbs(chickenIngredients))
+                    .preparationSteps("abbb")
                     .build();
 
             // --- Save Recipes ---

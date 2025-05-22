@@ -27,4 +27,6 @@ public class Recipe {
     float totalFats;
     float totalCarbs;
     List<Ingredient> ingredientList;
+    private byte[] imageData;   // Image
+    String preparationSteps;
 }

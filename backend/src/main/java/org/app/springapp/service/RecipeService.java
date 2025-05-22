@@ -1,7 +1,9 @@
 package org.app.springapp.service;
 
 import lombok.RequiredArgsConstructor;
+import org.app.springapp.dto.dietitian.DietitianResponse;
 import org.app.springapp.dto.recipe.RecipeDTO;
+import org.app.springapp.exception.dietitian.RecipeException;
 import org.app.springapp.model.Ingredient;
 import org.app.springapp.model.Recipe;
 import org.app.springapp.model.Unit;
@@ -17,6 +19,17 @@ import java.util.Optional;
 public class RecipeService {
 
     private final RecipeRepository recipeRepository;
+
+    public RecipeDTO getRecipeById(String id){
+        Optional<Recipe>recipe = recipeRepository.findById(id);
+
+        if(recipe.isEmpty()){   // TODO to catch
+            throw new RecipeException("Recipe with this ID doesn't exist");
+        }
+
+        return mapToDTO(recipe.get());
+    }
+
 
     public Recipe convertDtoToRecipe(RecipeDTO dto) {
         if(dto == null) throw new NullPointerException("Passed argument is null");
@@ -43,6 +56,37 @@ public class RecipeService {
                 .totalFats(totalFats)
                 .totalCarbs(totalCarbs)
                 .build();
+    }
+
+    // Method used to modify recipea
+    public RecipeDTO modifyRecipe(RecipeDTO updatedRecipe){
+        Optional<Recipe> recipe = recipeRepository.findById(updatedRecipe.recipeId());
+
+        if(recipe.isEmpty()){   // TODO to catch
+            throw new RecipeException("Recipe with this ID doesn't exist");
+        }
+
+        Recipe existingRecipe = recipe.get();
+
+        existingRecipe.setRecipeId(updatedRecipe.name());
+        existingRecipe.setMealType(updatedRecipe.mealType());
+        existingRecipe.setPreparationSteps(updatedRecipe.preparationSteps());
+        existingRecipe.setTotalKcal(updatedRecipe.totalKcal());
+        existingRecipe.setTotalProtein(updatedRecipe.totalProtein());
+        existingRecipe.setTotalFats(updatedRecipe.totalFats());
+        existingRecipe.setTotalCarbs(updatedRecipe.totalCarbs());
+        existingRecipe.setIngredientList(updatedRecipe.ingredientList());
+
+        saveRecipe(existingRecipe);  // Save recipe to database
+
+        return mapToDTO(existingRecipe);
+    }
+
+
+    // Method to delete recipe
+    public DietitianResponse deleteRecipe(String recipeId){
+        recipeRepository.deleteById(recipeId);
+        return new DietitianResponse("Recipe deleted");
     }
 
     public Recipe saveRecipe(Recipe recipe){
@@ -72,13 +116,15 @@ public class RecipeService {
 
     private RecipeDTO mapToDTO(Recipe recipe) {
         return new RecipeDTO(
+                recipe.getRecipeId(),
                 recipe.getName(),
                 recipe.getMealType(),
                 recipe.getTotalKcal(),
                 recipe.getTotalProtein(),
                 recipe.getTotalFats(),
                 recipe.getTotalCarbs(),
-                recipe.getIngredientList()
+                recipe.getIngredientList(),
+                recipe.getPreparationSteps()
         );
     }
 

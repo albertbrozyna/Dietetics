@@ -21,4 +21,5 @@ public class Product {
     float fatsPerKg;
     float carbsPerKg;
     float proteinsPerKg;
+
 }

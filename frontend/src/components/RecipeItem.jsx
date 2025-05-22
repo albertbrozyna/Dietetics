@@ -6,7 +6,7 @@ const RecipeItem = ({ recipe }) => {
     const navigate = useNavigate();
 
     const handleView = () => {
-        navigate("/recipesView");
+        navigate(`/recipesView/${recipe.recipeId}`);
     };
 
     return (

@@ -9,7 +9,7 @@ const RecipeList = () => {
 
     const fetchRecipes = async () => {
     try {
-        const response = await axios.get(`${RECIPE_API}/getrecipes`, {
+        const response = await axios.get(`${RECIPE_API}/get/all`, {
             withCredentials: true
         });
 
