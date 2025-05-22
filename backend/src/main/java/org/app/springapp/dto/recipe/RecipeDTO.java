@@ -6,6 +6,7 @@ import org.app.springapp.model.Ingredient;
 import java.util.List;
 
 public record RecipeDTO(
+        String recipeId,
         @NotBlank
         String name,
         @NotBlank

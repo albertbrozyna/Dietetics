@@ -20,9 +20,14 @@ public class RecipeController {
 
     private final RecipeService recipeService;
 
-    @GetMapping("/getrecipes")
+    @GetMapping("/get")
     public ResponseEntity<List<RecipeDTO>> getRecipes(){
         return ResponseEntity.status(HttpStatus.OK).body(recipeService.getAllRecipes());
+    }
+
+    @GetMapping(/details)
+    public ResponseEntity<RecipeDTO>getDetails(RecipeID){
+
     }
 
 
