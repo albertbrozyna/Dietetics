@@ -1,6 +1,7 @@
 package org.app.springapp.exception;
 
 import org.app.springapp.dto.ErrorResponse;
+import org.app.springapp.exception.dietitian.ClientAssignmentException;
 import org.app.springapp.exception.user.InvalidCredentials;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,11 +35,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
-
     @ExceptionHandler(UserNotExistsException.class)
-    public ResponseEntity<ErrorResponse> handleUserNotExist(UserNotFoundException ex) {
+    public ResponseEntity<ErrorResponse> handleUserNotExist(UserNotExistsException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
     }
+
+    @ExceptionHandler(ClientAssignmentException.class)
+    public ResponseEntity<ErrorResponse> handleDieteticWrongAssignment(ClientAssignmentException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGenericException(Exception ex) {
         return ResponseEntity
