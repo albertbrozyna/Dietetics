@@ -1,10 +1,10 @@
 package org.app.springapp.service;
 
 import lombok.RequiredArgsConstructor;
-import org.app.springapp.dto.ingredient.IngredientDTO;
 import org.app.springapp.dto.recipe.RecipeDTO;
 import org.app.springapp.model.Ingredient;
 import org.app.springapp.model.Recipe;
+import org.app.springapp.model.Unit;
 import org.app.springapp.repository.RecipeRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +16,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class RecipeService {
 
-    private final RecipeRepository userRepository;
     private final RecipeRepository recipeRepository;
 
     public Recipe convertDtoToRecipe(RecipeDTO dto) {
@@ -27,19 +26,18 @@ public class RecipeService {
         float totalFats = 0f;
         float totalCarbs = 0f;
 
-        for (IngredientDTO ingredient : dto.ingredientDTOList()) {
-            totalKcal += ingredient.product().getKcalPerKg() * ingredient.quantity();
-            totalProteins += ingredient.product().getProteinsPerKg() * ingredient.quantity();
-            totalFats += ingredient.product().getFatsPerKg() * ingredient.quantity();
-            totalCarbs += ingredient.product().getCarbsPerKg() * ingredient.quantity();
+        for (Ingredient ingredient : dto.ingredientList()) {
+            totalKcal += ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
+            totalProteins += ingredient.getProduct().getProteinsPerKg() * ingredient.getQuantity();
+            totalFats += ingredient.getProduct().getFatsPerKg() * ingredient.getQuantity();
+            totalCarbs += ingredient.getProduct().getCarbsPerKg() * ingredient.getQuantity();
         }
-
 
 
         return Recipe.builder()
                 .name(dto.name())
                 .mealType(dto.mealType())
-                .ingredientList(dto.ingredientDTOList())
+                .ingredientList(dto.ingredientList())
                 .totalKcal(totalKcal)
                 .totalProtein(totalProteins)
                 .totalFats(totalFats)
@@ -84,19 +82,84 @@ public class RecipeService {
         );
     }
 
-    public Float calculateKcal(Ingredient ingredient){
-       return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
+    public float calculateKcal(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+       return ingredient.getProduct().getKcalPerKg() * multiplier * ingredient.getQuantity();
     }
 
-    public Float calculateProteins(Ingredient ingredient){
-        return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
+    public float calculateProteins(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+        return ingredient.getProduct().getKcalPerKg()  * multiplier *ingredient.getQuantity();
     }
 
-    public Float calculateFats(Ingredient ingredient){
-        return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
+    public float calculateFats(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+        return ingredient.getProduct().getFatsPerKg()  * multiplier * ingredient.getQuantity();
     }
 
-    public Float calculateCarbs(Ingredient ingredient){
-        return ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
+    public float calculateCarbs(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+        return ingredient.getProduct().getCarbsPerKg() * multiplier * ingredient.getQuantity();
+    }
+
+
+    public float calculateTotalKcal(List<Ingredient> ingredients){
+        float sumKcal = 0;
+
+        for(Ingredient in : ingredients){
+            sumKcal += calculateKcal(in);
+        }
+
+        return sumKcal;
+    }
+
+    public float calculateTotalProteins(List<Ingredient> ingredients){
+        float sumProtein = 0;
+
+        for(Ingredient in : ingredients){
+            sumProtein += calculateProteins(in);
+        }
+
+        return sumProtein;
+    }
+
+    public float calculateTotalFats(List<Ingredient> ingredients){
+        float sumFats = 0;
+
+        for(Ingredient in : ingredients){
+            sumFats += calculateFats(in);
+        }
+
+        return sumFats;
+    }
+
+    public float calculateTotalCarbs(List<Ingredient> ingredients){
+        float sumCarbs = 0;
+
+        for(Ingredient in : ingredients){
+            sumCarbs += calculateCarbs(in);
+        }
+
+        return sumCarbs;
     }
 }

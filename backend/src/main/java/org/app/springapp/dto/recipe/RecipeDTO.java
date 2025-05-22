@@ -1,7 +1,7 @@
 package org.app.springapp.dto.recipe;
 
 import jakarta.validation.constraints.NotBlank;
-import org.app.springapp.dto.ingredient.IngredientDTO;
+import org.app.springapp.model.Ingredient;
 
 import java.util.List;
 
@@ -14,6 +14,6 @@ public record RecipeDTO(
         float totalProtein,
         float totalFats,
         float totalCarbs,
-        List<IngredientDTO> ingredientDTOList
+        List<Ingredient> ingredientList
 ) {
 }

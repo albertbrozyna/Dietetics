@@ -78,14 +78,13 @@ public class  DataInitializer implements CommandLineRunner {
             List<Ingredient> chickenIngredients = List.of(chickenIng);
 
             Recipe fruitRecipe = Recipe.builder()
-                    .recipeId("R001")
                     .name("Fruit Snack")
                     .mealType("Snack")
                     .ingredientList(fruitIngredients)
-                    .totalKcal(calcTotalKcal(fruitIngredients))
-                    .totalProtein(calcTotalProtein(fruitIngredients))
-                    .totalFats(calcTotalFats(fruitIngredients))
-                    .totalCarbs(calcTotalCarbs(fruitIngredients))
+                    .totalKcal(recipeService.calculateTotalKcal(fruitIngredients))
+                    .totalProtein(recipeService.calculateTotalProteins(fruitIngredients))
+                    .totalFats(recipeService.calculateTotalFats(fruitIngredients))
+                    .totalCarbs(recipeService.calculateTotalCarbs(fruitIngredients))
                     .build();
 
             Recipe chickenRecipe = Recipe.builder()
@@ -93,10 +92,10 @@ public class  DataInitializer implements CommandLineRunner {
                     .name("Grilled Chicken")
                     .mealType("Lunch")
                     .ingredientList(chickenIngredients)
-                    .totalKcal(calcTotalKcal(chickenIngredients))
-                    .totalProtein(calcTotalProtein(chickenIngredients))
-                    .totalFats(calcTotalFats(chickenIngredients))
-                    .totalCarbs(calcTotalCarbs(chickenIngredients))
+                    .totalKcal(recipeService.calculateTotalKcal(chickenIngredients))
+                    .totalProtein(recipeService.calculateTotalProteins(chickenIngredients))
+                    .totalFats(recipeService.calculateTotalFats(chickenIngredients))
+                    .totalCarbs(recipeService.calculateTotalCarbs(chickenIngredients))
                     .build();
 
             // --- Save Recipes ---

@@ -36,8 +36,8 @@ return (
         </div>
         <hr className="recipe-divider" />
         <div className="recipe-scroll-area">
-            {recipes.map((title, idx) => (
-                <RecipeItem key={idx} title={title} />
+            {recipes.map((recipe, idx) => (
+                <RecipeItem key={idx} recipe={recipe} />
             ))}
         </div>
     </Card>

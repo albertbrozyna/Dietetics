@@ -13,6 +13,6 @@ import lombok.NoArgsConstructor;
 public class Ingredient {
 
     private Product product;
-    private Float quantity;
+    private float quantity;
     private Unit unit;
 }
