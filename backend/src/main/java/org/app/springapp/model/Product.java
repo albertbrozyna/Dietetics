@@ -14,12 +14,12 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Builder
 public class Product {
     @Id
-    String productID;
-    String name;
-    String Category;
-    float kcalPerKg;
-    float fatsPerKg;
-    float carbsPerKg;
-    float proteinsPerKg;
+    private String productID;
+    private String name;
+    private String Category;
+    private float kcalPerKg;
+    private float fatsPerKg;
+    private float carbsPerKg;
+    private float proteinsPerKg;
 
 }

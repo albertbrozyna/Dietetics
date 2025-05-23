@@ -7,6 +7,7 @@ import org.app.springapp.exception.dietitian.RecipeException;
 import org.app.springapp.model.Ingredient;
 import org.app.springapp.model.Recipe;
 import org.app.springapp.model.Unit;
+import org.app.springapp.repository.ProductRepository;
 import org.app.springapp.repository.RecipeRepository;
 import org.springframework.stereotype.Service;
 
@@ -208,4 +209,7 @@ public class RecipeService {
 
         return sumCarbs;
     }
+
+
+
 }

@@ -1,4 +1,8 @@
 package org.app.springapp.repository;
 
-public interface ProductRepository {
+import org.app.springapp.model.Product;
+import org.springframework.data.mongodb.repository.MongoRepository;
+
+public interface ProductRepository extends MongoRepository<Product, String> {
+
 }
