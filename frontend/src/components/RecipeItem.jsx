@@ -1,19 +1,26 @@
 import React from 'react';
 import { Card, Button, Row, Col } from 'react-bootstrap';
-import {useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-const RecipeItem = ({ title }) => {
+const RecipeItem = ({ recipe }) => {
     const navigate = useNavigate();
 
     const handleView = () => {
-        navigate("/recipesView");
+        navigate(`/recipesView/${recipe.recipeId}`);
     };
 
     return (
         <Card className="recipe-item px-3 py-2 my-2">
             <Row className="align-items-center">
-                <Col className="d-flex align-items-center">
-                    <strong className="recipe-title-text mb-0">{title}</strong>
+                <Col>
+                    <strong className="recipe-title-text mb-0">{recipe.name}</strong>
+                    <div className="text-muted small d-flex flex-wrap">
+                        <div className="me-2">{recipe.mealType}</div>
+                        <div className="me-2">Cals: {recipe.totalKcal.toFixed(0)} kcal</div>
+                        <div className="me-2">Protein: {recipe.totalProtein.toFixed(0)} g</div>
+                        <div className="me-2">Fats: {recipe.totalFats.toFixed(0)} g</div>
+                        <div className="me-2">Carbs: {recipe.totalCarbs.toFixed(0)} g</div>
+                    </div>
                 </Col>
                 <Col xs="auto" className="d-flex align-items-center">
                     <Button className="view-button" size="sm" onClick={handleView}>View</Button>

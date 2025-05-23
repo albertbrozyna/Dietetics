@@ -17,8 +17,9 @@ public class Product {
     String productID;
     String name;
     String Category;
-    Float kcalPerKg;
-    Float fatsPerKg;
-    Float carbsPerKg;
-    Float proteinsPerKg;
+    float kcalPerKg;
+    float fatsPerKg;
+    float carbsPerKg;
+    float proteinsPerKg;
+
 }

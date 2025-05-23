@@ -21,10 +21,12 @@ public class Recipe {
     String recipeId;
     @NotBlank
     String name;
-    String mealType; //TODO Enum musslegain, weightloss or sth?
+    String mealType;
     float totalKcal;
     float totalProtein;
     float totalFats;
     float totalCarbs;
-    List<IngredientDTO> ingredientList;
+    List<Ingredient> ingredientList;
+    private byte[] imageData;   // Image
+    String preparationSteps;
 }

@@ -1,20 +1,35 @@
 package org.app.springapp.service;
 
 import lombok.RequiredArgsConstructor;
-import org.app.springapp.dto.ingredient.IngredientDTO;
+import org.app.springapp.dto.dietitian.DietitianResponse;
 import org.app.springapp.dto.recipe.RecipeDTO;
+import org.app.springapp.exception.dietitian.RecipeException;
+import org.app.springapp.model.Ingredient;
 import org.app.springapp.model.Recipe;
+import org.app.springapp.model.Unit;
 import org.app.springapp.repository.RecipeRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class RecipeService {
 
-    private final RecipeRepository userRepository;
     private final RecipeRepository recipeRepository;
+
+    public RecipeDTO getRecipeById(String id){
+        Optional<Recipe>recipe = recipeRepository.findById(id);
+
+        if(recipe.isEmpty()){   // TODO to catch
+            throw new RecipeException("Recipe with this ID doesn't exist");
+        }
+
+        return mapToDTO(recipe.get());
+    }
+
 
     public Recipe convertDtoToRecipe(RecipeDTO dto) {
         if(dto == null) throw new NullPointerException("Passed argument is null");
@@ -24,17 +39,18 @@ public class RecipeService {
         float totalFats = 0f;
         float totalCarbs = 0f;
 
-        for (IngredientDTO ingredient : dto.ingredientDTOList()) {
-            totalKcal += ingredient.product().getKcalPerKg() * ingredient.quantity();
-            totalProteins += ingredient.product().getProteinsPerKg() * ingredient.quantity();
-            totalFats += ingredient.product().getFatsPerKg() * ingredient.quantity();
-            totalCarbs += ingredient.product().getCarbsPerKg() * ingredient.quantity();
+        for (Ingredient ingredient : dto.ingredientList()) {
+            totalKcal += ingredient.getProduct().getKcalPerKg() * ingredient.getQuantity();
+            totalProteins += ingredient.getProduct().getProteinsPerKg() * ingredient.getQuantity();
+            totalFats += ingredient.getProduct().getFatsPerKg() * ingredient.getQuantity();
+            totalCarbs += ingredient.getProduct().getCarbsPerKg() * ingredient.getQuantity();
         }
+
 
         return Recipe.builder()
                 .name(dto.name())
                 .mealType(dto.mealType())
-                .ingredientList(dto.ingredientDTOList())
+                .ingredientList(dto.ingredientList())
                 .totalKcal(totalKcal)
                 .totalProtein(totalProteins)
                 .totalFats(totalFats)
@@ -42,8 +58,50 @@ public class RecipeService {
                 .build();
     }
 
+    // Method used to modify recipea
+    public RecipeDTO modifyRecipe(RecipeDTO updatedRecipe){
+        Optional<Recipe> recipe = recipeRepository.findById(updatedRecipe.recipeId());
+
+        if(recipe.isEmpty()){   // TODO to catch
+            throw new RecipeException("Recipe with this ID doesn't exist");
+        }
+
+        Recipe existingRecipe = recipe.get();
+
+        existingRecipe.setRecipeId(updatedRecipe.name());
+        existingRecipe.setMealType(updatedRecipe.mealType());
+        existingRecipe.setPreparationSteps(updatedRecipe.preparationSteps());
+        existingRecipe.setTotalKcal(updatedRecipe.totalKcal());
+        existingRecipe.setTotalProtein(updatedRecipe.totalProtein());
+        existingRecipe.setTotalFats(updatedRecipe.totalFats());
+        existingRecipe.setTotalCarbs(updatedRecipe.totalCarbs());
+        existingRecipe.setIngredientList(updatedRecipe.ingredientList());
+
+        saveRecipe(existingRecipe);  // Save recipe to database
+
+        return mapToDTO(existingRecipe);
+    }
+
+
+    // Method to delete recipe
+    public DietitianResponse deleteRecipe(String recipeId){
+        recipeRepository.deleteById(recipeId);
+        return new DietitianResponse("Recipe deleted");
+    }
+
     public Recipe saveRecipe(Recipe recipe){
         return recipeRepository.save(recipe);
+    }
+
+    // Method to get all recipes
+    public List<RecipeDTO> getAllRecipes(){
+        List<Recipe> recipes = recipeRepository.findAll();
+        List<RecipeDTO> recipesDtoList = new ArrayList<>();
+        for(Recipe r : recipes){
+            recipesDtoList.add(mapToDTO(r));
+        }
+
+        return recipesDtoList;
     }
 
     public RecipeDTO getRecipeByName(String recipeName) {
@@ -58,25 +116,96 @@ public class RecipeService {
 
     private RecipeDTO mapToDTO(Recipe recipe) {
         return new RecipeDTO(
+                recipe.getRecipeId(),
                 recipe.getName(),
                 recipe.getMealType(),
-                recipe.getIngredientList()
+                recipe.getTotalKcal(),
+                recipe.getTotalProtein(),
+                recipe.getTotalFats(),
+                recipe.getTotalCarbs(),
+                recipe.getIngredientList(),
+                recipe.getPreparationSteps()
         );
     }
 
-    public Float calculateKcal(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public float calculateKcal(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+       return ingredient.getProduct().getKcalPerKg() * multiplier * ingredient.getQuantity();
     }
 
-    public Float calculateProteins(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public float calculateProteins(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+        return ingredient.getProduct().getKcalPerKg()  * multiplier *ingredient.getQuantity();
     }
 
-    public Float calculateFats(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public float calculateFats(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+        return ingredient.getProduct().getFatsPerKg()  * multiplier * ingredient.getQuantity();
     }
 
-    public Float calculateCarbs(IngredientDTO ingredient){
-        return ingredient.product().getKcalPerKg() * ingredient.quantity();
+    public float calculateCarbs(Ingredient ingredient){
+        float multiplier = 1;
+
+        if(ingredient.getUnit().equals(Unit.GRAM) || ingredient.getUnit().equals(Unit.MILLILITERS)){
+            multiplier = 0.001f;
+        }
+
+        return ingredient.getProduct().getCarbsPerKg() * multiplier * ingredient.getQuantity();
+    }
+
+
+    public float calculateTotalKcal(List<Ingredient> ingredients){
+        float sumKcal = 0;
+
+        for(Ingredient in : ingredients){
+            sumKcal += calculateKcal(in);
+        }
+
+        return sumKcal;
+    }
+
+    public float calculateTotalProteins(List<Ingredient> ingredients){
+        float sumProtein = 0;
+
+        for(Ingredient in : ingredients){
+            sumProtein += calculateProteins(in);
+        }
+
+        return sumProtein;
+    }
+
+    public float calculateTotalFats(List<Ingredient> ingredients){
+        float sumFats = 0;
+
+        for(Ingredient in : ingredients){
+            sumFats += calculateFats(in);
+        }
+
+        return sumFats;
+    }
+
+    public float calculateTotalCarbs(List<Ingredient> ingredients){
+        float sumCarbs = 0;
+
+        for(Ingredient in : ingredients){
+            sumCarbs += calculateCarbs(in);
+        }
+
+        return sumCarbs;
     }
 }

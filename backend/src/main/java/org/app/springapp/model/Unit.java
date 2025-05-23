@@ -1,4 +1,4 @@
-package org.app.springapp.dto.ingredient;
+package org.app.springapp.model;
 
 import lombok.Getter;
 
