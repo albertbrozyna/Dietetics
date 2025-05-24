@@ -10,7 +10,7 @@ const MealCard = ({ day, date, meals, isAddCard }) => {
     };
 
     return (
-        <Card className="text-center p-3 mx-2 shadow-sm" style={{ width: '200px', borderRadius: '16px' }}>
+        <Card className="text-center p-3 mx-2 shadow-sm" style={{ width: '200px', borderRadius: '16px', height: '500px'}}>
             <h5 className="mb-1">
                 <span className="text-danger">{date}</span><br />
                 <span className="text-success">{day}</span>

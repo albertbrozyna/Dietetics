@@ -32,3 +32,10 @@ hr {
     align-items: center;
     gap: 2rem;
 }
+
+.week-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
