@@ -71,7 +71,7 @@ function Register() {
   return (
     <>
       <TopLoginRegisterBar activeButton={"Register"}/>
-      <Container className="mt-5">
+      <Container className="register-container">
         <Row>
           <Col md={6}><SignupForm /></Col>
           <Col md={6}><CreateAccountInfo /></Col>
