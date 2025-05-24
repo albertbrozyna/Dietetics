@@ -2,8 +2,11 @@ import React from 'react';
 import { Card, Row, Col, Form, CloseButton } from 'react-bootstrap';
 import colors from "../constans/colors.js";
 import theme from "../constans/theme.js";
+import {useNavigate} from "react-router-dom";
 
 const ReportForm = () => {
+    const navigate = useNavigate();
+
     return (
         <div>
             <h1 style={{
@@ -27,7 +30,7 @@ const ReportForm = () => {
                       maxHeight: '100%'
                   }}>
                 <div className="d-flex justify-content-end">
-                    <CloseButton className="bg-danger"/>
+                    <CloseButton onClick={() => navigate('/clientInfo')} className="bg-danger"/>
                 </div>
 
                 <h1 className="text-center mb-3" style={{color: colors.primary_green, fontSize: '50px'}}>Raports:</h1>
