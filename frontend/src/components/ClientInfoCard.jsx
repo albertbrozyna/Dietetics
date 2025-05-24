@@ -84,10 +84,10 @@ const ClientInfoCard = () => {
                 </Col>
             </Row>
 
-            <h5 className="text-danger border-bottom border-danger pb-1">Allergies:</h5>
+            <h5 className="border-bottom border-danger pb-1 text-center">Allergies:</h5>
             <Card className="p-2 mb-4 bg-light">{client.allergies || 'None'}</Card>
 
-            <h5 className="text-primary border-bottom border-primary pb-1">Additional info:</h5>
+            <h5 className="border-bottom border-primary pb-1 text-center">Additional info:</h5>
             <Card className="p-2 bg-light">{client.additionalInfo || 'No additional info'}</Card>
         </Card>
     );

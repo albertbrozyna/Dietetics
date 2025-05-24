@@ -16,7 +16,7 @@ const ReportList = () => {
 
     return (
         <Card className="p-4 shadow-sm">
-            <h4 className="text-center text-primary mb-4">Raports:</h4>
+            <h4 className="text-center mb-4" style={{color: '#531ECE', fontSize: "35px"}}>Raports:</h4>
             {reports.map((report, idx) => (
                 <Card key={idx} className="mb-3 p-3 border">
                     <div><strong className="text-danger">Title:</strong> <span className="text-success">{report.title}</span></div>

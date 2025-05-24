@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navbar, Nav } from 'react-bootstrap';
+import {Navbar, Nav, Dropdown} from 'react-bootstrap';
 import { PersonCircle } from 'react-bootstrap-icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import colors from '../constans/colors.js';
@@ -64,9 +64,21 @@ const TopNavbar = () => {
                 ))}
             </Nav>
 
-            <div className="me-4">
-                <PersonCircle size={60} color={colors.lightGray} style={{ cursor: 'pointer' }} />
-            </div>
+            <Dropdown className="me-4">
+                <Dropdown.Toggle variant="link" bsPrefix="p-0 border-0 bg-transparent">
+                    <PersonCircle size={60} color={colors.lightGray} />
+                </Dropdown.Toggle>
+
+                <Dropdown.Menu align="end">
+                    <Dropdown.Item onClick={() => {
+                        localStorage.removeItem('user');
+                        navigate('/');
+                    }}>
+                        Wyloguj
+                    </Dropdown.Item>
+                </Dropdown.Menu>
+            </Dropdown>
+
 
             <style>{`
         .nav-item-custom {

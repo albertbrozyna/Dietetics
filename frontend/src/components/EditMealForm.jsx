@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Card, Form, Row, Col, Button } from 'react-bootstrap';
 import {useNavigate} from "react-router-dom";
+import theme from "../constans/theme.js";
+import colors from "../constans/colors.js";
 
 const EditMealForm = () => {
     const navigate = useNavigate();
@@ -31,67 +33,68 @@ const EditMealForm = () => {
                 fontSize: '100px',
                 fontWeight: 'bold',
                 fontStyle: 'italic',
-                color: 'red',
+                color: colors.primary_red,
+                fontFamily: theme.fonts.body,
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{color: 'green'}}>+</span>
+                Dietician<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
             </h1>
 
             <Card className="p-5 shadow-sm" style={{maxWidth: '600px', margin: 'auto', maxHeight: '600px'}}>
                 <div className="d-flex justify-content-center mb-4" style={{gap: '10px'}}>
-                    <span className="text-danger fw-bold fs-4">24.01.2025</span>
-                    <span className="text-success fw-bold fs-4">Tuesday</span>
+                    <span className="fw-bold fs-4" style={{color: colors.primary_red, fontFamily: theme.fonts.heading}}>24.01.2025</span>
+                    <span className="fw-bold fs-4" style={{color: colors.primary_green, fontFamily: theme.fonts.heading}}>Tuesday</span>
                 </div>
 
                 <Form className="mt-2">
                     <Row className="mb-3">
                         <Col>
-                            <Form.Label>Hour:</Form.Label>
-                            <Form.Control value={form.hour} disabled className="fw-bold"/>
+                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Hour:</Form.Label>
+                            <Form.Control value={form.hour} disabled/>
                         </Col>
                         <Col>
-                            <Form.Label>Name:</Form.Label>
-                            <Form.Control value={form.name} disabled className="fw-bold"/>
+                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Name:</Form.Label>
+                            <Form.Control value={form.name} disabled/>
                         </Col>
                     </Row>
 
                     <Form.Group className="mb-3">
-                        <Form.Label>Excluded ingredients:</Form.Label>
+                        <Form.Label style={{fontFamily: theme.fonts.heading}}>Excluded ingredients:</Form.Label>
                         <Form.Control placeholder="..."/>
                     </Form.Group>
 
                     <Form.Group className="mb-3">
-                        <Form.Label>Description:</Form.Label>
+                        <Form.Label style={{fontFamily: theme.fonts.heading}}>Description:</Form.Label>
                         <Form.Control placeholder="..."/>
                     </Form.Group>
 
                     <Row className="mb-3">
                         <Col>
-                            <Form.Label>Average calories:</Form.Label>
+                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Average calories:</Form.Label>
                             <Form.Control value={form.avgCalories} disabled/>
                         </Col>
                         <Col>
-                            <Form.Label>Average protein:</Form.Label>
+                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Average protein:</Form.Label>
                             <Form.Control value={form.avgProtein} disabled/>
                         </Col>
                     </Row>
 
                     <Row className="mb-3">
                         <Col className="d-grid">
-                            <Button variant="success" className="rounded-pill" onClick={handleSave}>Save changes</Button>
+                            <Button variant="success" className="" onClick={handleSave}>Save changes</Button>
                         </Col>
                         <Col className="d-grid">
-                            <Button variant="danger" className="rounded-pill">Clear</Button>
+                            <Button variant="danger" className="">Clear</Button>
                         </Col>
                     </Row>
 
                     <Row>
                         <Col className="d-grid">
-                            <Button variant="success" className="rounded-pill" onClick={handleAdd}>Add/Modify meals</Button>
+                            <Button variant="success" className="" onClick={handleAdd}>Add/Modify meals</Button>
                         </Col>
                         <Col className="d-grid">
-                            <Button variant="primary" className="rounded-pill" onClick={handlePattern}
+                            <Button variant="primary" className="" onClick={handlePattern}
                                     style={{backgroundColor: '#5f27cd', borderColor: '#5f27cd'}}>
                                 Use pattern
                             </Button>

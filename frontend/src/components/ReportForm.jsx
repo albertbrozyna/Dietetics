@@ -1,18 +1,21 @@
 import React from 'react';
 import { Card, Row, Col, Form, CloseButton } from 'react-bootstrap';
+import colors from "../constans/colors.js";
+import theme from "../constans/theme.js";
 
 const ReportForm = () => {
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div>
             <h1 style={{
                 fontSize: '100px',
                 fontWeight: 'bold',
                 fontStyle: 'italic',
-                color: 'red',
+                color: colors.primary_red,
+                fontFamily: theme.fonts.body,
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{ color: 'green' }}>+</span>
+                Dietician<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
             </h1>
 
             <Card className="p-4 shadow card"
@@ -27,7 +30,7 @@ const ReportForm = () => {
                     <CloseButton className="bg-danger"/>
                 </div>
 
-                <h1 className="text-center text-success mb-3">Raports:</h1>
+                <h1 className="text-center mb-3" style={{color: colors.primary_green, fontSize: '50px'}}>Raports:</h1>
                 <hr className="border-success"/>
 
                 <Form>

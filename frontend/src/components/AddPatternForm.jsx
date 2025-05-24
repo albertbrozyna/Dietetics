@@ -28,11 +28,12 @@ const AddPatternForm = () => {
                 fontSize: '100px',
                 fontWeight: 'bold',
                 fontStyle: 'italic',
-                color: 'red',
+                color: colors.primary_red,
+                fontFamily: theme.fonts.body,
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{color: 'green'}}>+</span>
+                Dietician<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
             </h1>
 
             <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto', height: '650px'}}>
