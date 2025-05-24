@@ -3,63 +3,75 @@ import { Card, Row, Col, Form, CloseButton } from 'react-bootstrap';
 
 const ReportForm = () => {
     return (
-        <Card className="p-4 shadow-sm" style={{ maxWidth: '1000px', margin: 'auto', position: 'relative' }}>
-            <CloseButton style={{ position: 'absolute', top: '15px', right: '20px' }} variant="white" className="bg-danger p-2" />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <h1 style={{
+                fontSize: '100px',
+                fontWeight: 'bold',
+                fontStyle: 'italic',
+                color: 'red',
+                textAlign: 'center',
+                paddingBottom: '20px'
+            }}>
+                Dietician<span style={{ color: 'green' }}>+</span>
+            </h1>
 
-            <h3 className="text-center text-success mb-3">Raports:</h3>
-            <hr className="border-success" />
+            <Card className="p-4 shadow card"
+                  style={{
+                      width: '100%',
+                      maxWidth: '1000px',
+                      borderRadius: '20px',
+                      height: '500px',
+                      maxHeight: '100%'
+                  }}>
+                <div className="d-flex justify-content-end">
+                    <CloseButton className="bg-danger"/>
+                </div>
 
-            <Form>
-                <Row className="mb-3">
-                    <Col md={4}>
-                        <Form.Label>Date:</Form.Label>
-                        <Row>
-                            <Col>
-                                <Form.Control value="30" disabled />
-                            </Col>
-                            <Col>
-                                <Form.Control value="1999" disabled />
-                            </Col>
-                            <Col>
-                                <Form.Control value="October" disabled />
-                            </Col>
-                        </Row>
-                    </Col>
-                    <Col md={4}>
-                        <Form.Label>Weight:</Form.Label>
-                        <Form.Control value="96" disabled />
-                    </Col>
-                    <Col md={4}>
-                        <Form.Label>Abdominal circ:</Form.Label>
-                        <Form.Control value="187" disabled />
-                    </Col>
-                </Row>
+                <h1 className="text-center text-success mb-3">Raports:</h1>
+                <hr className="border-success"/>
 
-                <Row className="mb-3">
-                    <Col>
-                        <Form.Label>Biceps circ:</Form.Label>
-                        <Form.Control value="96" disabled />
-                    </Col>
-                    <Col>
-                        <Form.Label>Waist circ:</Form.Label>
-                        <Form.Control value="187" disabled />
-                    </Col>
-                    <Col>
-                        <Form.Label>Other circ:</Form.Label>
-                        <Form.Control value="96" disabled />
-                    </Col>
-                    <Col>
-                        <Form.Label>Waist circ:</Form.Label>
-                        <Form.Control value="187" disabled />
-                    </Col>
-                </Row>
+                <Form>
+                    <Row className="mb-3 text-center">
+                        <Col md={4}>
+                            <Form.Label className="w-100 text-center">Data:</Form.Label>
+                            <Row>
+                                <Col><Form.Control className="text-center" value="30" disabled/></Col>
+                                <Col><Form.Control className="text-center" value="1999" disabled/></Col>
+                                <Col><Form.Control className="text-center" value="October" disabled/></Col>
+                            </Row>
+                        </Col>
+                        <Col md={4}>
+                            <Form.Label className="w-100 text-center">Waga:</Form.Label>
+                            <Form.Control className="text-center" value="96" disabled/>
+                        </Col>
+                        <Col md={4}>
+                            <Form.Label className="w-100 text-center">Obwód brzucha:</Form.Label>
+                            <Form.Control className="text-center" value="187" disabled/>
+                        </Col>
+                    </Row>
 
-                <Form.Group>
-                    <Form.Label>Additional info:</Form.Label>
-                    <Form.Control as="textarea" rows={3} value="I don’t like you" disabled />
-                </Form.Group>
-            </Form>
-        </Card>
+                    <Row className="mb-3 text-center">
+                        <Col>
+                            <Form.Label className="w-100 text-center">Obwód bicepsu:</Form.Label>
+                            <Form.Control className="text-center" value="96" disabled/>
+                        </Col>
+                        <Col>
+                            <Form.Label className="w-100 text-center">Obwód talii:</Form.Label>
+                            <Form.Control className="text-center" value="187" disabled/>
+                        </Col>
+                        <Col>
+                            <Form.Label className="w-100 text-center">Inny obwód:</Form.Label>
+                            <Form.Control className="text-center" value="96" disabled/>
+                        </Col>
+                    </Row>
+
+                    <Form.Group>
+                        <Form.Label className="w-100 text-center">Dodatkowe informacje:</Form.Label>
+                        <Form.Control as="textarea" rows={3} value="I don’t like you" disabled/>
+                    </Form.Group>
+                </Form>
+            </Card>
+        </div>
     );
 };
 

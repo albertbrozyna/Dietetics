@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Container, Form, Button, Row, Col, Alert } from "react-bootstrap";
@@ -59,7 +59,15 @@ function Register() {
     }
   };
 
-  
+  useEffect(() => {
+    document.body.classList.add('register-bg');
+
+    return () => {
+      document.body.classList.remove('register-bg');
+    };
+  }, []);
+
+
   return (
     <>
       <TopLoginRegisterBar activeButton={"Register"}/>

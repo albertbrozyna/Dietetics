@@ -56,7 +56,7 @@ function Login() {
     };
 
     return (
-        <Container fluid className="m-0 p-0">
+        <>
             <TopLoginRegisterBar activeButton={""}/>
 
             <Container
@@ -64,7 +64,7 @@ function Login() {
                 className="d-flex justify-content-center align-items-center"
                 style={{
                     minHeight: "100vh",
-                    backgroundImage: 'url("/images/Login_bg.png")',
+                    backgroundImage: 'url("/images/login_bg.png")',
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
@@ -201,7 +201,7 @@ function Login() {
                     </div>
                 </div>
             </Container>
-        </Container>
+        </>
     );
 }
 

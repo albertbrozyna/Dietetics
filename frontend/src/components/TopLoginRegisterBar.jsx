@@ -17,7 +17,7 @@ const TopBar = ({ activeButton }) => {
     };
     
     return (
-        <Navbar expand="lg" className="bg-white border-bottom w-100 m-0 p-0">
+        <Navbar expand="lg" className="bg-white border-bottom w-100 m-0 p-0" fixed="top">
             <Navbar.Brand className='ms-4 ' style={{ fontSize: "3rem", fontWeight: "bold", fontStyle: "italic" }} as={Link} to="/">
                 <span style={{ color: "#DA1B1B" }}>Dietetician</span>
                 <span style={{ color: "#32B032" }}>+</span>

@@ -1,5 +1,5 @@
-body {
-    background: url('../assets/changeClient_bg.jpg') no-repeat center center fixed;
+body.diets-modify-diets-bg {
+    background: url('../../public/images/diets_bg.png') no-repeat center center fixed;
     background-size: cover;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }

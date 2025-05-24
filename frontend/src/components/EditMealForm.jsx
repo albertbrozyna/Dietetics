@@ -26,76 +26,80 @@ const EditMealForm = () => {
     };
 
     return (
-        <Card className="p-5 shadow-sm" style={{ maxWidth: '800px', margin: 'auto' }}>
-            <h1 className="text-center">
-                <span className="text-danger">24.01.2025</span> <span className="text-success">Tuesday</span>
+        <div>
+            <h1 style={{
+                fontSize: '100px',
+                fontWeight: 'bold',
+                fontStyle: 'italic',
+                color: 'red',
+                textAlign: 'center',
+                paddingBottom: '20px'
+            }}>
+                Dietician<span style={{color: 'green'}}>+</span>
             </h1>
 
-            <Form className="mt-4">
-                <Row className="mb-3">
-                    <Col>
-                        <Form.Label>Hour:</Form.Label>
-                        <Form.Control value={form.hour} disabled className="text-primary fw-bold" />
-                    </Col>
-                    <Col>
-                        <Form.Label>Name:</Form.Label>
-                        <Form.Control value={form.name} disabled className="text-primary fw-bold" />
-                    </Col>
-                </Row>
+            <Card className="p-5 shadow-sm" style={{maxWidth: '600px', margin: 'auto', maxHeight: '600px'}}>
+                <div className="d-flex justify-content-center mb-4" style={{gap: '10px'}}>
+                    <span className="text-danger fw-bold fs-4">24.01.2025</span>
+                    <span className="text-success fw-bold fs-4">Tuesday</span>
+                </div>
 
-                <Form.Group className="mb-3">
-                    <Form.Label>Excluded ingredients:</Form.Label>
-                    <Form.Control placeholder="..." />
-                </Form.Group>
+                <Form className="mt-2">
+                    <Row className="mb-3">
+                        <Col>
+                            <Form.Label>Hour:</Form.Label>
+                            <Form.Control value={form.hour} disabled className="fw-bold"/>
+                        </Col>
+                        <Col>
+                            <Form.Label>Name:</Form.Label>
+                            <Form.Control value={form.name} disabled className="fw-bold"/>
+                        </Col>
+                    </Row>
 
-                <Form.Group className="mb-3">
-                    <Form.Label>Description:</Form.Label>
-                    <Form.Control placeholder="..." />
-                </Form.Group>
+                    <Form.Group className="mb-3">
+                        <Form.Label>Excluded ingredients:</Form.Label>
+                        <Form.Control placeholder="..."/>
+                    </Form.Group>
 
-                <Row className="mb-3">
-                    <Col>
-                        <Form.Label>Average calories:</Form.Label>
-                        <Form.Control value={form.avgCalories} disabled className="text-primary" />
-                    </Col>
-                    <Col>
-                        <Form.Label>Average protein:</Form.Label>
-                        <Form.Control value={form.avgProtein} disabled className="text-primary" />
-                    </Col>
-                </Row>
+                    <Form.Group className="mb-3">
+                        <Form.Label>Description:</Form.Label>
+                        <Form.Control placeholder="..."/>
+                    </Form.Group>
 
-                <Row className="mb-4">
-                    <Col>
-                        <Form.Label>Average calories:</Form.Label>
-                        <Form.Control value={form.avgCalories} disabled className="text-primary" />
-                    </Col>
-                    <Col>
-                        <Form.Label>Average protein:</Form.Label>
-                        <Form.Control value={form.avgProtein} disabled className="text-primary" />
-                    </Col>
-                </Row>
+                    <Row className="mb-3">
+                        <Col>
+                            <Form.Label>Average calories:</Form.Label>
+                            <Form.Control value={form.avgCalories} disabled/>
+                        </Col>
+                        <Col>
+                            <Form.Label>Average protein:</Form.Label>
+                            <Form.Control value={form.avgProtein} disabled/>
+                        </Col>
+                    </Row>
 
-                <Row className="mb-3">
-                    <Col className="d-grid">
-                        <Button variant="success" onClick={handleSave}>Save changes</Button>
-                    </Col>
-                    <Col className="d-grid">
-                        <Button variant="danger">Clear</Button>
-                    </Col>
-                </Row>
+                    <Row className="mb-3">
+                        <Col className="d-grid">
+                            <Button variant="success" className="rounded-pill" onClick={handleSave}>Save changes</Button>
+                        </Col>
+                        <Col className="d-grid">
+                            <Button variant="danger" className="rounded-pill">Clear</Button>
+                        </Col>
+                    </Row>
 
-                <Row>
-                    <Col className="d-grid">
-                        <Button variant="success" onClick={handleAdd}>Add/Modify meals</Button>
-                    </Col>
-                    <Col className="d-grid">
-                        <Button variant="primary" onClick={handlePattern} style={{ backgroundColor: '#5f27cd', borderColor: '#5f27cd' }}>
-                            Use pattern
-                        </Button>
-                    </Col>
-                </Row>
-            </Form>
-        </Card>
+                    <Row>
+                        <Col className="d-grid">
+                            <Button variant="success" className="rounded-pill" onClick={handleAdd}>Add/Modify meals</Button>
+                        </Col>
+                        <Col className="d-grid">
+                            <Button variant="primary" className="rounded-pill" onClick={handlePattern}
+                                    style={{backgroundColor: '#5f27cd', borderColor: '#5f27cd'}}>
+                                Use pattern
+                            </Button>
+                        </Col>
+                    </Row>
+                </Form>
+            </Card>
+        </div>
     );
 };
 
