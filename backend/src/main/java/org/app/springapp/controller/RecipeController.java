@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.dietitian.DietitianResponse;
 import org.app.springapp.dto.recipe.ProductDTO;
 import org.app.springapp.dto.recipe.RecipeDTO;
+import org.app.springapp.service.ProductService;
 import org.app.springapp.service.RecipeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,9 +41,9 @@ public class RecipeController {
         return ResponseEntity.status(HttpStatus.OK).body(recipeService.modifyRecipe(updatedRecipe));
     }
 
-    @GetMapping("/products")
-    public ResponseEntity<ProductDTO> getProducts(){
-        return ResponseEntity.status(HttpStatus.OK).body(recipeService.)
-    }
 
+    @PostMapping("/add")
+    public ResponseEntity<DietitianResponse>addRecipe(@RequestBody RecipeDTO newRecipe){
+        return ResponseEntity.status(HttpStatus.OK).body(recipeService.addRecipe(newRecipe));
+    }
 }

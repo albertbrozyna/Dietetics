@@ -115,6 +115,16 @@ public class RecipeService {
         return mapToDTO(recipe);
     }
 
+    // Method to add recipe to database
+    public DietitianResponse addRecipe(RecipeDTO recipeDTO){
+        Recipe recipe = convertDtoToRecipe(recipeDTO);
+
+        // Save to database
+        saveRecipe(recipe);
+
+        return new DietitianResponse("Recipe added successfully");
+    }
+
     private RecipeDTO mapToDTO(Recipe recipe) {
         return new RecipeDTO(
                 recipe.getRecipeId(),
@@ -128,6 +138,7 @@ public class RecipeService {
                 recipe.getPreparationSteps()
         );
     }
+
 
     public float calculateKcal(Ingredient ingredient){
         float multiplier = 1;
@@ -209,7 +220,4 @@ public class RecipeService {
 
         return sumCarbs;
     }
-
-
-
 }
