@@ -29,7 +29,10 @@ public class ProductController {
 
     @PostMapping("/add")
     public ResponseEntity<DietitianResponse>addProduct(@RequestBody ProductDTO productDTO){
-        return ResponseEntity.status(HttpStatus.)
+        if(productService.addProduct(productDTO) != null){
+            return ResponseEntity.status(HttpStatus.OK).body(new DietitianResponse("Product added successfully"));
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new DietitianResponse("Product was not added to database"));
     }
 
 }

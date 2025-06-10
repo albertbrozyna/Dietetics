@@ -6,7 +6,6 @@ import org.app.springapp.dto.recipe.ProductDTO;
 import org.app.springapp.exception.dietitian.ProductException;
 import org.app.springapp.model.Product;
 import org.app.springapp.repository.ProductRepository;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,7 +21,7 @@ public class ProductService {
         Product product = Product.builder()
                 .productID(productDTO.productID())
                 .name(productDTO.name())
-                .Category(productDTO.Category())
+                .Category(productDTO.category())
                 .kcalPerKg(productDTO.kcalPerKg())
                 .fatsPerKg(productDTO.fatsPerKg())
                 .carbsPerKg(productDTO.carbsPerKg())
