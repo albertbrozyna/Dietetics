@@ -58,6 +58,20 @@ public class ProductService {
     }
 
 
+    // Method to get products that starts with letter
+
+    public List< ProductDTO> getProductsStartedWith(String query){
+        List<Product> products = productRepository.findByNameStartingWith(query);
+
+        List<ProductDTO> productDTOS = new ArrayList<>();
+
+        for(Product p : products){
+            productDTOS.add(mapToDTO(p));
+        }
+        return productDTOS;
+    }
+
+
     // Method do get product by ID
     public ProductDTO getProduct(String productID){
         Optional<Product> product = productRepository.findById(productID);

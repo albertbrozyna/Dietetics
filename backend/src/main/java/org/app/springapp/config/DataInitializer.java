@@ -2,6 +2,7 @@ package org.app.springapp.config;
 
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.model.*;
+import org.app.springapp.service.ProductService;
 import org.app.springapp.service.RecipeService;
 import org.app.springapp.service.UserService;
 import org.springframework.boot.CommandLineRunner;
@@ -17,6 +18,8 @@ public class  DataInitializer implements CommandLineRunner {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final RecipeService recipeService;
+    private final ProductService productService;
+
     @Override
     public void run(String... args) throws Exception {
 
@@ -50,6 +53,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .proteinsPerKg(2.0f)
                     .build();
 
+            productService.addProduct(productService.mapToDTO(apple));
             Product chicken = Product.builder()
                     .productID("P002")
                     .name("Chicken Breast")
@@ -59,6 +63,8 @@ public class  DataInitializer implements CommandLineRunner {
                     .carbsPerKg(0.0f)
                     .proteinsPerKg(230.0f)
                     .build();
+
+            productService.addProduct(productService.mapToDTO(chicken));
 
             // --- Ingredients ---
             Ingredient appleIng = Ingredient.builder()
@@ -85,7 +91,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .totalProtein(recipeService.calculateTotalProteins(fruitIngredients))
                     .totalFats(recipeService.calculateTotalFats(fruitIngredients))
                     .totalCarbs(recipeService.calculateTotalCarbs(fruitIngredients))
-                    .preparationSteps("bvbfdfdfdsf\fdsfdsfds1\fgfdfsdfdsfdf")
+                    .preparationSteps("bvbfdfdfdsf\ndsfdsfds1\fgfdfsdfdsfdf")
                     .build();
 
             Recipe chickenRecipe = Recipe.builder()

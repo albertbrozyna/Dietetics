@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .cors(withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/auth/register","/api/dietetic/users","/api/dietetic/clients","/api/dietetic/**","/api/recipe/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register","/api/dietetic/users","/api/dietetic/clients","/api/dietetic/**","/api/recipe/**","/api/product/**").permitAll()
 //                        .requestMatchers(HttpMethod.GET.hasRole("DIETETIC")
   //                      .requestMatchers(HttpMethod.GET, "/api/dietetic/c").hasRole("DIETETIC")
  //                       .anyRequest().denyAll()

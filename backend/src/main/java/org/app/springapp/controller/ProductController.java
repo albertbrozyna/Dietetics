@@ -7,6 +7,7 @@ import org.app.springapp.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.HandlerTypePredicate;
 
 import java.util.List;
 
@@ -35,4 +36,9 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new DietitianResponse("Product was not added to database"));
     }
 
+
+    @GetMapping("/search")
+    public ResponseEntity<List<ProductDTO>> getProductsByName(@RequestParam String query){
+        return ResponseEntity.status(HttpStatus.OK).body(productService.getProductsStartedWith(query));
+    }
 }
