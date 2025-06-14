@@ -16,7 +16,7 @@ public class Product {
     @Id
     private String productID;
     private String name;
-    private String Category;
+    private String category;
     private float kcalPerKg;
     private float fatsPerKg;
     private float carbsPerKg;

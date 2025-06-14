@@ -21,7 +21,7 @@ public class ProductService {
         Product product = Product.builder()
                 .productID(productDTO.productID())
                 .name(productDTO.name())
-                .Category(productDTO.category())
+                .category(productDTO.category())
                 .kcalPerKg(productDTO.kcalPerKg())
                 .fatsPerKg(productDTO.fatsPerKg())
                 .carbsPerKg(productDTO.carbsPerKg())
@@ -61,7 +61,7 @@ public class ProductService {
     // Method to get products that starts with letter
 
     public List< ProductDTO> getProductsStartedWith(String query){
-        List<Product> products = productRepository.findByNameStartingWith(query);
+        List<Product> products = productRepository.findByNameContainingIgnoreCase(query);
 
         List<ProductDTO> productDTOS = new ArrayList<>();
 

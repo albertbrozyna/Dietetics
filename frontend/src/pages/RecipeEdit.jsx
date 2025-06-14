@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Form, Button, Container, Alert, ListGroup, Spinner, InputGroup, Row, Col } from 'react-bootstrap';
+import { Form, Button, Container, Alert, ListGroup, Spinner, Row, Col } from 'react-bootstrap';
 import axios from 'axios';
 import { RECIPE_API } from '../constans/config';
 import { PRODUCT_API } from '../constans/config';
@@ -28,11 +28,57 @@ const RecipeEdit = () => {
   const [product, setProduct] = useState('');
   const [searchedProducts, setSearchedProducts] = useState([]);
   const [quantity, setQuantity] = useState('');
-  const [unit, setUnit] = useState('g');
+  const [unit, setUnit] = useState('GRAM');
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   // Available units
-  const units = ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pcs'];
+  const units = ['GRAM', 'kg', 'ml', 'l'];
+
+  const toGrams = (quantity, unit) => {
+    switch (unit) {
+      case 'kg': return quantity * 1000;
+      case 'g':  return quantity;
+      case 'l':  return quantity * 1000;
+      case 'ml': return quantity;
+
+      default:   return quantity;
+    }
+  };
+
+  // Auto calculating carbs, kcal itd
+
+  useEffect( ()=> {
+    if (!recipe || !recipe.ingredientList) {
+      return;
+    }
+
+    const totals = recipe.ingredientList.reduce((acc, ing) => {
+      const grams = toGrams(ing.quantity, ing.unit);
+
+      acc.totalCarbs    += (ing.product.carbsPerKg    * grams) / 1000;
+      acc.totalProteins += (ing.product.proteinsPerKg * grams) / 1000;
+      acc.totalFats     += (ing.product.fatsPerKg     * grams) / 1000;
+      acc.totalCalories += (ing.product.kcalPerKg  * grams) / 1000;
+
+      return acc;
+    }, {
+      totalCarbs: 0,
+      totalProteins: 0,
+      totalFats: 0,
+      totalCalories: 0
+    });
+
+    // Aktualizujemy recipe z wyliczonymi wartościami
+    setRecipe(prev => ({
+      ...prev,
+      totalCarbs:    Number(totals.totalCarbs.toFixed(1)),
+      totalProteins: Number(totals.totalProteins.toFixed(1)),
+      totalFats:     Number(totals.totalFats.toFixed(1)),
+      totalCalories: Number(totals.totalCalories.toFixed(1)),
+    }));
+
+  },[recipe?.ingredientList])
+
 
   // Handle product search
   const handleSearch = async (searchTerm) => {
@@ -73,7 +119,6 @@ const RecipeEdit = () => {
       setError({ message: 'Please enter quantity', isInfo: true });
       return;
     }
-
     const newIngredient = {
       product,
       quantity: parseFloat(quantity),
@@ -82,7 +127,7 @@ const RecipeEdit = () => {
 
     setRecipe(prev => ({
       ...prev,
-      ingredients: [...(prev.ingredients || []), newIngredient]
+      ingredientList: [...(prev.ingredientList || []), newIngredient]
     }));
 
     // Reset search state
@@ -91,6 +136,8 @@ const RecipeEdit = () => {
     setUnit('g');
     setSearchedProducts([]);
     setSelectedProduct(null);
+
+    setError({ message: 'Product added to ingredient list', isInfo: true });
   };
 
   // Fetch recipe data
@@ -117,6 +164,8 @@ const RecipeEdit = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      console.log(recipe)
+
       await axios.put(`${RECIPE_API}/update`, recipe, {
         withCredentials: true
       });
@@ -126,6 +175,7 @@ const RecipeEdit = () => {
     }
   };
 
+  //  TODO Loading
   if (!recipe) return <div>Loading...</div>;
 
   return (
@@ -146,7 +196,7 @@ const RecipeEdit = () => {
 
           {/* Meal type */}
           <Form.Group className="mb-3">
-            <Form.Label>Meal Type</Form.Label>
+            <Form.Label column sm={12}>Meal Type</Form.Label>
             <Form.Control
                 type="text"
                 name="mealType"
@@ -159,7 +209,7 @@ const RecipeEdit = () => {
           <Form.Group className="mb-3">
             <Form.Label>Add ingredients</Form.Label>
             <Row className="g-2">
-              <Col md={5}>
+              <Col md={8}>
                 <Form.Control
                     type="search"
                     placeholder="Find products"
@@ -167,7 +217,7 @@ const RecipeEdit = () => {
                     onChange={(e) => handleSearch(e.target.value)}
                 />
               </Col>
-              <Col md={3}>
+              <Col md={2}>
                 <Form.Control
                     type="number"
                     placeholder="Quantity"
@@ -177,7 +227,7 @@ const RecipeEdit = () => {
                     step="0.1"
                 />
               </Col>
-              <Col md={3}>
+              <Col md={1}>
                 <Form.Select
                     value={unit}
                     onChange={(e) => setUnit(e.target.value)}
@@ -214,15 +264,18 @@ const RecipeEdit = () => {
                 {searchedProducts.map(product => (
                     <ListGroup.Item
                         key={product.productID}
-                        action
+                        as="button"
                         active={selectedProduct?.productID === product.productID}
-                        onClick={() => setSelectedProduct(product)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setSelectedProduct(product);
+                        }}
                     >
                       <Row>
                         <Col md={8}>
                           <strong>{product.name}</strong>
                           <div className="text-muted small">
-                            {product.category} | {product.kcalPerKg} kcal
+                            {product.category} | {product.kcalPerKg} |  kcal product.
                           </div>
                         </Col>
                         <Col md={4} className="text-end">

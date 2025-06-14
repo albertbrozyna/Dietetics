@@ -7,6 +7,5 @@ import java.util.List;
 
 public interface ProductRepository extends MongoRepository<Product, String> {
 
-
-    List<Product> findByNameStartingWith(String name);
+    List<Product> findByNameContainingIgnoreCase(String name);
 }
