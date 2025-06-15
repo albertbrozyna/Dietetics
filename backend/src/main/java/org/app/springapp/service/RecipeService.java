@@ -69,7 +69,7 @@ public class RecipeService {
 
         Recipe existingRecipe = recipe.get();
 
-        existingRecipe.setRecipeId(updatedRecipe.name());
+        existingRecipe.setName(updatedRecipe.name());
         existingRecipe.setMealType(updatedRecipe.mealType());
         existingRecipe.setPreparationSteps(updatedRecipe.preparationSteps());
         existingRecipe.setTotalKcal(updatedRecipe.totalKcal());
@@ -135,7 +135,8 @@ public class RecipeService {
                 recipe.getTotalFats(),
                 recipe.getTotalCarbs(),
                 recipe.getIngredientList(),
-                recipe.getPreparationSteps()
+                recipe.getPreparationSteps(),
+                recipe.getImageUrl()
         );
     }
 
@@ -219,5 +220,12 @@ public class RecipeService {
         }
 
         return sumCarbs;
+    }
+
+    public void updateRecipeImage(String recipeId, String imageUrl) {
+        Recipe recipe = recipeRepository.findById(recipeId)
+                .orElseThrow(() -> new RecipeException("Recipe not found"));
+        recipe.setImageUrl(imageUrl);
+        recipeRepository.save(recipe);
     }
 }

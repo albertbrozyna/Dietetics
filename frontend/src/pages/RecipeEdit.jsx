@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Button, Container, Alert, ListGroup, Spinner, Row, Col } from 'react-bootstrap';
 import axios from 'axios';
-import { RECIPE_API } from '../constans/config';
+import { RECIPE_API ,IMAGE_PATH} from '../constans/config';
 import { PRODUCT_API } from '../constans/config';
 
 const RecipeEdit = () => {
@@ -24,15 +24,19 @@ const RecipeEdit = () => {
     timeout: 5000
   });
 
+  // Images
+  const [imageFile, setImageFile] = useState(null);
+
   // Product search state
   const [product, setProduct] = useState('');
   const [searchedProducts, setSearchedProducts] = useState([]);
   const [quantity, setQuantity] = useState('');
-  const [unit, setUnit] = useState('GRAM');
+  const [unit, setUnit] = useState('g');
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   // Available units
-  const units = ['GRAM', 'kg', 'ml', 'l'];
+  const units = ['g', 'kg', 'ml', 'l'];
+  const convertedUnits = ['GRAM', 'KILOGRAM', 'MILLILITERS', 'LITERS'];
 
   const toGrams = (quantity, unit) => {
     switch (unit) {
@@ -119,10 +123,38 @@ const RecipeEdit = () => {
       setError({ message: 'Please enter quantity', isInfo: true });
       return;
     }
+    // Quantity have to be positive
+    if (parseFloat(quantity) <= 0) {
+      setError({ message: 'Please enter a positive quantity', isInfo: true });
+      return;
+    }
+
+    // Convert units
+
+    let convertedUnit;
+
+    switch (unit){
+      case units[0]:
+        convertedUnit = convertedUnits[0]
+            break
+      case units[1]:
+        convertedUnit = convertedUnits[1]
+        break
+      case units[2]:
+        convertedUnit = convertedUnits[2]
+            break
+      case units[3]:
+        convertedUnit = convertedUnits[3]
+            break
+      default:
+          convertedUnit = convertedUnits[0]
+   }
+
+
     const newIngredient = {
       product,
       quantity: parseFloat(quantity),
-      unit: unit
+      unit: convertedUnit
     };
 
     setRecipe(prev => ({
@@ -163,13 +195,27 @@ const RecipeEdit = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      console.log(recipe)
 
+    try {
+      // Upload the image file if one was selected
+      if (imageFile) {
+        const formData = new FormData();
+        formData.append("image", imageFile);
+
+
+        console.log(`${RECIPE_API}/${recipeID}/uploadImage`)
+        await axios.post(`${RECIPE_API}/${recipeID}/uploadImage`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true
+        });
+      }
+
+      // Then update the recipe
       await axios.put(`${RECIPE_API}/update`, recipe, {
         withCredentials: true
       });
-      navigate(`/recipes/view/${recipeID}`);
+
+      navigate(`/recipesView/${recipeID}`);
     } catch (err) {
       setError('Failed to update recipe');
     }
@@ -217,6 +263,7 @@ const RecipeEdit = () => {
                     onChange={(e) => handleSearch(e.target.value)}
                 />
               </Col>
+              {/*Quantity form */}
               <Col md={2}>
                 <Form.Control
                     type="number"
@@ -224,6 +271,11 @@ const RecipeEdit = () => {
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     min="0"
+                    onKeyDown={(e) => {
+                      if (['e', 'E', '+', '-'].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
                     step="0.1"
                 />
               </Col>
@@ -315,6 +367,25 @@ const RecipeEdit = () => {
                 onChange={handleChange}
             />
           </Form.Group>
+          {/*Image upload*/}
+          <Form.Group className="mb-3">
+            <Form.Label>Recipe Image</Form.Label>
+            <Form.Control
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageFile(e.target.files[0])}
+            />
+          </Form.Group>
+
+          {recipe.imageUrl && (
+              <div className="mb-3">
+                <img
+                    src={`${IMAGE_PATH}${recipe.imageUrl}`} // path to get image
+                    alt="Recipe"
+                    style={{ maxWidth: '100%', height: 'auto', borderRadius: '10px' }}
+                />
+              </div>
+          )}
 
           <Button type="submit" variant="success">Save Changes</Button>
         </Form>

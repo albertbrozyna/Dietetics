@@ -16,6 +16,7 @@ public record RecipeDTO(
         float totalFats,
         float totalCarbs,
         List<Ingredient> ingredientList,
-        String preparationSteps
+        String preparationSteps,
+        String imageUrl
 ) {
 }

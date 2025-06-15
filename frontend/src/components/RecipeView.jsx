@@ -15,10 +15,17 @@ const RecipeView = () => {
   const [error, setError] = useState(null);
   const [showConfirm, setShowConfirm] = useState(false); // modal state
 
+  // Recipe API
+  const recipeApi = axios.create({
+    baseURL: RECIPE_API,
+    timeout: 5000
+  });
+
   useEffect(() => {
     const fetchRecipe = async () => {
       try {
-        const response = await axios.get(`${RECIPE_API}/details?recipeID=${recipeID}`, {
+        const response = await recipeApi.get("/details",{
+          params: {recipeID},
           withCredentials: true
         });
         setRecipe(response.data);
@@ -50,12 +57,39 @@ const RecipeView = () => {
 
   return (
     <>
-      <Card className="p-4 shadow-sm" style={{ maxWidth: '900px', margin: 'auto', position: 'relative' }}>
-        <CloseButton style={{ position: 'absolute', top: '15px', right: '20px' }} variant="white" className="bg-danger p-2" onClick={() => navigate("/recipes")} />
+      <Card className="p-4 shadow-sm" style={{maxWidth: '1500px', margin: 'auto', position: 'relative' }}>
+        {/*Close button */}
+        <CloseButton style={{ position: 'absolute', top: '15px', right: '20px',color:"red", backgroundColor:"transparent" }} variant="red" className="bg-danger p-2" onClick={() => navigate("/recipes")} />
 
         <h3 className="text-success text-center mb-4">{recipe.name}</h3>
+        <h4 className="text-success text-center mb-4">{recipe.mealType}</h4>
+
+        {/*Ingredients list*/}
 
         <Row>
+
+          <Col md={6}>
+            <div className="d-flex justify-content-end mb-2 gap-2">
+              <Button variant="success" className={"w-50"} onClick={() => navigate(`/recipes/edit/${recipeID}`)}>Edit</Button>
+              <Button variant="danger" className={"w-50"} onClick={confirmDelete}>Delete</Button>
+            </div>
+
+            {recipe.imageUrl && recipe.imageUrl.trim(recipe.imageUrl) !== "" ? (
+                <img
+                    src={recipe.imageUrl}
+                    alt="Dish"
+                    style={{width: '100%', borderRadius: '10px'}}
+                />
+            ) : (
+                <img
+                    src="/placeholder.jpg"
+                    alt="No image available"
+                    style={{width: '100%', borderRadius: '10px', opacity: 0.6}}
+                />
+            )
+            }
+          </Col>
+
           <Col md={6}>
             <h5 className="text-center text-danger border-bottom border-primary pb-2">Ingredients</h5>
             <ListGroup variant="flush" className="mb-3">
@@ -65,17 +99,7 @@ const RecipeView = () => {
             </ListGroup>
           </Col>
 
-          <Col md={6}>
-            <div className="d-flex justify-content-end mb-2 gap-2">
-              <Button variant="success" onClick={() => navigate(`/recipes/edit/${recipeID}`)}>Edit</Button>
-              <Button variant="danger" onClick={confirmDelete}>Delete</Button>
-            </div>
-            <img
-              src={recipe.imageUrl || "/placeholder.jpg"}
-              alt="Dish"
-              style={{ width: '100%', borderRadius: '10px' }}
-            />
-          </Col>
+
         </Row>
 
         <h5 className="text-success mt-4">Preparation</h5>
@@ -83,15 +107,15 @@ const RecipeView = () => {
         <div>{recipe.preparationSteps}</div>
       </Card>
 
-      {/* 🧾 Confirm Delete Modal */}
+      {/* Confirm Delete Modal */}
       <Modal show={showConfirm} onHide={cancelDelete} centered>
         <Modal.Header closeButton>
-          <Modal.Title>Confirm Deletion</Modal.Title>
+          <Modal.Title className={"text-center w-100"} >Confirm Deletion</Modal.Title>
         </Modal.Header>
-        <Modal.Body>Are you sure you want to delete this recipe?</Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={cancelDelete}>Cancel</Button>
-          <Button variant="danger" onClick={handleDelete}>Yes, Delete</Button>
+        <Modal.Body className={"text-center "}>Are you sure you want to delete this recipe?</Modal.Body>
+        <Modal.Footer className="justify-content-center">
+          <Button variant="secondary" className={"w-25"} onClick={cancelDelete}>Cancel</Button>
+          <Button variant="danger" className={"w-25"} onClick={handleDelete}>Yes, Delete</Button>
         </Modal.Footer>
       </Modal>
     </>

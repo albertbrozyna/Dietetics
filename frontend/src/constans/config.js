@@ -3,6 +3,7 @@ const POST_BASE_URL = "http://localhost:8080/post";
 const DIETETIC_API = "http://localhost:8080/api/dietetic"
 const RECIPE_API = "http://localhost:8080/api/recipe"
 const PRODUCT_API = "http://localhost:8080/api/product"
+const IMAGE_PATH ="http://localhost:8080"
 
 
-export { API_BASE_URL, POST_BASE_URL,DIETETIC_API,RECIPE_API ,PRODUCT_API};
+export { API_BASE_URL, POST_BASE_URL,DIETETIC_API,RECIPE_API ,PRODUCT_API,IMAGE_PATH};

@@ -18,15 +18,16 @@ import java.util.List;
 @Builder
 public class Recipe {
     @Id
-    String recipeId;
+    private String recipeId;
     @NotBlank
-    String name;
-    String mealType;
-    float totalKcal;
-    float totalProtein;
-    float totalFats;
-    float totalCarbs;
-    List<Ingredient> ingredientList;
+    private String name;
+    private String mealType;
+    private float totalKcal;
+    private float totalProtein;
+    private float totalFats;
+    private float totalCarbs;
+    private List<Ingredient> ingredientList;
     private byte[] imageData;   // Image
-    String preparationSteps;
+    private String preparationSteps;
+    private String imageUrl;
 }
