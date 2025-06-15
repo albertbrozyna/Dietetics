@@ -3,9 +3,11 @@ import { Card, Button } from 'react-bootstrap';
 import RecipeItem from './RecipeItem';
 import { RECIPE_API } from '../constans/config'
 import axios from 'axios';
+import {useNavigate} from "react-router-dom";
 
 const RecipeList = () => {
     const [recipes, setRecipes] = useState([]);
+    const navigate = useNavigate();
 
     const fetchRecipes = async () => {
     try {
@@ -30,7 +32,7 @@ return (
     <Card className="p-5 shadow card">
         <div className="position-relative text-center mb-3">
             <h2 className="recipe-title m-0">Recipes</h2>
-            <Button className="add-recipe-btn position-absolute end-0 top-50 translate-middle-y" style={{fontSize: "15px"}}>
+            <Button className="add-recipe-btn position-absolute end-0 top-50 translate-middle-y" style={{fontSize: "15px"}} onClick={(e) => {navigate("/recipes/add")}}>
                 Add recipe
             </Button>
         </div>

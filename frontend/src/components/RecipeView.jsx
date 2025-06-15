@@ -5,7 +5,7 @@ import {
 } from 'react-bootstrap';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { DIETETIC_API, RECIPE_API } from '../constans/config';
+import {DIETETIC_API, IMAGE_PATH, RECIPE_API} from '../constans/config';
 
 const RecipeView = () => {
   const { recipeID } = useParams();
@@ -76,7 +76,7 @@ const RecipeView = () => {
 
             {recipe.imageUrl && recipe.imageUrl.trim(recipe.imageUrl) !== "" ? (
                 <img
-                    src={recipe.imageUrl}
+                    src={`${IMAGE_PATH}${recipe.imageUrl}`}
                     alt="Dish"
                     style={{width: '100%', borderRadius: '10px'}}
                 />
@@ -98,8 +98,6 @@ const RecipeView = () => {
               ))}
             </ListGroup>
           </Col>
-
-
         </Row>
 
         <h5 className="text-success mt-4">Preparation</h5>

@@ -225,7 +225,7 @@ const RecipeEdit = () => {
   if (!recipe) return <div>Loading...</div>;
 
   return (
-      <Container style={{ maxWidth: '800px' }}>
+      <Container style={{ maxWidth: '1200px' }}>
         <h3 className="my-4 text-success">Edit Recipe</h3>
         <Form onSubmit={handleSubmit}>
           {/* Recipe name */}
