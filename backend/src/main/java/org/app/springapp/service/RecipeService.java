@@ -116,13 +116,13 @@ public class RecipeService {
     }
 
     // Method to add recipe to database
-    public DietitianResponse addRecipe(RecipeDTO recipeDTO){
+    public RecipeDTO addRecipe(RecipeDTO recipeDTO){
         Recipe recipe = convertDtoToRecipe(recipeDTO);
 
         // Save to database
-        saveRecipe(recipe);
+        Recipe addedRecipe = saveRecipe(recipe);
 
-        return new DietitianResponse("Recipe added successfully");
+        return mapToDTO(addedRecipe);
     }
 
     private RecipeDTO mapToDTO(Recipe recipe) {

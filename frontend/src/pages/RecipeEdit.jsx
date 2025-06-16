@@ -6,6 +6,10 @@ import { RECIPE_API ,IMAGE_PATH} from '../constans/config';
 import { PRODUCT_API } from '../constans/config';
 
 const RecipeEdit = () => {
+  // TODO Dodaj wyswietlanie sumy liczby kalori białka weglowadanów itd zeby dzieś było info o tym
+  // TODO ułożenie layout spradzić walidacje poł i ew błedów poszukać
+  // TODO przycisk do powrotu// TODO przycisk do powrotu
+
   const { recipeID } = useParams();
   const navigate = useNavigate();
   const [recipe, setRecipe] = useState(null);
@@ -36,7 +40,6 @@ const RecipeEdit = () => {
 
   // Available units
   const units = ['g', 'kg', 'ml', 'l'];
-  const convertedUnits = ['GRAM', 'KILOGRAM', 'MILLILITERS', 'LITERS'];
 
   const toGrams = (quantity, unit) => {
     switch (unit) {
@@ -123,33 +126,19 @@ const RecipeEdit = () => {
       setError({ message: 'Please enter quantity', isInfo: true });
       return;
     }
-    // Quantity have to be positive
+
     if (parseFloat(quantity) <= 0) {
       setError({ message: 'Please enter a positive quantity', isInfo: true });
       return;
     }
 
-    // Convert units
-
-    let convertedUnit;
-
-    switch (unit){
-      case units[0]:
-        convertedUnit = convertedUnits[0]
-            break
-      case units[1]:
-        convertedUnit = convertedUnits[1]
-        break
-      case units[2]:
-        convertedUnit = convertedUnits[2]
-            break
-      case units[3]:
-        convertedUnit = convertedUnits[3]
-            break
-      default:
-          convertedUnit = convertedUnits[0]
-   }
-
+    const unitMap = {
+      g: 'GRAM',
+      kg: 'KILOGRAM',
+      ml: 'MILLILITERS',
+      l: 'LITERS'
+    };
+    const convertedUnit = unitMap[unit] || 'GRAM';
 
     const newIngredient = {
       product,
@@ -157,10 +146,16 @@ const RecipeEdit = () => {
       unit: convertedUnit
     };
 
-    setRecipe(prev => ({
-      ...prev,
-      ingredientList: [...(prev.ingredientList || []), newIngredient]
-    }));
+    setRecipe(prev => {
+      const filteredList = (prev.ingredientList || []).filter(
+          ing => ing.product.productID !== product.productID
+      );
+
+      return {
+        ...prev,
+        ingredientList: [...filteredList, newIngredient]
+      };
+    });
 
     // Reset search state
     setProduct('');
@@ -169,7 +164,7 @@ const RecipeEdit = () => {
     setSearchedProducts([]);
     setSelectedProduct(null);
 
-    setError({ message: 'Product added to ingredient list', isInfo: true });
+    setError({ message: 'Product added/updated in ingredient list', isInfo: true });
   };
 
   // Fetch recipe data
@@ -195,6 +190,29 @@ const RecipeEdit = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Frontend validation
+    if (recipe.ingredientList.length === 0) {
+      setError({ message: "Please add at least one ingredient", isInfo: true });
+      return;
+    }
+
+    if (!recipe.preparationSteps.trim()) {
+      setError({ message: "Preparation steps cannot be empty", isInfo: true });
+      return;
+    }
+
+    if (!recipe.name.trim()) {
+      setError({ message: "Recipe name is required", isInfo: true });
+      return;
+    }
+
+    if (!recipe.mealType.trim()) {
+      setError({ message: "Meal type is required", isInfo: true });
+      return;
+    }
+
+
 
     try {
       // Upload the image file if one was selected
@@ -304,12 +322,7 @@ const RecipeEdit = () => {
           {/* Search results */}
           {isLoading && <Spinner animation="border" size="sm" className="ms-2" />}
 
-          {/* Error messages */}
-          {error && (
-              <Alert variant={error.isInfo ? "info" : "danger"} className="mt-2">
-                {error.message}
-              </Alert>
-          )}
+
 
           {searchedProducts.length > 0 && (
               <ListGroup className="mt-2">
@@ -385,6 +398,13 @@ const RecipeEdit = () => {
                     style={{ maxWidth: '100%', height: 'auto', borderRadius: '10px' }}
                 />
               </div>
+          )}
+
+          {/* Error messages */}
+          {error && (
+              <Alert variant={error.isInfo ? "info" : "danger"} className="mt-2">
+                {error.message}
+              </Alert>
           )}
 
           <Button type="submit" variant="success">Save Changes</Button>

@@ -48,7 +48,7 @@ public class RecipeController {
 
 
     @PostMapping("/add")
-    public ResponseEntity<DietitianResponse>addRecipe(@RequestBody RecipeDTO newRecipe){
+    public ResponseEntity<RecipeDTO>addRecipe(@RequestBody RecipeDTO newRecipe){
         return ResponseEntity.status(HttpStatus.CREATED).body(recipeService.addRecipe(newRecipe));
     }
 

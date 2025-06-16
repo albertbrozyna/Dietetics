@@ -1,16 +1,31 @@
 
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate} from 'react-router-dom';
 import { Form, Button, Container, Alert, ListGroup, Spinner, Row, Col } from 'react-bootstrap';
 import axios from 'axios';
-import { RECIPE_API ,IMAGE_PATH} from '../constans/config';
-import { PRODUCT_API } from '../constans/config';
+import { RECIPE_API, PRODUCT_API, IMAGE_PATH } from '../constans/config';
 
 const RecipeAdd = () => {
+    // TODO Dodaj wyswietlanie sumy liczby kalori białka weglowadanów itd zeby dzieś było info o tym
+    // TODO ułożenie layout spradzić walidacje poł i ew błedów poszukać
+    // TODO przycisk do powrotu
+
     const navigate = useNavigate();
-    const [recipe, setRecipe] = useState(null);
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
+
+    const [recipe, setRecipe] = useState({
+        recipeId: '',
+        name: '',
+        mealType: '',
+        totalKcal: 0,
+        totalProtein: 0,
+        totalFats: 0,
+        totalCarbs: 0,
+        ingredientList: [],
+        preparationSteps: '',
+        imageUrl: ''
+    });
 
     // Recipe API
     const recipeApi = axios.create({
@@ -36,7 +51,6 @@ const RecipeAdd = () => {
 
     // Available units
     const units = ['g', 'kg', 'ml', 'l'];
-    const convertedUnits = ['GRAM', 'KILOGRAM', 'MILLILITERS', 'LITERS'];
 
     const toGrams = (quantity, unit) => {
         switch (unit) {
@@ -44,13 +58,11 @@ const RecipeAdd = () => {
             case 'g':  return quantity;
             case 'l':  return quantity * 1000;
             case 'ml': return quantity;
-
             default:   return quantity;
         }
     };
 
     // Auto calculating carbs, kcal itd
-
     useEffect( ()=> {
         if (!recipe || !recipe.ingredientList) {
             return;
@@ -72,7 +84,7 @@ const RecipeAdd = () => {
             totalCalories: 0
         });
 
-        // Aktualizujemy recipe z wyliczonymi wartościami
+        // Update recipe
         setRecipe(prev => ({
             ...prev,
             totalCarbs:    Number(totals.totalCarbs.toFixed(1)),
@@ -81,8 +93,7 @@ const RecipeAdd = () => {
             totalCalories: Number(totals.totalCalories.toFixed(1)),
         }));
 
-    },[recipe?.ingredientList])
-
+    },[recipe?.ingredientList]);
 
     // Handle product search
     const handleSearch = async (searchTerm) => {
@@ -123,33 +134,19 @@ const RecipeAdd = () => {
             setError({ message: 'Please enter quantity', isInfo: true });
             return;
         }
-        // Quantity have to be positive
+
         if (parseFloat(quantity) <= 0) {
             setError({ message: 'Please enter a positive quantity', isInfo: true });
             return;
         }
 
-        // Convert units
-
-        let convertedUnit;
-
-        switch (unit){
-            case units[0]:
-                convertedUnit = convertedUnits[0]
-                break
-            case units[1]:
-                convertedUnit = convertedUnits[1]
-                break
-            case units[2]:
-                convertedUnit = convertedUnits[2]
-                break
-            case units[3]:
-                convertedUnit = convertedUnits[3]
-                break
-            default:
-                convertedUnit = convertedUnits[0]
-        }
-
+        const unitMap = {
+            g: 'GRAM',
+            kg: 'KILOGRAM',
+            ml: 'MILLILITERS',
+            l: 'LITERS'
+        };
+        const convertedUnit = unitMap[unit] || 'GRAM';
 
         const newIngredient = {
             product,
@@ -157,10 +154,16 @@ const RecipeAdd = () => {
             unit: convertedUnit
         };
 
-        setRecipe(prev => ({
-            ...prev,
-            ingredientList: [...(prev.ingredientList || []), newIngredient]
-        }));
+        setRecipe(prev => {
+            const filteredList = (prev.ingredientList || []).filter(
+                ing => ing.product.productID !== product.productID
+            );
+
+            return {
+                ...prev,
+                ingredientList: [...filteredList, newIngredient]
+            };
+        });
 
         // Reset search state
         setProduct('');
@@ -169,7 +172,7 @@ const RecipeAdd = () => {
         setSearchedProducts([]);
         setSelectedProduct(null);
 
-        setError({ message: 'Product added to ingredient list', isInfo: true });
+        setError({ message: 'Product added/updated in ingredient list', isInfo: true });
     };
 
     const handleChange = (e) => {
@@ -179,35 +182,57 @@ const RecipeAdd = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Frontend validation
+        if (recipe.ingredientList.length === 0) {
+            setError({ message: "Please add at least one ingredient", isInfo: true });
+            return;
+        }
+
+        if (!recipe.preparationSteps.trim()) {
+            setError({ message: "Preparation steps cannot be empty", isInfo: true });
+            return;
+        }
+
+        if (!recipe.name.trim()) {
+            setError({ message: "Recipe name is required", isInfo: true });
+            return;
+        }
+
+        if (!recipe.mealType.trim()) {
+            setError({ message: "Meal type is required", isInfo: true });
+            return;
+        }
+
         try {
-            // Upload the image file if one was selected
+            // Add recipe
+            const response = await recipeApi.post("/add", recipe, {
+                withCredentials: true
+            });
+
+            let recipeID = response.data.recipeId
+
             if (imageFile) {
                 const formData = new FormData();
                 formData.append("image", imageFile);
 
-
-                console.log(`${RECIPE_API}/${recipeID}/uploadImage`)
-                await axios.post(`${RECIPE_API}/${recipeID}/uploadImage`, formData, {
+                await recipeApi.post(`/${recipeID}/uploadImage`, formData, {
                     headers: { "Content-Type": "multipart/form-data" },
                     withCredentials: true
                 });
             }
 
-            // Then update the recipe
-            await axios.put(`${RECIPE_API}/update`, recipe, {
-                withCredentials: true
-            });
-
             navigate(`/recipesView/${recipeID}`);
+
+            // TODO Add communicate that indicate success
         } catch (err) {
-            setError('Failed to update recipe');
+            setError("Failed to add recipe: " + err);
         }
     };
 
 
     return (
         <Container style={{ maxWidth: '1200px' }}>
-            <h3 className="my-4 text-success">Edit Recipe</h3>
+            <h3 className="my-4 text-success">Add Recipe</h3>
             <Form onSubmit={handleSubmit}>
                 {/* Recipe name */}
                 <Form.Group className="mb-3">
