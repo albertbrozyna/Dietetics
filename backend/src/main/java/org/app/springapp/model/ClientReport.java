@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-@Document(collection = "raports")
+@Document(collection = "reports")
 public class ClientReport {
     @Id
     private String id;

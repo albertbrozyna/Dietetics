@@ -14,12 +14,9 @@ const ClientList = () => {
     const [dietitianId, setDietitianId] = useState(null)
     const [selectedClientId, setSelectedClientId] = useState(null);
 
-
-
     const handleAddClient = () => {
         navigate("/addclient")
     }
-
 
     const fetchClients = async () => {
         try {
@@ -50,8 +47,12 @@ const ClientList = () => {
 
 
     useEffect(() => {
-
         fetchClients();
+
+        if (clients.length > 0) {
+            setSelectedIdx(0);
+            setSelectedClientId(clients[0].id);
+        }
     }, []);
 
 
@@ -91,7 +92,6 @@ const ClientList = () => {
                         onClick={() => {
                             setSelectedIdx(idx);
                             setSelectedClientId(client.id);
-                            saveCurrentSelectedClientId() // save selected client ID here
                         }}
                         style={{ cursor: 'pointer' }}
                     >

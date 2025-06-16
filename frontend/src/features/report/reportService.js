@@ -21,6 +21,19 @@ export const getClientReports = async (clientId) => {
     }
 };
 
+
+export const getClientReport = async (reportId) => {
+    try {
+        const response = await reportApi.get(`/${reportId}`,
+        );
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching client report:', error);
+        throw error;
+    }
+};
+
+
 export const deleteReport = async (reportId) => {
     try {
         const response = await reportApi.delete(`/${reportId}`);

@@ -22,7 +22,7 @@ public class ClientReportService {
     private final UserRepository userRepository;
 
     public ClientReportDTO mapClientReportToDTO(ClientReport clientReport) {
-        return new ClientReportDTO(clientReport.getClientId(),
+        return new ClientReportDTO(clientReport.getId(),
                 clientReport.getClientId(),
                 clientReport.getDate(),
                 clientReport.getWeightKg(),
@@ -71,6 +71,21 @@ public class ClientReportService {
         clientReportRepository.delete(report.get());
 
         return new ClientReportInfo("Report deleted successfully");
+    }
+
+    public ClientReportDTO getClientReport(String reportId){
+        // Check if this reports exists
+        Optional<ClientReport> report = clientReportRepository.findById(reportId);
+
+        if(report.isEmpty()){
+            throw new ReportException("Report with this id don't exists");
+        }
+
+        return mapClientReportToDTO(report.get());
+    }
+
+    public void deleteAll(){
+        clientReportRepository.deleteAll();
     }
 
 }

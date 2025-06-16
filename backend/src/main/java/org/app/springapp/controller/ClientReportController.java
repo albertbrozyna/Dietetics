@@ -24,4 +24,10 @@ public class ClientReportController {
     public ResponseEntity<ClientReportInfo> deleteReport(@PathVariable String reportId){
         return ResponseEntity.ok(clientReportService.deleteReport(reportId));
     }
+
+    @GetMapping("/{reportID}")
+    public ResponseEntity<ClientReportDTO> getClientReport(@PathVariable String reportID){
+        return ResponseEntity.status(HttpStatus.OK).body(clientReportService.getClientReport(reportID));
+    }
+
 }

@@ -70,9 +70,11 @@ public class  DataInitializer implements CommandLineRunner {
                     .photoUrls(Collections.emptyList())
                     .build();
 
+            clientReportService.deleteAll();
 
-            clientReportService.saveReport(report1);
+            ClientReport report = clientReportService.saveReport(report1);
             clientReportService.saveReport(report2);
+            System.out.println("report id: " + report.getId());
 
             // Saving recipes
 
