@@ -1,0 +1,27 @@
+package org.app.springapp.dto.diet;
+
+import org.app.springapp.model.DietDay;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public record DietDTO(
+        String id,
+        // Diet is private or public
+        Boolean privateDiet,
+        String name,
+        String description,
+        // Author of diet
+        String dietitianId,
+
+        LocalDate startDate,
+        LocalDate endDate,
+
+        float totalKcal,
+        float totalProtein,
+        float totalFats,
+        float totalCarbs,
+        List<DietDay> days,
+        String notes
+) {
+}

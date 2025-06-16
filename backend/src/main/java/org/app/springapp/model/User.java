@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 @Document(collection = "persons")
 @Data
@@ -45,7 +46,7 @@ public class User implements UserDetails {
     private int height;
     private List<Product> allergies;
     private String additionalInfo;
-
+    Map<LocalDate,DietDay>diet;
 
     public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
         this.firstName = firstName;
