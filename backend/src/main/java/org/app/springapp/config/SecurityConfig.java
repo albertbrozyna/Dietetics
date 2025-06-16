@@ -34,7 +34,6 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CustomUserDetailsService userDetailsService;
 
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -42,7 +41,8 @@ public class SecurityConfig {
                 .cors(withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/auth/register","/api/dietetic/users","/api/dietetic/clients","/api/dietetic/**","/api/recipe/**").permitAll()
+
+                        .requestMatchers("/api/auth/login", "/api/auth/register","/api/dietetic/users","/api/dietetic/clients","/api/dietetic/**","/api/recipe/**","/api/product/**","/uploads/**").permitAll()
 //                        .requestMatchers(HttpMethod.GET.hasRole("DIETETIC")
   //                      .requestMatchers(HttpMethod.GET, "/api/dietetic/c").hasRole("DIETETIC")
  //                       .anyRequest().denyAll()
@@ -56,7 +56,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:5173"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTIONS","PUT"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 

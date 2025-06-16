@@ -7,6 +7,7 @@ import org.app.springapp.exception.dietitian.RecipeException;
 import org.app.springapp.model.Ingredient;
 import org.app.springapp.model.Recipe;
 import org.app.springapp.model.Unit;
+import org.app.springapp.repository.ProductRepository;
 import org.app.springapp.repository.RecipeRepository;
 import org.springframework.stereotype.Service;
 
@@ -68,7 +69,7 @@ public class RecipeService {
 
         Recipe existingRecipe = recipe.get();
 
-        existingRecipe.setRecipeId(updatedRecipe.name());
+        existingRecipe.setName(updatedRecipe.name());
         existingRecipe.setMealType(updatedRecipe.mealType());
         existingRecipe.setPreparationSteps(updatedRecipe.preparationSteps());
         existingRecipe.setTotalKcal(updatedRecipe.totalKcal());
@@ -114,6 +115,16 @@ public class RecipeService {
         return mapToDTO(recipe);
     }
 
+    // Method to add recipe to database
+    public RecipeDTO addRecipe(RecipeDTO recipeDTO){
+        Recipe recipe = convertDtoToRecipe(recipeDTO);
+
+        // Save to database
+        Recipe addedRecipe = saveRecipe(recipe);
+
+        return mapToDTO(addedRecipe);
+    }
+
     private RecipeDTO mapToDTO(Recipe recipe) {
         return new RecipeDTO(
                 recipe.getRecipeId(),
@@ -124,9 +135,11 @@ public class RecipeService {
                 recipe.getTotalFats(),
                 recipe.getTotalCarbs(),
                 recipe.getIngredientList(),
-                recipe.getPreparationSteps()
+                recipe.getPreparationSteps(),
+                recipe.getImageUrl()
         );
     }
+
 
     public float calculateKcal(Ingredient ingredient){
         float multiplier = 1;
@@ -207,5 +220,12 @@ public class RecipeService {
         }
 
         return sumCarbs;
+    }
+
+    public void updateRecipeImage(String recipeId, String imageUrl) {
+        Recipe recipe = recipeRepository.findById(recipeId)
+                .orElseThrow(() -> new RecipeException("Recipe not found"));
+        recipe.setImageUrl(imageUrl);
+        recipeRepository.save(recipe);
     }
 }
