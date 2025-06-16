@@ -2,10 +2,7 @@ package org.app.springapp.config;
 
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.model.*;
-import org.app.springapp.service.ClientReportService;
-import org.app.springapp.service.ProductService;
-import org.app.springapp.service.RecipeService;
-import org.app.springapp.service.UserService;
+import org.app.springapp.service.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -13,6 +10,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -22,6 +20,7 @@ public class  DataInitializer implements CommandLineRunner {
     private final RecipeService recipeService;
     private final ProductService productService;
     private final ClientReportService clientReportService;
+    private final DietService dietService;
 
     @Override
     public void run(String... args) throws Exception {
@@ -36,7 +35,7 @@ public class  DataInitializer implements CommandLineRunner {
             User person4 = new User("Zbyszek","Ciszek", LocalDate.now(),"Male","zb@gmail.com","Client", passwordEncoder.encode("bb"));
 
             User savedUser1 = userService.saveUser(person1);
-            userService.saveUser(person2);
+            User savedUser2 = userService.saveUser(person2);
             userService.saveUser(person3);
             userService.saveUser(person4);
             person2.assignClientToDietitian(person1.getId());
@@ -140,6 +139,79 @@ public class  DataInitializer implements CommandLineRunner {
                     .totalCarbs(recipeService.calculateTotalCarbs(chickenIngredients))
                     .preparationSteps("abbb")
                     .build();
+
+            // Add diets
+
+            Diet weightLossDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("Weight Loss Plan")
+                    .description("A balanced, calorie-deficit diet focused on fat loss.")
+                    .notes("Includes high-protein meals.")
+                    .dietitianId(savedUser2.getId())
+                    .startDate(LocalDate.now())
+                    .endDate(LocalDate.now().plusDays(7))
+                    .totalKcal(1800f)
+                    .totalProtein(130f)
+                    .totalFats(60f)
+                    .totalCarbs(160f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            12, fruitRecipe,
+                                            2, chickenRecipe
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+
+            Diet massDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("fdffdfdn")
+                    .description("A balanced, calorie-deficit diet focused on fat loss.")
+                    .notes("Includes high-protein meals.")
+                    .dietitianId(savedUser2.getId())
+                    .startDate(LocalDate.now())
+                    .endDate(LocalDate.now().plusDays(7))
+                    .totalKcal(1800f)
+                    .totalProtein(130f)
+                    .totalFats(60f)
+                    .totalCarbs(160f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            12, fruitRecipe,
+                                            2, chickenRecipe
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+            Diet nextD = Diet.builder()
+                    .privateDiet(true)
+                    .name("fdffdfdn")
+                    .description("A balanced, calorie-deficit diet focused on fat loss.")
+                    .notes("Includes high-protein meals.")
+                    .dietitianId(savedUser2.getId())
+                    .startDate(LocalDate.now())
+                    .endDate(LocalDate.now().plusDays(7))
+                    .totalKcal(1800f)
+                    .totalProtein(130f)
+                    .totalFats(60f)
+                    .totalCarbs(160f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            12, fruitRecipe,
+                                            2, chickenRecipe
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+            dietService.saveDiet(weightLossDiet);
+            dietService.saveDiet(massDiet);
+            dietService.saveDiet(nextD);
 
             // --- Save Recipes ---
             recipeService.saveRecipe(fruitRecipe);

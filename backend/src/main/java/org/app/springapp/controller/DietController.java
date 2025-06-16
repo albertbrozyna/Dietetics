@@ -1,0 +1,44 @@
+package org.app.springapp.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.app.springapp.dto.diet.DietDTO;
+import org.app.springapp.dto.diet.DietResponse;
+import org.app.springapp.service.DietService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RequestMapping("/api/v1/diet")
+@RequiredArgsConstructor
+@RestController
+public class DietController {
+    private final DietService dietService;
+
+    @GetMapping("/public")
+    public ResponseEntity<List<DietDTO>> getPublicDiets(){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getPublicDiets());
+    }
+
+    @GetMapping("/private")
+    public ResponseEntity<List<DietDTO>> getPrivateDiets(@RequestParam String dietitianId){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getDietsByDietitian(dietitianId));
+    }
+
+
+    @PostMapping("/add")
+    public ResponseEntity<DietResponse> addDiet(@RequestBody DietDTO diet){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.addDiet(diet));
+    }
+
+    @DeleteMapping("/{dietID}")
+    public ResponseEntity<DietResponse> addDiet(@PathVariable String dietID){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.deleteDiet(dietID));
+    }
+
+    @GetMapping("/{dietID}")
+    public ResponseEntity<DietDTO> getDiet(@PathVariable String dietID){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getByID(dietID));
+    }
+}

@@ -2,6 +2,7 @@ import React, {useEffect} from 'react';
 import './diets.css';
 import TopNavbar from '../components/Navbar';
 import PatternList from '../components/PatternList';
+import MyDiets from "../components/MyDiets.jsx";
 
 function Diets() {
     useEffect(() => {
@@ -15,9 +16,13 @@ function Diets() {
 
     return (
         <>
-            <TopNavbar />
+            <TopNavbar/>
+
             <div className="diet-page-wrapper d-flex justify-content-end align-items-center">
-                <PatternList />
+                <div className="row">
+                    <div className="col-6"><MyDiets/></div>
+                    <div className="col-6"><PatternList/></div>
+                </div>
             </div>
         </>
     );

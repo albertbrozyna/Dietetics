@@ -1,0 +1,17 @@
+package org.app.springapp.repository;
+
+import org.app.springapp.model.Diet;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.repository.MongoRepository;
+
+import java.util.List;
+
+public interface DietRepository extends MongoRepository<Diet,String> {
+
+
+    @Override
+    List<Diet> findAll(Sort sort);
+
+    List<Diet> findByIsPublicTrue();
+    List<Diet>findByDietitianId(String dietitianId;);
+}
