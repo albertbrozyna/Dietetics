@@ -1,4 +1,4 @@
-package org.app.springapp.dto.client;
+package org.app.springapp.dto.clientReport;
 
 import java.time.LocalDate;
 import java.util.List;

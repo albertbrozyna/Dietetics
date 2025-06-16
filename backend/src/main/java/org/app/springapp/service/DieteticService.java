@@ -29,24 +29,25 @@ public class DieteticService {
     private final UserRepository userRepository;
     private final UserService userService;
 
+
     // Method to check if dietetic has client
-    public boolean hasClient(String dieteticId, String clientId){
+    public boolean hasClient(String dieteticId, String clientId) {
         User dietetic = userService.getUser(dieteticId);
         User client = userService.getUser(clientId);
 
         // Check if these are correct roles
-        if(dietetic.getRole() != Role.DIETETIC){
+        if (dietetic.getRole() != Role.DIETETIC) {
             throw new UserIsNotDietetic("User with this id is not dietetic");
         }
 
-        if(client.getRole() != Role.CLIENT){
+        if (client.getRole() != Role.CLIENT) {
             throw new UserIsNotClient("User with this id is not client");
         }
 
         List<String> clientIds = dietetic.getClientIds();
 
-        for(String id : clientIds){
-            if(Objects.equals(id, clientId)){
+        for (String id : clientIds) {
+            if (Objects.equals(id, clientId)) {
                 return true;
             }
         }
@@ -65,22 +66,22 @@ public class DieteticService {
         List<DietitianUserResponse> clientList = new ArrayList<>();
 
         // Transfer user to DTO
-        for(String c : dietitian.getClientIds()){
-           Optional<User> client = userService.getUserById(c);
+        for (String c : dietitian.getClientIds()) {
+            Optional<User> client = userService.getUserById(c);
 
-           if(client.isPresent()){
+            if (client.isPresent()) {
                 // Calculate date of birth
-               int age = Period.between(client.get().getDateOfBirth(),LocalDate.now()).getYears();
+                int age = Period.between(client.get().getDateOfBirth(), LocalDate.now()).getYears();
 
-               clientList.add(new DietitianUserResponse(
-                       client.get().getId(),
-                       client.get().getFirstName(),
-                       client.get().getLastName(),
-                       age,
-                       client.get().getWeight(),
-                       client.get().getHeight()
-               ));
-           }
+                clientList.add(new DietitianUserResponse(
+                        client.get().getId(),
+                        client.get().getFirstName(),
+                        client.get().getLastName(),
+                        age,
+                        client.get().getWeight(),
+                        client.get().getHeight()
+                ));
+            }
         }
 
         return clientList;
@@ -130,22 +131,22 @@ public class DieteticService {
     }
 
     // Method to get client info by id
-    public ClientInfo getClientInfo(String dieteticId,String clientId) {
+    public ClientInfo getClientInfo(String dieteticId, String clientId) {
 
         //Check if dietetic exists
         User dietetic = userService.getUser(dieteticId);
 
         // Check if users exists
-        User client =  userService.getUser(clientId);
+        User client = userService.getUser(clientId);
 
         // Check if dietetic has this client
-        boolean dieteticHasClient = hasClient(dieteticId,clientId);
+        boolean dieteticHasClient = hasClient(dieteticId, clientId);
 
-        if(!dieteticHasClient){
+        if (!dieteticHasClient) {
             throw new NotDieteticClientException("This client is not assigned as dietetic client");
         }
 
-        int age = Period.between(client.getDateOfBirth(),LocalDate.now()).getYears();
+        int age = Period.between(client.getDateOfBirth(), LocalDate.now()).getYears();
 
         return new ClientInfo(
                 client.getDateOfBirth(),
@@ -160,17 +161,17 @@ public class DieteticService {
     }
 
     // Delete client
-    public List<DietitianUserResponse> deleteClientById(String dietitianId,String clientId){
+    public List<DietitianUserResponse> deleteClientById(String dietitianId, String clientId) {
         //Check if dietetic exists
         User dietetic = userService.getUser(dietitianId);
 
         // Check if users exists
-        User client =  userService.getUser(clientId);
+        User client = userService.getUser(clientId);
 
         // Check if dietetic has this client
-        boolean dieteticHasClient = hasClient(dietitianId,clientId);
+        boolean dieteticHasClient = hasClient(dietitianId, clientId);
 
-        if(!dieteticHasClient){
+        if (!dieteticHasClient) {
             throw new NotDieteticClientException("This client is not assigned as dietetic client");
         }
 
@@ -184,6 +185,7 @@ public class DieteticService {
 
         return getClientsByDietitianId(dietitianId);
     }
+
 
 
 }

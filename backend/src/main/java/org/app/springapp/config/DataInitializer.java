@@ -2,6 +2,7 @@ package org.app.springapp.config;
 
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.model.*;
+import org.app.springapp.service.ClientReportService;
 import org.app.springapp.service.ProductService;
 import org.app.springapp.service.RecipeService;
 import org.app.springapp.service.UserService;
@@ -10,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 
 @Component
@@ -19,6 +21,7 @@ public class  DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final RecipeService recipeService;
     private final ProductService productService;
+    private final ClientReportService clientReportService;
 
     @Override
     public void run(String... args) throws Exception {
@@ -32,13 +35,44 @@ public class  DataInitializer implements CommandLineRunner {
             User person3 = new User("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client", passwordEncoder.encode("bb"));
             User person4 = new User("Zbyszek","Ciszek", LocalDate.now(),"Male","zb@gmail.com","Client", passwordEncoder.encode("bb"));
 
-            userService.saveUser(person1);
+            User savedUser1 = userService.saveUser(person1);
             userService.saveUser(person2);
             userService.saveUser(person3);
             userService.saveUser(person4);
             person2.assignClientToDietitian(person1.getId());
 
             userService.updateUser(person2);
+
+
+            ClientReport report1 = ClientReport.builder()
+                    .clientId(savedUser1.getId())
+                    .date(LocalDate.of(2023, 10, 15))
+                    .weightKg(85.5)
+                    .waistCm(92.0)
+                    .hipsCm(105.0)
+                    .thighCm(58.0)
+                    .armCm(32.5)
+                    .bellyCm(95.0)
+                    .dietMood("Feeling energetic but craving sweets in the evenings")
+                    .photoUrls(Collections.emptyList())
+                    .build();
+
+            ClientReport report2 = ClientReport.builder()
+                    .clientId(savedUser1.getId())
+                    .date(LocalDate.of(2024, 10, 11))
+                    .weightKg(85.5)
+                    .waistCm(92.0)
+                    .hipsCm(106.0)
+                    .thighCm(58.0)
+                    .armCm(32.5)
+                    .bellyCm(95.0)
+                    .dietMood("Feeling energetic but craving sweets in the evenings")
+                    .photoUrls(Collections.emptyList())
+                    .build();
+
+
+            clientReportService.saveReport(report1);
+            clientReportService.saveReport(report2);
 
             // Saving recipes
 

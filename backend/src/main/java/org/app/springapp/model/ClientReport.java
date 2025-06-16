@@ -27,5 +27,7 @@ public class ClientReport {
     private double thighCm;
     private double armCm;
     private double bellyCm;
+    // Description how client feels on diet
+    private String dietMood;
     private List<String> photoUrls;
 }

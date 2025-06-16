@@ -40,7 +40,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/recipes" element={<Recipe />} />
           <Route path="/addClient" element={<AddClient />} />
           <Route path="/modifyDiet" element={<ModifyDiet />} />
-          <Route path="/report" element={<Report />} />
+          <Route path="/report/:reportID" element={<Report />} />
           <Route path="/dietsModifyDiets" element={<DietsModifyDiet />} />
           <Route path="/addDiet" element={<AddDiet />} />
           <Route path="/recipesView/:recipeID" element={<RecipesView />} />

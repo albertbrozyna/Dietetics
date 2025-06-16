@@ -39,12 +39,12 @@ public class User implements UserDetails {
     @NotBlank
     private String password;
     private List<String> clientIds;
+    private List<ClientReport>clientReports;
 
     private int weight;
     private int height;
     private List<Product> allergies;
     private String additionalInfo;
-
 
 
     public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
