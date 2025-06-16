@@ -1,0 +1,31 @@
+package org.app.springapp.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import javax.annotation.processing.Generated;
+import java.time.LocalDate;
+import java.util.List;
+
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Data
+@Document(collection = "raports")
+public class ClientReport {
+    @Id
+    private String id;
+    private String clientId;
+    private LocalDate date;
+    private double weightKg;
+    private double waistCm;
+    private double hipsCm;
+    private double thighCm;
+    private double armCm;
+    private double bellyCm;
+    private List<String> photoUrls;
+}
