@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Button } from 'react-bootstrap';
+import { Card, Button, Spinner, Alert } from 'react-bootstrap';
 import ClientCard from './ClientCard';
 import colors from '../constans/colors';
 import theme from '../constans/theme';
@@ -11,50 +11,87 @@ const ClientList = () => {
     const navigate = useNavigate();
     const [clients, setClients] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(null);
-    const [dietitianId, setDietitianId] = useState(null)
+    const [dietitianId, setDietitianId] = useState(null);
     const [selectedClientId, setSelectedClientId] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     const handleAddClient = () => {
-        navigate("/addclient")
-    }
+        navigate("/addclient");
+    };
 
     const fetchClients = async () => {
         try {
+            setLoading(true);
             const user = JSON.parse(localStorage.getItem('user'));
-            console.log(user);
 
-            // Set dietitianId
-            setDietitianId(user.id)
+            if (!user || !user.id) {
+                throw new Error("User information not found");
+            }
+
+            setDietitianId(user.id);
 
             const response = await axios.get(`${DIETETIC_API}/clients?dietitianId=${user.id}`, {
                 withCredentials: true
             });
 
-            console.log("Fetched clients:", response.data);
             setClients(response.data);
-            console.log("Clients in state:", clients);
+
+            // Check if there's a previously selected client in localStorage
+            const savedClientId = localStorage.getItem("selectedClient");
+            const savedClient = savedClientId
+                ? response.data.find(client => client.id === JSON.parse(savedClientId))
+                : null;
+
+            // Set selection - either the saved client or first client
+            if (savedClient) {
+                const savedIdx = response.data.findIndex(client => client.id === savedClient.id);
+                setSelectedIdx(savedIdx);
+                setSelectedClientId(savedClient.id);
+            } else if (response.data.length > 0) {
+                setSelectedIdx(0);
+                setSelectedClientId(response.data[0].id);
+            }
 
         } catch (error) {
             console.error("Error fetching clients:", error);
+            setError(error.message || "Failed to load clients");
+        } finally {
+            setLoading(false);
         }
     };
 
-    useEffect(() => {   // Saves id when it changes
+    useEffect(() => {
         if (selectedClientId !== null) {
             localStorage.setItem("selectedClient", JSON.stringify(selectedClientId));
         }
     }, [selectedClientId]);
 
-
     useEffect(() => {
         fetchClients();
-
-        if (clients.length > 0) {
-            setSelectedIdx(0);
-            setSelectedClientId(clients[0].id);
-        }
     }, []);
 
+    if (loading) {
+        return (
+            <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
+                <Spinner animation="border" variant="primary" />
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <Card className="p-4 m-4">
+                <Alert variant="danger">
+                    <Alert.Heading>Error</Alert.Heading>
+                    <p>{error}</p>
+                    <Button variant="primary" onClick={fetchClients}>
+                        Retry
+                    </Button>
+                </Alert>
+            </Card>
+        );
+    }
 
     return (
         <Card
@@ -86,27 +123,31 @@ const ClientList = () => {
                     minHeight: 0
                 }}
             >
-                {clients.map((client, idx) => (
-                    <div
-                        key={idx}
-                        onClick={() => {
-                            setSelectedIdx(idx);
-                            setSelectedClientId(client.id);
-                        }}
-                        style={{ cursor: 'pointer' }}
-                    >
-                        <ClientCard
-                            dietitianId={dietitianId}
-                            clientid={client.id}
-                            name={`${client.firstName} ${client.lastName}`}
-                            age={client.age}
-                            weight={client.weight == null ? "-" : client.weight}
-                            height={client.height == null ? "-" : client.height}
-                            selected={selectedIdx === idx}
-                            refreshClients={fetchClients} // Function to refresh users after delete
-                        />
-                    </div>
-                ))}
+                {clients.length > 0 ? (
+                    clients.map((client, idx) => (
+                        <div
+                            key={client.id}
+                            onClick={() => {
+                                setSelectedIdx(idx);
+                                setSelectedClientId(client.id);
+                            }}
+                            style={{ cursor: 'pointer' }}
+                        >
+                            <ClientCard
+                                dietitianId={dietitianId}
+                                clientid={client.id}
+                                name={`${client.firstName} ${client.lastName}`}
+                                age={client.age}
+                                weight={client.weight ?? "-"}
+                                height={client.height ?? "-"}
+                                selected={selectedClientId === client.id} // Changed to compare IDs
+                                refreshClients={fetchClients}
+                            />
+                        </div>
+                    ))
+                ) : (
+                    <div className="text-muted py-4">No clients found</div>
+                )}
             </div>
 
             <div className="mt-3 d-flex justify-content-center">
@@ -119,7 +160,6 @@ const ClientList = () => {
                         fontFamily: theme.fonts.body
                     }}
                     onClick={handleAddClient}
-
                 >
                     Add client
                 </Button>

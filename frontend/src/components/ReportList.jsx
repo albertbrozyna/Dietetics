@@ -1,30 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Button, Row, Col, Spinner } from 'react-bootstrap';
+import {
+    Card,
+    Button,
+    Row,
+    Col,
+    Spinner,
+    Modal
+} from 'react-bootstrap';
 import { useNavigate } from "react-router-dom";
 import { getClientReports, deleteReport } from '../features/report/reportService.js';
 
 const ReportList = () => {
-    // TODO Wyglad strony, pozycjonowanie itd
-    // TODO lapanie bledow try catch testy itd zwracanie bledów z springboota
-    // TODO optymalizacja kodu
-    // TODO do pomyślenia jakie info wyświetlać przy wyswietlaniu raportow\
     const navigate = useNavigate();
-    // Reports
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    // Dietitian and user info
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [reportToDelete, setReportToDelete] = useState(null);
 
     useEffect(() => {
-        const selectedUser = JSON.parse(localStorage.getItem('selectedClient'));
-        const user = JSON.parse(localStorage.getItem('user'));
-
-        if (!selectedUser || !user) {
-            throw new Error("Missing selected client or user info");
-        }
-
-        const fetchReports = async () => {
+        const fetchData = async () => {
             try {
+                const selectedUser = JSON.parse(localStorage.getItem('selectedClient'));
+                const user = JSON.parse(localStorage.getItem('user'));
+
+                if (!selectedUser || !user) {
+                    throw new Error("Please select a client first");
+                }
+
                 const data = await getClientReports(selectedUser);
                 setReports(data);
             } catch (err) {
@@ -33,80 +36,133 @@ const ReportList = () => {
                 setLoading(false);
             }
         };
-        fetchReports();
+
+        fetchData();
     }, []);
 
     const handleCheck = (reportId) => {
         navigate(`/report/${reportId}`);
     };
 
-    const handleDelete = async (reportId) => {
+    const handleDeleteClick = (reportId) => {
+        setReportToDelete(reportId);
+        setShowDeleteModal(true);
+    };
+
+    const confirmDelete = async () => {
         try {
-            await deleteReport(reportId);
-            setReports(reports.filter(report => report.id !== reportId));
+            await deleteReport(reportToDelete);
+            setReports(reports.filter(report => report.id !== reportToDelete));
         } catch (err) {
             console.error('Failed to delete report:', err);
+            setError('Failed to delete report. Please try again.');
+        } finally {
+            setShowDeleteModal(false);
+            setReportToDelete(null);
         }
+    };
+
+    const cancelDelete = () => {
+        setShowDeleteModal(false);
+        setReportToDelete(null);
     };
 
     if (loading) {
         return (
             <div className="text-center mt-5">
                 <Spinner animation="border" variant="primary" />
+                <p className="mt-2">Loading reports...</p>
             </div>
         );
     }
 
     if (error) {
         return (
-            <Card className="p-4 shadow-sm">
-                <div className="text-danger">Error loading reports: {error}</div>
+            <Card className="p-4 shadow-sm mt-4">
+                <div className="text-danger text-center">
+                    <h5>Error loading reports</h5>
+                    <p>{error}</p>
+                    <Button
+                        variant="secondary"
+                        onClick={() => window.location.reload()}
+                    >
+                        Try Again
+                    </Button>
+                </div>
             </Card>
         );
     }
 
     if (reports.length === 0) {
         return (
-            <Card className="p-4 shadow-sm">
-                <h4 className="text-center">No reports found</h4>
+            <Card className="p-4 shadow-sm mt-4">
+                <h4 className="text-center text-muted">No reports found</h4>
             </Card>
         );
     }
 
     return (
-        <Card className="p-4 shadow-sm">
-            <h4 className="text-center mb-4" style={{ color: '#531ECE', fontSize: "35px" }}>Reports:</h4>
-            {reports.map((report) => (
-                <Card key={report.id} className="mb-3 p-3 border">
-                    <div><strong className="text-danger">Date:</strong>
-                        <span className="text-success"> {new Date(report.date).toLocaleDateString()}</span>
-                    </div>
-                    <div><strong className="text-danger">Weight:</strong>
-                        <span className="text-success"> {report.weightKg} kg</span>
-                    </div>
-                    <Row className="mt-3">
-                        <Col>
-                            <Button
-                                variant="success"
-                                className="w-100"
-                                onClick={() => handleCheck(report.id)}
-                            >
-                                Check
-                            </Button>
-                        </Col>
-                        <Col>
-                            <Button
-                                variant="danger"
-                                className="w-100"
-                                onClick={() => handleDelete(report.id)}
-                            >
-                                Delete
-                            </Button>
-                        </Col>
-                    </Row>
-                </Card>
-            ))}
-        </Card>
+        <div className="mt-4">
+            {/* Delete Confirmation Modal */}
+            <Modal show={showDeleteModal} onHide={cancelDelete} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Confirm Deletion</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    Are you sure you want to delete this report? This action cannot be undone.
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={cancelDelete}>
+                        Cancel
+                    </Button>
+                    <Button variant="danger" onClick={confirmDelete}>
+                        Delete
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            <Card className="p-4 shadow-sm">
+                <h4 className="text-center mb-4" style={{ color: '#531ECE', fontSize: "35px" }}>
+                    Client Reports
+                </h4>
+
+                {reports.map((report) => (
+                    <Card key={report.id} className="mb-3 p-3 border">
+                        <div className="d-flex justify-content-between mb-2">
+                            <div>
+                                <strong className="text-primary">Date: </strong>
+                                <span>{new Date(report.date).toLocaleDateString()}</span>
+                            </div>
+                            <div>
+                                <strong className="text-primary">Weight: </strong>
+                                <span>{report.weightKg} kg</span>
+                            </div>
+                        </div>
+
+                        <Row className="mt-2">
+                            <Col md={6}>
+                                <Button
+                                    variant="outline-primary"
+                                    className="w-100"
+                                    onClick={() => handleCheck(report.id)}
+                                >
+                                    View Details
+                                </Button>
+                            </Col>
+                            <Col md={6}>
+                                <Button
+                                    variant="outline-danger"
+                                    className="w-100"
+                                    onClick={() => handleDeleteClick(report.id)}
+                                >
+                                    Delete Report
+                                </Button>
+                            </Col>
+                        </Row>
+                    </Card>
+                ))}
+            </Card>
+        </div>
     );
 };
 
