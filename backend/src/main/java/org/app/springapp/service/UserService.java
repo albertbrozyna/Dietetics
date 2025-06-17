@@ -107,7 +107,8 @@ public class UserService {
                 "Login successful",
                 token,
                 user.getFirstName(),
-                user.getEmail()
+                user.getEmail(),
+                user.getRole()
         );
     }
     

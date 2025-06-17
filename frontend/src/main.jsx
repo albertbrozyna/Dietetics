@@ -20,6 +20,8 @@ import RecipesView from './pages/recipesView.jsx';
 import RecipeEdit from './pages/RecipeEdit.jsx';
 import RecipeAdd from "./pages/addRecipe.jsx";
 import ReportForm from "./pages/report.jsx";
+import ClientMealPlan from "./pages/client/features/meals-plan/ClientMealPlan.jsx";
+import ClientMyInfo from "./pages/client/features/client-info/clientMyInfo.jsx";
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -47,6 +49,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/recipesView/:recipeID" element={<RecipesView />} />
           <Route path="/recipes/edit/:recipeID" element={<RecipeEdit />} />
           <Route path="/recipes/add" element={<RecipeAdd/>} />
+          <Route path="/client/meals-plan" element={<ClientMealPlan/>} />
+          <Route path="/client/my-info" element={<ClientMyInfo/>} />
 
       </Routes>
     </BrowserRouter>

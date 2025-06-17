@@ -32,12 +32,22 @@ function Login() {
 
             if (response.status === 200) {
                 // Jeśli backend nie zwraca usera w body, to zapiszemy komunikat
+                console.log(response.data)
                 setMessage("User logged successfully.");
                 localStorage.setItem("user", JSON.stringify(response.data));
 
-                setTimeout(() => {
-                    navigate("/changeClient");
-                }, 2000);
+                // Navigate to client or dietitian
+                if (response.data.role.toLowerCase() === "client") {
+                    setTimeout(() => {
+                        navigate("/client/my-info");
+                    }, 2000);
+                }else{
+                    setTimeout(() => {
+                        navigate("/changeClient");
+                    }, 2000);
+                }
+
+
             } else {
                 setMessage("Email or password is incorrect.");
             }
