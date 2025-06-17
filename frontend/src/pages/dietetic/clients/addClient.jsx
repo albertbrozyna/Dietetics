@@ -1,9 +1,9 @@
 
 import React, {useEffect} from 'react';
 import './addClient.css';
-import AddClientForm from '../components/AddClientForm';
-import TopBar from "../components/TopLoginRegisterBar.jsx";
-import TopNavbar from "../components/NavBar.jsx";
+import AddClientForm from '../../../components/AddClientForm.jsx';
+import TopBar from "../../../components/TopLoginRegisterBar.jsx";
+import TopNavbar from "../../../components/NavBar.jsx";
 
 function AddClient() {
     useEffect(() => {

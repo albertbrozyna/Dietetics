@@ -7,7 +7,7 @@ import {DIET_API} from "../constans/config.js";
 
 
 
-const PatternList = () => {
+const PublicDiets = () => {
     const navigate = useNavigate();
     const [publicDiets,setPublicDiets] = useState(null);
 
@@ -67,4 +67,4 @@ const PatternList = () => {
     );
 };
 
-export default PatternList;
+export default PublicDiets;
