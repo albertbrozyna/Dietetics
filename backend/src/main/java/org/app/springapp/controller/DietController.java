@@ -41,4 +41,10 @@ public class DietController {
     public ResponseEntity<DietDTO> getDiet(@PathVariable String dietID){
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getByID(dietID));
     }
+
+    @GetMapping("/public-except-my")
+    public ResponseEntity<List<DietDTO>> getPublicDietsExcept(@RequestParam String dietitianID){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getPublicDietsExcept(dietitianID));
+    }
+
 }

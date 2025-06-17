@@ -3,20 +3,26 @@ package org.app.springapp.service;
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.diet.DietDTO;
 import org.app.springapp.dto.diet.DietResponse;
+import org.app.springapp.exception.NotDieteticClientException;
+import org.app.springapp.exception.UserNotExistsException;
 import org.app.springapp.exception.diet.DietException;
 import org.app.springapp.model.Diet;
+import org.app.springapp.model.DietDay;
+import org.app.springapp.model.Role;
+import org.app.springapp.model.User;
 import org.app.springapp.repository.DietRepository;
+import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class DietService {
     private final DietRepository dietRepository;
-
+    private final UserRepository userRepository;
 
     public DietDTO mapDietToDto(Diet diet){
         return new DietDTO(
@@ -87,7 +93,6 @@ public class DietService {
                 return new DietResponse("Diet added successfully");
     }
 
-
     public DietResponse deleteDiet(String id){
         Optional<Diet> diet = dietRepository.findById(id);
 
@@ -135,5 +140,66 @@ public class DietService {
                 .orElseThrow(() -> new DietException("Diet with this id doesn't exist"));
 
         return mapDietToDto(existingDiet);
+    }
+
+    // Method do add diet to client
+    public DietResponse assignDietToClient(String clientID, String dietitianID, Diet diet,LocalDate startDate){
+        Map<LocalDate,DietDay> dietDays = new TreeMap<>();
+        LocalDate dateWhenDietStart = startDate;
+
+        for(DietDay d : diet.getDays()){
+            dietDays.put(dateWhenDietStart,d);
+            dateWhenDietStart = dateWhenDietStart.plusDays(1);
+        }
+
+        return assignDietDaysToClient(clientID,dietitianID,dietDays);
+    }
+
+    public DietResponse assignDietDaysToClient(String clientID, String dietitianID, Map<LocalDate, DietDay> diet){
+        // Check if client and dietitian exists
+        User dietitian = userRepository.findPersonById(dietitianID);
+
+        if(dietitian == null){
+            throw new UserNotExistsException("Dietitian with this id not exists");
+        }
+
+        User client = userRepository.findPersonById(clientID);
+
+        if(client == null){
+            throw new UserNotExistsException("Client with this id not exists");
+        }
+
+        // Check the role
+        if(client.getRole() != Role.CLIENT){
+            throw new UserNotExistsException("User is not a client.");
+        }
+
+        if(dietitian.getRole() != Role.DIETETIC){
+            throw new UserNotExistsException("Dietitian is not a client.");
+        }
+
+        // Check if the client is assigned to dietitian
+        if(!dietitian.getClientIds().contains(clientID)){
+            throw new NotDieteticClientException("This client is not assigned to this dietetic");
+        }
+
+        // Assign a diet
+        Map<LocalDate,DietDay>clientDiet = client.getDiet();
+        clientDiet.putAll(diet);
+        client.setDiet(diet);
+
+        return new DietResponse("New diet assigned to client successfully");
+    }
+
+
+    public List<DietDTO> getPublicDietsExcept(String dietitianID) {
+        List<Diet> publicDiets = dietRepository.findByIsPublicTrueAndDietitianIdNot(dietitianID);
+        List<DietDTO> dietDTOS = new ArrayList<>();
+
+        for(Diet diet : publicDiets) {
+            dietDTOS.add(mapDietToDto(diet));
+        }
+
+        return dietDTOS;
     }
 }

@@ -14,10 +14,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Document(collection = "persons")
 @Data
@@ -40,13 +37,13 @@ public class User implements UserDetails {
     @NotBlank
     private String password;
     private List<String> clientIds;
-    private List<ClientReport>clientReports;
+    private List<ClientReport>clientReports = new ArrayList<>();
 
     private int weight;
     private int height;
-    private List<Product> allergies;
+    private List<Product> allergies = new ArrayList<>();
     private String additionalInfo;
-    Map<LocalDate,DietDay>diet;
+    private Map<LocalDate,DietDay>diet = new TreeMap<>();
 
     public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
         this.firstName = firstName;

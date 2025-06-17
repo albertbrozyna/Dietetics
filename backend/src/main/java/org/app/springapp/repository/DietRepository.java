@@ -13,5 +13,6 @@ public interface DietRepository extends MongoRepository<Diet,String> {
     List<Diet> findAll(Sort sort);
 
     List<Diet> findByIsPublicTrue();
-    List<Diet>findByDietitianId(String dietitianId;);
+    List<Diet>findByDietitianId(String dietitianId);
+    List<Diet> findByIsPublicTrueAndDietitianIdNot(String excludedId);
 }

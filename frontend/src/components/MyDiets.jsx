@@ -1,26 +1,42 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import '../pages/diets.css';
 import PatternCard from './PatternCard';
 import {useNavigate} from "react-router-dom";
 import axios from "axios";
-import
+import  {DIET_API }from '../constans/config.js'
 
-const PatternList = () => {
+const MyDiets = () => {
     const navigate = useNavigate();
+    const [myPrivateDiets,setMyPrivateDiets] = useState(null);
 
-
-    const dietApi = axios.create({
-        baseURL:
+    const dieteticApi = axios.create({
+        baseURL:DIET_API,
         timeout:5000
-    })
-
+    });
 
     const handleAdd = () => {
         navigate("/addDiet");
     };
 
     useEffect(() => {
+        const fetchDiets = async () => {
+            try {
+                // Fetch dietitian id from cookie
+                const user = JSON.parse(localStorage.getItem('user'));
 
+                // Fetch my diets
+                const myDiets = await dieteticApi.get("/public-except-my", {
+                    params: {
+                        dietitianID: user.id
+                    }
+                });
+
+                setMyPrivateDiets(myDiets);
+            } catch (error) {
+                console.error("Error fetching diets", error);
+            }
+        }
+        fetchDiets();
     }, []);
 
 
@@ -34,9 +50,13 @@ const PatternList = () => {
             </div>
 
             <div className="pattern-list-scrollable">
-                {patterns.map((pattern, idx) => (
-                    <PatternCard key={idx} duration={pattern.duration} name={pattern.name}/>
-                ))}
+                {myPrivateDiets?.data?.length > 0 ? (
+                    myPrivateDiets.data.map((pattern, idx) => (
+                        <PatternCard key={idx} duration={pattern.duration} name={pattern.name} />
+                    ))
+                ) : (
+                    <p>No diets available.</p>
+                )}
             </div>
 
             <button className="add-pattern-button" type="button" onClick={handleAdd}>Add pattern</button>
@@ -44,4 +64,4 @@ const PatternList = () => {
     );
 };
 
-export default PatternList;
+export default MyDiets;

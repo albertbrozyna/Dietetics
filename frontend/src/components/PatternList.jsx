@@ -1,26 +1,47 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import '../pages/diets.css';
 import PatternCard from './PatternCard';
 import {useNavigate} from "react-router-dom";
+import axios from "axios";
+import {DIET_API} from "../constans/config.js";
 
-const patterns = [
-    { duration: 1, name: 'CalBurns diet' },
-    { duration: 3, name: 'CalBurns diet' },
-    { duration: 7, name: 'CalBurns diet' },
-    { duration: 1, name: 'CalBurns diet' },
-    { duration: 3, name: 'CalBurns diet' },
-    { duration: 7, name: 'CalBurns diet' },
-    { duration: 1, name: 'CalBurns diet' },
-    { duration: 3, name: 'CalBurns diet' },
-    { duration: 7, name: 'CalBurns diet' },
-];
+
 
 const PatternList = () => {
     const navigate = useNavigate();
+    const [publicDiets,setPublicDiets] = useState(null);
 
     const handleAdd = () => {
         navigate("/addDiet");
     };
+
+    const dieteticApi = axios.create({
+        baseURL:DIET_API,
+        timeout:5000
+    });
+
+    useEffect(() => {
+        const fetchDiets = async () => {
+            try {
+                // Fetch dietitian id from cookie
+                const user = JSON.parse(localStorage.getItem('user'));
+                // Fetch public diets except my
+                const pubDiets = await dieteticApi.get("/public-except-my", {
+                    params: {
+                        dietitianID: user.id
+                    }
+                })
+
+                setPublicDiets(pubDiets);
+                // Fetch my diets
+            } catch (error) {
+                console.error("Error fetching diets", error);
+            }
+        }
+        fetchDiets()
+
+        }, []);
+
 
     return (
         <div className="right-centered-card">
@@ -32,9 +53,13 @@ const PatternList = () => {
             </div>
 
             <div className="pattern-list-scrollable">
-                {patterns.map((pattern, idx) => (
-                    <PatternCard key={idx} duration={pattern.duration} name={pattern.name}/>
-                ))}
+                {publicDiets?.data?.length > 0 ? (
+                    publicDiets.data.map((pattern, idx) => (
+                        <PatternCard key={idx} duration={pattern.duration} name={pattern.name} />
+                    ))
+                ) : (
+                    <p>No diets available.</p>
+                )}
             </div>
 
             <button className="add-pattern-button" type="button" onClick={handleAdd}>Add pattern</button>

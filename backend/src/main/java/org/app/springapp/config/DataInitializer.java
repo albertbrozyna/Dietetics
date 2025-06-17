@@ -42,7 +42,6 @@ public class  DataInitializer implements CommandLineRunner {
 
             userService.updateUser(person2);
 
-
             ClientReport report1 = ClientReport.builder()
                     .clientId(savedUser1.getId())
                     .date(LocalDate.of(2023, 10, 15))
