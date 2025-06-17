@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import './clientInfo.css';
+import './client/features/client-info/clientInfo.css';
 import TopNavbar from '../components/Navbar';
 import ClientInfoCard from '../components/ClientInfoCard';
 import ReportList from '../components/ReportList';
