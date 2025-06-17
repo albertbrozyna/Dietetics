@@ -1,7 +1,7 @@
 import React, {useEffect} from 'react';
 import './diets.css';
 import TopNavbar from '../components/Navbar';
-import PatternList from '../components/PatternList';
+import PublicDiets from '../components/PublicDiets.jsx';
 import MyDiets from "../components/MyDiets.jsx";
 
 function Diets() {
@@ -13,15 +13,13 @@ function Diets() {
         };
     }, []);
 
-
     return (
         <>
             <TopNavbar/>
-
             <div className="diet-page-wrapper d-flex justify-content-end align-items-center">
                 <div className="row">
                     <div className="col-6"><MyDiets/></div>
-                    <div className="col-6"><PatternList/></div>
+                    <div className="col-6"><PublicDiets/></div>
                 </div>
             </div>
         </>

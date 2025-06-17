@@ -26,14 +26,13 @@ public class DietController {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getDietsByDietitian(dietitianId));
     }
 
-
     @PostMapping("/add")
     public ResponseEntity<DietResponse> addDiet(@RequestBody DietDTO diet){
         return ResponseEntity.status(HttpStatus.OK).body(dietService.addDiet(diet));
     }
 
     @DeleteMapping("/{dietID}")
-    public ResponseEntity<DietResponse> addDiet(@PathVariable String dietID){
+    public ResponseEntity<DietResponse> deleteDiet(@PathVariable String dietID){
         return ResponseEntity.status(HttpStatus.OK).body(dietService.deleteDiet(dietID));
     }
 
@@ -43,8 +42,8 @@ public class DietController {
     }
 
     @GetMapping("/public-except-my")
-    public ResponseEntity<List<DietDTO>> getPublicDietsExcept(@RequestParam String dietitianID){
-        return ResponseEntity.status(HttpStatus.OK).body(dietService.getPublicDietsExcept(dietitianID));
+    public ResponseEntity<List<DietDTO>> getPublicDietsExcept(@RequestParam String dietitianId){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getPublicDietsExcept(dietitianId));
     }
 
 }

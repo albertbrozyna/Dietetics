@@ -28,7 +28,7 @@ const PublicDiets = () => {
                 // Fetch public diets except my
                 const pubDiets = await dieteticApi.get("/public-except-my", {
                     params: {
-                        dietitianID: user.id
+                        dietitianId: user.id
                     }
                 })
 
@@ -47,7 +47,7 @@ const PublicDiets = () => {
         <div className="right-centered-card">
             <div className="pattern-header">
                 <h3 className="card-title">
-                    Diets <span>and patterns:</span>
+                    <span>Public diets</span>
                 </h3>
                 <div className="custom-line"></div>
             </div>

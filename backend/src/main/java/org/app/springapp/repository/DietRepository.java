@@ -12,7 +12,7 @@ public interface DietRepository extends MongoRepository<Diet,String> {
     @Override
     List<Diet> findAll(Sort sort);
 
-    List<Diet> findByIsPublicTrue();
+    List<Diet> findByPrivateDietFalse();
     List<Diet>findByDietitianId(String dietitianId);
-    List<Diet> findByIsPublicTrueAndDietitianIdNot(String excludedId);
+    List<Diet> findByPrivateDietFalseAndDietitianIdNot(String excludedId);
 }

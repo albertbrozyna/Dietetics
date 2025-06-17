@@ -43,8 +43,7 @@ public class DietService {
     }
 
     public List<DietDTO> getPublicDiets(){
-        List<Diet> publicDiets = dietRepository.findByIsPublicTrue();
-
+        List<Diet> publicDiets = dietRepository.findByPrivateDietFalse();
 
         List<DietDTO> dietDTOS = new ArrayList<>();
 
@@ -193,7 +192,7 @@ public class DietService {
 
 
     public List<DietDTO> getPublicDietsExcept(String dietitianID) {
-        List<Diet> publicDiets = dietRepository.findByIsPublicTrueAndDietitianIdNot(dietitianID);
+        List<Diet> publicDiets = dietRepository.findByPrivateDietFalseAndDietitianIdNot(dietitianID);
         List<DietDTO> dietDTOS = new ArrayList<>();
 
         for(Diet diet : publicDiets) {

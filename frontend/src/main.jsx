@@ -11,7 +11,7 @@ import ClientInfo from './pages/clientInfo.jsx';
 import Diets from './pages/diets.jsx';
 import Recipe from './pages/recipe.jsx';
 import ChangeClient from './pages/changeClient.jsx';
-import AddClient from './pages/addClient.jsx';
+import AddClient from './pages/dietetic/clients/addClient.jsx';
 import ModifyDiet from './pages/modifyDiet.jsx';
 import Report from './pages/report.jsx';
 import DietsModifyDiet from './pages/dietsModifyDiet.jsx';

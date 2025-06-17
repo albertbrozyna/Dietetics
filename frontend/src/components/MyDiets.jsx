@@ -25,9 +25,9 @@ const MyDiets = () => {
                 const user = JSON.parse(localStorage.getItem('user'));
 
                 // Fetch my diets
-                const myDiets = await dieteticApi.get("/public-except-my", {
+                const myDiets = await dieteticApi.get("/private", {
                     params: {
-                        dietitianID: user.id
+                        dietitianId: user.id
                     }
                 });
 
@@ -44,7 +44,7 @@ const MyDiets = () => {
         <div className="justify-content-center">
             <div className="pattern-header">
                 <h3 className="card-title">
-                    Diets <span>and patterns:</span>
+                    <span>My diets:</span>
                 </h3>
                 <div className="custom-line"></div>
             </div>
