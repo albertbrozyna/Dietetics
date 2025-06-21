@@ -8,3 +8,12 @@ body.recipes-view-bg {
     border-radius: 16px;
     background-color: rgba(255, 255, 255, 0.96);
 }
+
+.recipes-view-wrapper {
+    padding: 60px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    min-height: 100vh;
+    box-sizing: border-box;
+}

@@ -12,7 +12,7 @@ function RecipesView() {
     }, []);
 
     return (
-        <div className="d-flex align-items-center justify-content-center vh-100">
+        <div className="recipes-view-wrapper">
             <RecipeView />
         </div>
     );

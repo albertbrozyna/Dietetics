@@ -126,6 +126,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .totalFats(recipeService.calculateTotalFats(fruitIngredients))
                     .totalCarbs(recipeService.calculateTotalCarbs(fruitIngredients))
                     .preparationSteps("bvbfdfdfdsf\ndsfdsfds1\fgfdfsdfdsfdf")
+                    .imageUrl("1750026084233-Przechwaaytywaasaanie.PNG")
                     .build();
 
             Recipe chickenRecipe = Recipe.builder()

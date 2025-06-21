@@ -1,9 +1,9 @@
-
 import React, { useEffect, useState } from 'react';
 import { useNavigate} from 'react-router-dom';
 import { Form, Button, Container, Alert, ListGroup, Spinner, Row, Col } from 'react-bootstrap';
 import axios from 'axios';
 import { RECIPE_API, PRODUCT_API, IMAGE_PATH } from '../constans/config';
+import './addRecipe.css';
 
 const RecipeAdd = () => {
     // TODO Dodaj wyswietlanie sumy liczby kalori białka weglowadanów itd zeby dzieś było info o tym
@@ -231,10 +231,10 @@ const RecipeAdd = () => {
 
 
     return (
-        <Container style={{ maxWidth: '1200px' }}>
-            <h3 className="my-4 text-success">Add Recipe</h3>
+        <Container className="recipe-add-container">
+            <h3 className="recipe-title">Add Recipe</h3>
             <Form onSubmit={handleSubmit}>
-                {/* Recipe name */}
+
                 <Form.Group className="mb-3">
                     <Form.Label>Recipe Name</Form.Label>
                     <Form.Control
@@ -246,9 +246,8 @@ const RecipeAdd = () => {
                     />
                 </Form.Group>
 
-                {/* Meal type */}
                 <Form.Group className="mb-3">
-                    <Form.Label column sm={12}>Meal Type</Form.Label>
+                    <Form.Label>Meal Type</Form.Label>
                     <Form.Control
                         type="text"
                         name="mealType"
@@ -257,7 +256,6 @@ const RecipeAdd = () => {
                     />
                 </Form.Group>
 
-                {/* Ingredients search */}
                 <Form.Group className="mb-3">
                     <Form.Label>Add ingredients</Form.Label>
                     <Row className="g-2">
@@ -269,7 +267,6 @@ const RecipeAdd = () => {
                                 onChange={(e) => handleSearch(e.target.value)}
                             />
                         </Col>
-                        {/*Quantity form */}
                         <Col md={2}>
                             <Form.Control
                                 type="number"
@@ -277,27 +274,18 @@ const RecipeAdd = () => {
                                 value={quantity}
                                 onChange={(e) => setQuantity(e.target.value)}
                                 min="0"
-                                onKeyDown={(e) => {
-                                    if (['e', 'E', '+', '-'].includes(e.key)) {
-                                        e.preventDefault();
-                                    }
-                                }}
+                                onKeyDown={(e) => ['e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
                                 step="0.1"
                             />
                         </Col>
                         <Col md={1}>
-                            <Form.Select
-                                value={unit}
-                                onChange={(e) => setUnit(e.target.value)}
-                            >
-                                {units.map(u => (
-                                    <option key={u} value={u}>{u}</option>
-                                ))}
+                            <Form.Select value={unit} onChange={(e) => setUnit(e.target.value)}>
+                                {units.map(u => <option key={u} value={u}>{u}</option>)}
                             </Form.Select>
                         </Col>
                         <Col md={1}>
                             <Button
-                                variant="success"
+                                className="recipe-button"
                                 onClick={() => selectedProduct && handleAddProduct(selectedProduct)}
                                 disabled={!selectedProduct}
                             >
@@ -307,10 +295,7 @@ const RecipeAdd = () => {
                     </Row>
                 </Form.Group>
 
-                {/* Search results */}
-                {isLoading && <Spinner animation="border" size="sm" className="ms-2" />}
-
-                {/* Error messages */}
+                {isLoading && <Spinner animation="border" size="sm" className="ms-2"/>}
                 {error && (
                     <Alert variant={error.isInfo ? "info" : "danger"} className="mt-2">
                         {error.message}
@@ -318,51 +303,63 @@ const RecipeAdd = () => {
                 )}
 
                 {searchedProducts.length > 0 && (
-                    <ListGroup className="mt-2">
-                        {searchedProducts.map(product => (
-                            <ListGroup.Item
-                                key={product.productID}
-                                as="button"
-                                active={selectedProduct?.productID === product.productID}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    setSelectedProduct(product);
-                                }}
-                            >
-                                <Row>
-                                    <Col md={8}>
-                                        <strong>{product.name}</strong>
-                                        <div className="text-muted small">
-                                            {product.category} | {product.kcalPerKg} |  kcal product.
+                    <ListGroup className="mt-3 shadow-sm">
+                        {searchedProducts.map(product => {
+                            const isSelected = selectedProduct?.productID === product.productID;
+                            return (
+                                <ListGroup.Item
+                                    key={product.productID}
+                                    as="button"
+                                    active={isSelected}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setSelectedProduct(product);
+                                    }}
+                                    className={`d-flex justify-content-between align-items-center search-item ${isSelected ? 'active-item' : ''}`}
+                                >
+                                    <div className="d-flex align-items-center gap-2">
+                                        {isSelected && <span className="text-success">✓</span>}
+                                        <div>
+                                            <strong>{product.name}</strong>
+                                            <div className="text-muted small">
+                                                {product.category} | {product.kcalPerKg} kcal
+                                            </div>
                                         </div>
-                                    </Col>
-                                    <Col md={4} className="text-end">
-                                        {selectedProduct?.productID === product.productID && (
-                                            <span className="text-success">✓ Selected</span>
-                                        )}
-                                    </Col>
-                                </Row>
-                            </ListGroup.Item>
-                        ))}
+                                    </div>
+                                </ListGroup.Item>
+                            );
+                        })}
                     </ListGroup>
                 )}
 
-
-                {/* Current ingredients list */}
                 {recipe.ingredientList?.length > 0 && (
-                    <div className="mt-4">
+                    <div className="mt-4 recipe-section">
                         <h5>Current Ingredients</h5>
                         <ListGroup>
                             {recipe.ingredientList.map((ing, index) => (
-                                <ListGroup.Item key={index}>
-                                    {ing.product.name} - {ing.quantity} {ing.unit}
+                                <ListGroup.Item key={index}
+                                                className="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{ing.product.name}</strong> – {ing.quantity} {ing.unit}
+                                    </div>
+                                    <Button
+                                        variant="outline-danger"
+                                        size="sm"
+                                        onClick={() => {
+                                            setRecipe(prev => ({
+                                                ...prev,
+                                                ingredientList: prev.ingredientList.filter((_, i) => i !== index)
+                                            }));
+                                        }}
+                                    >
+                                        Remove
+                                    </Button>
                                 </ListGroup.Item>
                             ))}
                         </ListGroup>
                     </div>
                 )}
 
-                {/* Preparation steps */}
                 <Form.Group className="mb-3 mt-4">
                     <Form.Label>Preparation Steps</Form.Label>
                     <Form.Control
@@ -373,7 +370,7 @@ const RecipeAdd = () => {
                         onChange={handleChange}
                     />
                 </Form.Group>
-                {/*Image upload*/}
+
                 <Form.Group className="mb-3">
                     <Form.Label>Recipe Image</Form.Label>
                     <Form.Control
@@ -386,14 +383,23 @@ const RecipeAdd = () => {
                 {recipe.imageUrl && (
                     <div className="mb-3">
                         <img
-                            src={`${IMAGE_PATH}${recipe.imageUrl}`} // path to get image
+                            src={`${IMAGE_PATH}${recipe.imageUrl}`}
                             alt="Recipe"
-                            style={{ maxWidth: '100%', height: 'auto', borderRadius: '10px' }}
                         />
                     </div>
                 )}
 
-                <Button type="submit" variant="success">Save Changes</Button>
+                <div className="d-flex justify-content-end gap-2 mt-3">
+                    <Button
+                        type="button"
+                        variant="outline-secondary"
+                        onClick={() => navigate('/recipes')}
+                    >
+                        Cancel
+                    </Button>
+                    <Button type="submit" className="recipe-button">Save Changes</Button>
+                </div>
+
             </Form>
         </Container>
     );
