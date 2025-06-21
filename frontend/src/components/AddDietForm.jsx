@@ -1,13 +1,23 @@
-import React, {useState} from 'react';
-import {Card, Form, Row, Col, Button} from 'react-bootstrap';
-import {useNavigate} from "react-router-dom";
+import React, { useState } from 'react';
+import { Card, Form, Row, Col, Button, Modal } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+import colors from "../constans/colors.js";
+import theme from "../constans/theme.js";
+import { DIET_API } from "../constans/config.js";
 
 const AddDietForm = () => {
     const navigate = useNavigate();
+
+    const user = JSON.parse(localStorage.getItem("user"));
+    const dietitianId = user?.id;
+
+    const [showCancelModal, setShowCancelModal] = useState(false);
+
     const [pattern, setPattern] = useState({
         dietName: '',
         dietPurpose: '',
-        // excluded: '',
         description: '',
         avgCalories: 'Calculated automatically',
         avgProtein: 'Calculated automatically',
@@ -15,19 +25,38 @@ const AddDietForm = () => {
     });
 
     const handleChange = (e) => {
-        const {name, value, type, checked} = e.target;
+        const { name, value, type, checked } = e.target;
         setPattern(prevForm => ({
             ...prevForm,
             [name]: type === 'checkbox' ? checked : value
         }));
     };
 
-    const handleAdd = () => {
-        navigate("/diets");
-    };
+    const handleAdd = async () => {
+        try {
+            const dietData = {
+                name: pattern.dietName,
+                notes: pattern.dietPurpose,
+                description: pattern.description,
+                dietitianId: dietitianId,
+                privateDiet: pattern.visibility,
+                totalKcal: 0,
+                totalProtein: 0,
+                totalFats: 0,
+                totalCarbs: 0,
+                days: [],
+            };
 
-    const handleCancel = () => {
-        navigate("/diets");
+            await axios.post(`${DIET_API}/add`, dietData, {
+                withCredentials: true
+            });
+
+            console.log(dietData)
+
+            navigate("/diets");
+        } catch (error) {
+            console.error("Error adding diet:", error);
+        }
     };
 
     return (
@@ -36,15 +65,16 @@ const AddDietForm = () => {
                 fontSize: '100px',
                 fontWeight: 'bold',
                 fontStyle: 'italic',
-                color: 'red',
+                color: colors.primary_red,
                 textAlign: 'center',
-                paddingBottom: '20px'
+                paddingBottom: '20px',
+                fontFamily: theme.fonts.body
             }}>
-                Dietician<span style={{color: 'green'}}>+</span>
+                Dietician<span style={{ color: colors.primary_green }}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto', height: 'auto'}}>
-                <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>Add diet:</h3>
+            <Card className="p-5 shadow-sm" style={{ maxWidth: '800px', margin: 'auto' }}>
+                <h3 className="text-center" style={{ color: '#531ECE', fontSize: '40px' }}>Add diet:</h3>
 
                 <Form className="mt-4">
                     <Row className="mb-3">
@@ -53,7 +83,7 @@ const AddDietForm = () => {
                             <Form.Control
                                 name="dietName"
                                 placeholder="..."
-                                value={pattern.name}
+                                value={pattern.dietName}
                                 onChange={handleChange}
                             />
                         </Col>
@@ -62,16 +92,11 @@ const AddDietForm = () => {
                             <Form.Control
                                 name="dietPurpose"
                                 placeholder="..."
-                                value={pattern.purpose}
+                                value={pattern.dietPurpose}
                                 onChange={handleChange}
                             />
                         </Col>
                     </Row>
-
-                    {/*<Form.Group className="mb-3">*/}
-                    {/*    <Form.Label>Excluded ingredients:</Form.Label>*/}
-                    {/*    <Form.Control placeholder="..."/>*/}
-                    {/*</Form.Group>*/}
 
                     <Form.Group className="mb-3">
                         <Form.Label>Description:</Form.Label>
@@ -86,22 +111,11 @@ const AddDietForm = () => {
                     <Row className="mb-3">
                         <Col>
                             <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled/>
+                            <Form.Control value={pattern.avgCalories} disabled />
                         </Col>
                         <Col>
                             <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled/>
-                        </Col>
-                    </Row>
-
-                    <Row className="mb-3">
-                        <Col>
-                            <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled/>
-                        </Col>
-                        <Col>
-                            <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled/>
+                            <Form.Control value={pattern.avgProtein} disabled />
                         </Col>
                     </Row>
 
@@ -113,7 +127,7 @@ const AddDietForm = () => {
                                     name="visibility"
                                     value={pattern.visibility ? "true" : "false"}
                                     onChange={e =>
-                                        setPattern(prev => ({...prev, visibility: e.target.value === "true"}))
+                                        setPattern(prev => ({ ...prev, visibility: e.target.value === "true" }))
                                     }
                                 >
                                     <option value="true">Public</option>
@@ -122,7 +136,7 @@ const AddDietForm = () => {
                             </Form.Group>
                         </Col>
                         <Col className="d-grid">
-                            <Form.Label style={{visibility: 'hidden'}}>Spacer</Form.Label>
+                            <Form.Label style={{ visibility: 'hidden' }}>Spacer</Form.Label>
                             <Button variant="success">Add/Modify meals</Button>
                         </Col>
                     </Row>
@@ -132,11 +146,28 @@ const AddDietForm = () => {
                             <Button variant="success" onClick={handleAdd}>Add diet</Button>
                         </Col>
                         <Col className="d-grid">
-                            <Button variant="danger" onClick={handleCancel}>Cancel</Button>
+                            <Button variant="danger" onClick={() => setShowCancelModal(true)}>Cancel</Button>
                         </Col>
                     </Row>
                 </Form>
             </Card>
+
+            <Modal show={showCancelModal} onHide={() => setShowCancelModal(false)} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Cancel confirmation</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    Do you really want to abort this process?
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowCancelModal(false)}>
+                        Cancel
+                    </Button>
+                    <Button variant="danger" onClick={() => navigate("/diets")}>
+                        Abort
+                    </Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };

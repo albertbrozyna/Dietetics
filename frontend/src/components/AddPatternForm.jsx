@@ -1,40 +1,70 @@
-import React, {useState} from 'react';
-import {Card, Form, Row, Col, Button} from 'react-bootstrap';
-import {useNavigate} from "react-router-dom";
-import { useLocation } from "react-router-dom";
+import React, { useState } from 'react';
+import { Card, Form, Row, Col, Button, Modal } from 'react-bootstrap';
+import { useNavigate, useLocation } from "react-router-dom";
 
 import colors from "../constans/colors.js";
 import theme from "../constans/theme.js";
+import axios from "axios";
+import { DIET_API } from "../constans/config.js";
 
 const AddPatternForm = () => {
     const navigate = useNavigate();
-
     const location = useLocation();
     const givenPattern = location.state?.pattern;
 
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    console.log(givenPattern)
     const [pattern, setPattern] = useState({
         dietName: givenPattern.name,
-        dietPurpose: givenPattern.purpose,
+        dietPurpose: givenPattern.notes,
         description: givenPattern.description,
-        visibility: givenPattern.visibility,
-        avgCalories: 'Calculated automaticly',
-        avgProtein: 'Calculated automaticly',
+        visibility: givenPattern.privateDiet,
+        avgCalories: 'Calculated automatically',
+        avgProtein: 'Calculated automatically',
     });
 
     const handleChange = (e) => {
-        const {name, value, type, checked} = e.target;
+        const { name, value, type, checked } = e.target;
         setPattern(prevForm => ({
             ...prevForm,
             [name]: type === 'checkbox' ? checked : value
         }));
     };
 
-    const handleDelete = () => {
-        navigate("/diets");
+    const confirmDelete = async () => {
+        try {
+            await axios.delete(`${DIET_API}/delete/${givenPattern.id}`, {
+                withCredentials: true
+            });
+            navigate("/diets");
+        } catch (error) {
+            console.error("Error deleting diet:", error);
+        }
     };
 
-    const handleSave = () => {
-        navigate("/diets");
+    const handleSave = async () => {
+        try {
+            const dietData = {
+                id: givenPattern.id,
+                name: pattern.dietName,
+                description: pattern.description,
+                privateDiet: pattern.visibility,
+                dietitianId: givenPattern.dietitianId,
+                startDate: givenPattern.startDate,
+                endDate: givenPattern.endDate,
+                totalKcal: 0,
+                totalProtein: 0,
+                totalFats: 0,
+                totalCarbs: 0,
+                days: [],
+                notes: pattern.dietPurpose
+            };
+
+            await axios.post(`${DIET_API}/update`, dietData, { withCredentials: true });
+            navigate("/diets");
+        } catch (error) {
+            console.error("Error saving diet:", error);
+        }
     };
 
     return (
@@ -48,11 +78,11 @@ const AddPatternForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
+                Dietician<span style={{ color: colors.primary_green, fontFamily: theme.fonts.body }}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto', height: 'auto'}}>
-                <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>Add pattern:</h3>
+            <Card className="p-5 shadow-sm" style={{ maxWidth: '800px', margin: 'auto' }}>
+                <h3 className="text-center" style={{ color: '#531ECE', fontSize: '40px' }}>Add pattern:</h3>
 
                 <Form className="mt-4">
                     <Row className="mb-3">
@@ -78,28 +108,22 @@ const AddPatternForm = () => {
 
                     <Form.Group className="mb-3">
                         <Form.Label>Description:</Form.Label>
-                        <Form.Control placeholder="..."/>
+                        <Form.Control
+                            name="description"
+                            placeholder="..."
+                            value={pattern.description}
+                            onChange={handleChange}
+                        />
                     </Form.Group>
 
                     <Row className="mb-3">
                         <Col>
                             <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled/>
+                            <Form.Control value={pattern.avgCalories} disabled />
                         </Col>
                         <Col>
                             <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled/>
-                        </Col>
-                    </Row>
-
-                    <Row className="mb-4">
-                        <Col>
-                            <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled/>
-                        </Col>
-                        <Col>
-                            <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled/>
+                            <Form.Control value={pattern.avgProtein} disabled />
                         </Col>
                     </Row>
 
@@ -111,11 +135,11 @@ const AddPatternForm = () => {
                                     name="visibility"
                                     value={pattern.visibility ? "true" : "false"}
                                     onChange={e =>
-                                        setPattern(prev => ({...prev, visibility: e.target.value === "true"}))
+                                        setPattern(prev => ({ ...prev, visibility: e.target.value === "true" }))
                                     }
                                 >
-                                    <option value="true">Public</option>
-                                    <option value="false">Private</option>
+                                    <option value="true">Private</option>
+                                    <option value="false">Public</option>
                                 </Form.Select>
                             </Form.Group>
                         </Col>
@@ -126,7 +150,7 @@ const AddPatternForm = () => {
                             <Button variant="success">Add/Modify meals</Button>
                         </Col>
                         <Col className="d-grid">
-                            <Button variant="danger" onClick={handleDelete}>Delete pattern</Button>
+                            <Button variant="danger" onClick={() => setShowDeleteModal(true)}>Delete pattern</Button>
                         </Col>
                     </Row>
 
@@ -135,6 +159,23 @@ const AddPatternForm = () => {
                     </div>
                 </Form>
             </Card>
+
+            <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Delete confirmation</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    Do you really want to delete this pattern?
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+                        Cancel
+                    </Button>
+                    <Button variant="danger" onClick={confirmDelete}>
+                        Delete
+                    </Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };
