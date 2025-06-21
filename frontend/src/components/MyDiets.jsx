@@ -41,7 +41,7 @@ const MyDiets = () => {
 
 
     return (
-        <div className="justify-content-center">
+        <div className="right-centered-card">
             <div className="pattern-header">
                 <h3 className="card-title">
                     <span>My diets:</span>
@@ -51,13 +51,14 @@ const MyDiets = () => {
 
             <div className="pattern-list-scrollable">
                 {myPrivateDiets?.data?.length > 0 ? (
-                    myPrivateDiets.data.map((pattern, idx) => (
-                        <PatternCard key={idx} duration={pattern.duration} name={pattern.name} />
-                    ))
+                    myPrivateDiets.data.map((pattern, idx) =>
+                        pattern ? <PatternCard key={idx} pattern={pattern}/> : null
+                    )
                 ) : (
                     <p>No diets available.</p>
                 )}
             </div>
+
 
             <button className="add-pattern-button" type="button" onClick={handleAdd}>Add pattern</button>
         </div>

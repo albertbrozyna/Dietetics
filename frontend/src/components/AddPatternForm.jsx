@@ -1,18 +1,33 @@
-import React, { useState } from 'react';
-import { Card, Form, Row, Col, Button } from 'react-bootstrap';
+import React, {useState} from 'react';
+import {Card, Form, Row, Col, Button} from 'react-bootstrap';
 import {useNavigate} from "react-router-dom";
+import { useLocation } from "react-router-dom";
+
 import colors from "../constans/colors.js";
 import theme from "../constans/theme.js";
 
 const AddPatternForm = () => {
     const navigate = useNavigate();
+
+    const location = useLocation();
+    const givenPattern = location.state?.pattern;
+
     const [pattern, setPattern] = useState({
-        name: 'Mass diet',
-        purpose: 'To gain muscles',
-        description: '',
+        dietName: givenPattern.name,
+        dietPurpose: givenPattern.purpose,
+        description: givenPattern.description,
+        visibility: givenPattern.visibility,
         avgCalories: 'Calculated automaticly',
         avgProtein: 'Calculated automaticly',
     });
+
+    const handleChange = (e) => {
+        const {name, value, type, checked} = e.target;
+        setPattern(prevForm => ({
+            ...prevForm,
+            [name]: type === 'checkbox' ? checked : value
+        }));
+    };
 
     const handleDelete = () => {
         navigate("/diets");
@@ -36,18 +51,28 @@ const AddPatternForm = () => {
                 Dietician<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto', height: '650px'}}>
+            <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto', height: 'auto'}}>
                 <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>Add pattern:</h3>
 
                 <Form className="mt-4">
                     <Row className="mb-3">
                         <Col>
                             <Form.Label>Diet name:</Form.Label>
-                            <Form.Control value={pattern.name} disabled/>
+                            <Form.Control
+                                name="dietName"
+                                placeholder="..."
+                                value={pattern.dietName}
+                                onChange={handleChange}
+                            />
                         </Col>
                         <Col>
                             <Form.Label>Diet purpose:</Form.Label>
-                            <Form.Control value={pattern.purpose} disabled/>
+                            <Form.Control
+                                name="dietPurpose"
+                                placeholder="..."
+                                value={pattern.dietPurpose}
+                                onChange={handleChange}
+                            />
                         </Col>
                     </Row>
 
@@ -75,6 +100,24 @@ const AddPatternForm = () => {
                         <Col>
                             <Form.Label>Average protein:</Form.Label>
                             <Form.Control value={pattern.avgProtein} disabled/>
+                        </Col>
+                    </Row>
+
+                    <Row className="mb-3">
+                        <Col>
+                            <Form.Group>
+                                <Form.Label>Visibility:</Form.Label>
+                                <Form.Select
+                                    name="visibility"
+                                    value={pattern.visibility ? "true" : "false"}
+                                    onChange={e =>
+                                        setPattern(prev => ({...prev, visibility: e.target.value === "true"}))
+                                    }
+                                >
+                                    <option value="true">Public</option>
+                                    <option value="false">Private</option>
+                                </Form.Select>
+                            </Form.Group>
                         </Col>
                     </Row>
 

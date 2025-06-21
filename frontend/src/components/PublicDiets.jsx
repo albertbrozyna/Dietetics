@@ -55,7 +55,7 @@ const PublicDiets = () => {
             <div className="pattern-list-scrollable">
                 {publicDiets?.data?.length > 0 ? (
                     publicDiets.data.map((pattern, idx) => (
-                        <PatternCard key={idx} duration={pattern.duration} name={pattern.name} />
+                        <PatternCard key={idx} pattern={pattern} />
                     ))
                 ) : (
                     <p>No diets available.</p>
