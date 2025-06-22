@@ -12,8 +12,13 @@ const AddPatternForm = () => {
     const location = useLocation();
     const givenPattern = location.state?.pattern;
 
+    const user = JSON.parse(localStorage.getItem("user"));
+    const dietitianId = user?.id;
+    const isOwner = givenPattern.dietitianId === dietitianId;
+
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    console.log(givenPattern)
+    const [errors, setErrors] = useState({});
+
     const [pattern, setPattern] = useState({
         dietName: givenPattern.name,
         dietPurpose: givenPattern.notes,
@@ -25,9 +30,16 @@ const AddPatternForm = () => {
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
+        if (!isOwner) return;
+
         setPattern(prevForm => ({
             ...prevForm,
             [name]: type === 'checkbox' ? checked : value
+        }));
+
+        setErrors(prev => ({
+            ...prev,
+            [name]: false
         }));
     };
 
@@ -43,6 +55,16 @@ const AddPatternForm = () => {
     };
 
     const handleSave = async () => {
+        const newErrors = {};
+
+        if (!pattern.dietName.trim()) newErrors.dietName = true;
+        if (!pattern.dietPurpose.trim()) newErrors.dietPurpose = true;
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
+
         try {
             const dietData = {
                 id: givenPattern.id,
@@ -78,11 +100,13 @@ const AddPatternForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{ color: colors.primary_green, fontFamily: theme.fonts.body }}>+</span>
+                Dietician<span style={{ color: colors.primary_green }}>+</span>
             </h1>
 
             <Card className="p-5 shadow-sm" style={{ maxWidth: '800px', margin: 'auto' }}>
-                <h3 className="text-center" style={{ color: '#531ECE', fontSize: '40px' }}>Add pattern:</h3>
+                <h3 className="text-center" style={{ color: '#531ECE', fontSize: '40px' }}>
+                    {isOwner ? "Edit pattern:" : "View pattern:"}
+                </h3>
 
                 <Form className="mt-4">
                     <Row className="mb-3">
@@ -93,7 +117,12 @@ const AddPatternForm = () => {
                                 placeholder="..."
                                 value={pattern.dietName}
                                 onChange={handleChange}
+                                isInvalid={errors.dietName}
+                                readOnly={!isOwner}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                This field is required.
+                            </Form.Control.Feedback>
                         </Col>
                         <Col>
                             <Form.Label>Diet purpose:</Form.Label>
@@ -102,17 +131,26 @@ const AddPatternForm = () => {
                                 placeholder="..."
                                 value={pattern.dietPurpose}
                                 onChange={handleChange}
+                                isInvalid={errors.dietPurpose}
+                                readOnly={!isOwner}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                This field is required.
+                            </Form.Control.Feedback>
                         </Col>
                     </Row>
 
                     <Form.Group className="mb-3">
                         <Form.Label>Description:</Form.Label>
                         <Form.Control
+                            as="textarea"
+                            rows={4}
                             name="description"
                             placeholder="..."
                             value={pattern.description}
                             onChange={handleChange}
+                            readOnly={!isOwner}
+                            style={{ maxHeight: '200px', overflowY: 'auto' }}
                         />
                     </Form.Group>
 
@@ -135,8 +173,12 @@ const AddPatternForm = () => {
                                     name="visibility"
                                     value={pattern.visibility ? "true" : "false"}
                                     onChange={e =>
-                                        setPattern(prev => ({ ...prev, visibility: e.target.value === "true" }))
+                                        isOwner && setPattern(prev => ({
+                                            ...prev,
+                                            visibility: e.target.value === "true"
+                                        }))
                                     }
+                                    disabled={!isOwner}
                                 >
                                     <option value="true">Private</option>
                                     <option value="false">Public</option>
@@ -145,18 +187,45 @@ const AddPatternForm = () => {
                         </Col>
                     </Row>
 
-                    <Row className="mb-3">
-                        <Col className="d-grid">
-                            <Button variant="success">Add/Modify meals</Button>
-                        </Col>
-                        <Col className="d-grid">
-                            <Button variant="danger" onClick={() => setShowDeleteModal(true)}>Delete pattern</Button>
-                        </Col>
-                    </Row>
+                    {isOwner ? (
+                        <>
+                            <Row className="mb-3">
+                                <Col className="d-grid">
+                                    <Button variant="success">Add/Modify meals</Button>
+                                </Col>
+                                <Col className="d-grid">
+                                    <Button variant="danger" onClick={() => setShowDeleteModal(true)}>
+                                        Delete pattern
+                                    </Button>
+                                </Col>
+                            </Row>
 
-                    <div className="d-grid">
-                        <Button variant="success" onClick={handleSave}>Save changes</Button>
-                    </div>
+                            <div className="d-grid">
+                                <Button variant="success" onClick={handleSave}>Save changes</Button>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="mb-3 d-grid">
+                                <Button variant="primary" onClick={() => console.log("Show diet plan")}>
+                                    Show diet plan
+                                </Button>
+                            </div>
+
+                            <Row className="mb-3">
+                                <Col className="d-grid">
+                                    <Button variant="success" onClick={() => console.log("Apply pattern")}>
+                                        Apply pattern
+                                    </Button>
+                                </Col>
+                                <Col className="d-grid">
+                                    <Button variant="secondary" onClick={() => console.log("Create copy")}>
+                                        Create copy
+                                    </Button>
+                                </Col>
+                            </Row>
+                        </>
+                    )}
                 </Form>
             </Card>
 

@@ -14,6 +14,7 @@ const AddDietForm = () => {
     const dietitianId = user?.id;
 
     const [showCancelModal, setShowCancelModal] = useState(false);
+    const [errors, setErrors] = useState({});
 
     const [pattern, setPattern] = useState({
         dietName: '',
@@ -30,15 +31,30 @@ const AddDietForm = () => {
             ...prevForm,
             [name]: type === 'checkbox' ? checked : value
         }));
+
+        setErrors(prev => ({
+            ...prev,
+            [name]: false
+        }));
     };
 
     const handleAdd = async () => {
+        const newErrors = {};
+
+        if (!pattern.dietName.trim()) newErrors.dietName = true;
+        if (!pattern.dietPurpose.trim()) newErrors.dietPurpose = true;
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
+
         try {
             const dietData = {
                 name: pattern.dietName,
                 notes: pattern.dietPurpose,
                 description: pattern.description,
-                dietitianId: dietitianId,
+                dietitianId,
                 privateDiet: pattern.visibility,
                 totalKcal: 0,
                 totalProtein: 0,
@@ -50,8 +66,6 @@ const AddDietForm = () => {
             await axios.post(`${DIET_API}/add`, dietData, {
                 withCredentials: true
             });
-
-            console.log(dietData)
 
             navigate("/diets");
         } catch (error) {
@@ -85,7 +99,11 @@ const AddDietForm = () => {
                                 placeholder="..."
                                 value={pattern.dietName}
                                 onChange={handleChange}
+                                isInvalid={errors.dietName}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                This field is required.
+                            </Form.Control.Feedback>
                         </Col>
                         <Col>
                             <Form.Label>Diet purpose:</Form.Label>
@@ -94,17 +112,24 @@ const AddDietForm = () => {
                                 placeholder="..."
                                 value={pattern.dietPurpose}
                                 onChange={handleChange}
+                                isInvalid={errors.dietPurpose}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                This field is required.
+                            </Form.Control.Feedback>
                         </Col>
                     </Row>
 
                     <Form.Group className="mb-3">
                         <Form.Label>Description:</Form.Label>
                         <Form.Control
+                            as="textarea"
+                            rows={4}
                             name="description"
                             placeholder="..."
                             value={pattern.description}
                             onChange={handleChange}
+                            style={{ maxHeight: '200px', overflowY: 'auto' }}
                         />
                     </Form.Group>
 
