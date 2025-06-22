@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Row, Col, Form } from 'react-bootstrap';
-import axios from 'axios'; // You forgot to import axios
+import axios from 'axios';
 import { DIETETIC_API } from "../constans/config";
+import '../pages/client/features/client-info/clientInfo.css';
 
 const ClientInfoCard = () => {
     const [client, setClient] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [dietitianId, setDietitianId] = useState(null);
-    const [selectedClientId, setSelectedClientId] = useState(null);
 
     const fetchClientInfo = async () => {
         try {
@@ -19,9 +18,6 @@ const ClientInfoCard = () => {
                 throw new Error("Missing selected client or user info");
             }
 
-            setDietitianId(user.id);
-            setSelectedClientId(selectedUser);
-
             const response = await axios.get(`${DIETETIC_API}/clientinfo`, {
                 withCredentials: true,
                 params: {
@@ -29,11 +25,11 @@ const ClientInfoCard = () => {
                     clientId: selectedUser
                 }
             });
-                
+
             setClient(response.data);
-            setLoading(false);
         } catch (error) {
             setError(error.message || 'Failed to fetch client info');
+        } finally {
             setLoading(false);
         }
     };
@@ -46,7 +42,7 @@ const ClientInfoCard = () => {
     if (error) return <p>Error: {error}</p>;
 
     return (
-        <Card className="p-4 shadow-sm mb-4">
+        <Card className="p-4 shadow-sm flex-fill" style={{ minWidth: '400px', minHeight: '600px' }}>
             <h3 className="text-center">{client.firstName} {client.lastName}</h3>
             <hr className="border-success" />
 
@@ -85,10 +81,16 @@ const ClientInfoCard = () => {
             </Row>
 
             <h5 className="border-bottom border-danger pb-1 text-center">Allergies:</h5>
-            <Card className="p-2 mb-4 bg-light">{client.allergies || 'None'}</Card>
+            <Card className="p-2 mb-4 bg-light">
+                {Array.isArray(client.allergies) && client.allergies.length > 0
+                    ? client.allergies.join(', ')
+                    : 'No allergies'}
+            </Card>
 
             <h5 className="border-bottom border-primary pb-1 text-center">Additional info:</h5>
-            <Card className="p-2 bg-light">{client.additionalInfo || 'No additional info'}</Card>
+            <Card className="p-2 bg-light">
+                {client.additionalInfo && client.additionalInfo.trim() !== '' ? client.additionalInfo : 'No additional info'}
+            </Card>
         </Card>
     );
 };

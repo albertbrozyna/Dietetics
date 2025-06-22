@@ -102,7 +102,7 @@ const ReportList = () => {
     }
 
     return (
-        <div className="mt-4">
+        <div className="mt-4" style={{ minWidth: '400px' }}>
             {/* Delete Confirmation Modal */}
             <Modal show={showDeleteModal} onHide={cancelDelete} centered>
                 <Modal.Header closeButton>
@@ -121,13 +121,13 @@ const ReportList = () => {
                 </Modal.Footer>
             </Modal>
 
-            <Card className="p-4 shadow-sm">
-                <h4 className="text-center mb-4" style={{ color: '#531ECE', fontSize: "35px" }}>
+            <Card className="p-3 shadow-sm">
+                <h4 className="text-center mb-4" style={{ color: '#531ECE', fontSize: "32px" }}>
                     Client Reports
                 </h4>
 
                 {reports.map((report) => (
-                    <Card key={report.id} className="mb-3 p-3 border">
+                    <Card key={report.id} className="mb-3 p-3 border rounded">
                         <div className="d-flex justify-content-between mb-2">
                             <div>
                                 <strong className="text-primary">Date: </strong>
@@ -139,20 +139,22 @@ const ReportList = () => {
                             </div>
                         </div>
 
-                        <Row className="mt-2">
-                            <Col md={6}>
+                        <Row className="mt-3 gx-2">
+                            <Col>
                                 <Button
                                     variant="outline-primary"
                                     className="w-100"
+                                    style={{ minHeight: '40px' }}
                                     onClick={() => handleCheck(report.id)}
                                 >
                                     View Details
                                 </Button>
                             </Col>
-                            <Col md={6}>
+                            <Col>
                                 <Button
                                     variant="outline-danger"
                                     className="w-100"
+                                    style={{ minHeight: '40px' }}
                                     onClick={() => handleDeleteClick(report.id)}
                                 >
                                     Delete Report
