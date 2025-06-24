@@ -41,7 +41,7 @@ const TopNavbar = () => {
                 }}
                 onClick={handleLogoClick}
             >
-                <span style={{ color: '#DA1B1B' }}>Dietetician</span>
+                <span style={{ color: '#DA1B1B' }}>Dietitian</span>
                 <span style={{ color: '#32B032' }}>+</span>
             </Navbar.Brand>
 
@@ -74,7 +74,7 @@ const TopNavbar = () => {
                         localStorage.removeItem('user');
                         navigate('/');
                     }}>
-                        Wyloguj
+                        Logout
                     </Dropdown.Item>
                 </Dropdown.Menu>
             </Dropdown>

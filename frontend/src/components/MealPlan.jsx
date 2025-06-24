@@ -4,48 +4,7 @@ import { Row, Card } from 'react-bootstrap';
 import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
 import dayjs from 'dayjs';
 
-const allMeals = {
-    breakfast: [
-        'Omlet z warzywami', 'Jogurt z owocami', 'Owsianka z orzechami', 'Tosty z awokado', 'Placki bananowe', 'Jajka na miękko', 'Twarożek z rzodkiewką'
-    ],
-    lunch: [
-        'Kurczak z ryżem', 'Makaron z pesto', 'Zupa pomidorowa', 'Sałatka Cezar', 'Risotto z grzybami', 'Tortilla z warzywami', 'Gulasz warzywny'
-    ],
-    dinner: [
-        'Sałatka grecka', 'Pieczony łosoś', 'Warzywne leczo', 'Krem z brokułów', 'Pizza na kalafiorze', 'Kasza jaglana z warzywami', 'Kanapki z hummusem'
-    ]
-};
 
-function seededRandom(seed) {
-    let x = Math.sin(seed) * 10000;
-    return x - Math.floor(x);
-}
-
-function getRandomIndex(array, seed, offset) {
-    return Math.floor(seededRandom(seed + offset) * array.length);
-}
-
-const generateMealsForWeek = (startDate) => {
-    const seed = parseInt(dayjs(startDate).format('YYYYMMDD'), 10);
-
-    return Array.from({ length: 7 }, (_, i) => {
-        const date = dayjs(startDate).add(i, 'day');
-
-        const bIdx = getRandomIndex(allMeals.breakfast, seed, i * 10 + 1);
-        const lIdx = getRandomIndex(allMeals.lunch, seed, i * 10 + 2);
-        const dIdx = getRandomIndex(allMeals.dinner, seed, i * 10 + 3);
-
-        return {
-            day: date.format('dddd'),
-            date: date.format('DD'),
-            meals: [
-                { time: '8:00 AM', name: 'Śniadanie', recipe: allMeals.breakfast[bIdx] },
-                { time: '12:00 PM', name: 'Lunch', recipe: allMeals.lunch[lIdx] },
-                { time: '6:00 PM', name: 'Kolacja', recipe: allMeals.dinner[dIdx] }
-            ]
-        };
-    });
-};
 
 const MealPlan = () => {
     const [weekOffset, setWeekOffset] = useState(0);
@@ -66,6 +25,7 @@ const MealPlan = () => {
             </Card>
 
             <Row className="justify-content-center flex-nowrap overflow-auto px-4">
+                {/*Meal card */}
                 {meals.map((data, idx) => (
                     <MealCard key={idx} day={data.day} date={data.date} meals={data.meals} />
                 ))}
