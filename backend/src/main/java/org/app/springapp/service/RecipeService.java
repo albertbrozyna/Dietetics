@@ -2,9 +2,11 @@ package org.app.springapp.service;
 
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.dietitian.DietitianResponse;
+import org.app.springapp.dto.recipe.ProductDTO;
 import org.app.springapp.dto.recipe.RecipeDTO;
 import org.app.springapp.exception.dietitian.RecipeException;
 import org.app.springapp.model.Ingredient;
+import org.app.springapp.model.Product;
 import org.app.springapp.model.Recipe;
 import org.app.springapp.model.Unit;
 import org.app.springapp.repository.ProductRepository;
@@ -227,5 +229,16 @@ public class RecipeService {
                 .orElseThrow(() -> new RecipeException("Recipe not found"));
         recipe.setImageUrl(imageUrl);
         recipeRepository.save(recipe);
+    }
+
+    public List<RecipeDTO> getRecipesStartedWith(String query) {
+        List<Recipe> recipes = recipeRepository.findByNameContainingIgnoreCase(query);
+
+        List<RecipeDTO> productDTOS = new ArrayList<>();
+
+        for(Recipe r : recipes){
+            productDTOS.add(mapToDTO(r));
+        }
+        return productDTOS;
     }
 }

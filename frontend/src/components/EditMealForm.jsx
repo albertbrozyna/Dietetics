@@ -1,10 +1,10 @@
-import { Card, Form, Row, Col, Button, Modal } from 'react-bootstrap';
-import { useNavigate, useLocation } from 'react-router-dom';
+import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
+import {useNavigate, useLocation} from 'react-router-dom';
 import theme from "../constans/theme.js";
 import colors from "../constans/colors.js";
 import axios from "axios";
-import { DIET_API } from "../constans/config.js";
-import { useEffect, useState } from "react";
+import {DIET_API} from "../constans/config.js";
+import {useEffect, useState} from "react";
 
 const EditMealForm = () => {
     const navigate = useNavigate();
@@ -13,7 +13,7 @@ const EditMealForm = () => {
     const [clientId, setClientId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-    const { day, date, meals } = location.state || {};
+    const {day, date, meals} = location.state || {};
 
     const dietApi = axios.create({
         baseURL: DIET_API,
@@ -55,7 +55,11 @@ const EditMealForm = () => {
     };
 
     const handleAdd = () => {
-        navigate("/mealsPlan");
+        // Navigate to select meal screen and pass meals list
+        navigate("/meals/edit-day/addMeal", {
+                state: {day,date,meals}
+            }
+        );
     };
 
     const handlePattern = () => {
@@ -90,7 +94,7 @@ const EditMealForm = () => {
     };
 
     const handleNavigateToRecipe = (meal) => {
-        navigate(`/meals/edit-day/edit-recipe`, { state: { recipe: meal } });
+        navigate(`/meals/edit-day/edit-recipe`, {state: {recipe: meal}});
     };
 
     return (
@@ -104,10 +108,10 @@ const EditMealForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietitian<span style={{ color: colors.primary_green, fontFamily: theme.fonts.body }}>+</span>
+                Dietitian<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm col-6" style={{ margin: 'auto' }}>
+            <Card className="p-5 shadow-sm col-6" style={{margin: 'auto'}}>
                 <Form className="mt-2">
                     <div className="text-center mt-4">
                         <h2 className="mb-4">Meals for {day} - {date}</h2>
@@ -115,14 +119,14 @@ const EditMealForm = () => {
                         {meals && meals.length > 0 ? (
                             meals.map((meal, index) => (
                                 <Card key={index} className="mb-4 shadow-sm"
-                                      style={{ maxWidth: '600px', margin: '0 auto' }}
+                                      style={{maxWidth: '600px', margin: '0 auto'}}
                                       onClick={() => handleNavigateToRecipe(meal)}>
                                     <Card.Body>
                                         <h4 className="text-success mb-2">{meal.name}</h4>
                                         <p><strong>Time:</strong> {meal.time}</p>
                                         <p><strong>Type:</strong> {meal.mealType}</p>
 
-                                        <hr />
+                                        <hr/>
 
                                         <Row>
                                             <Col><strong>Calories:</strong> {meal.totalKcal} kcal</Col>
@@ -131,7 +135,7 @@ const EditMealForm = () => {
                                             <Col><strong>Carbs:</strong> {meal.totalCarbs} g</Col>
                                         </Row>
 
-                                        <hr />
+                                        <hr/>
 
                                         {meal.ingredientList && meal.ingredientList.length > 0 && (
                                             <>
@@ -168,7 +172,7 @@ const EditMealForm = () => {
                         </Col>
                         <Col className="d-grid">
                             <Button variant="primary" onClick={handlePattern}
-                                    style={{ backgroundColor: '#5f27cd', borderColor: '#5f27cd' }}>
+                                    style={{backgroundColor: '#5f27cd', borderColor: '#5f27cd'}}>
                                 Apply diet
                             </Button>
                         </Col>

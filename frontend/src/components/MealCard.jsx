@@ -10,8 +10,6 @@ const MealCard = ({day, date, meals = []}) => {
     const navigate = useNavigate();
     const isToday = dayjs().isSame(dayjs(date), 'day');
 
-    console.log(meals)
-
     const handleAdd = () => {
         navigate('/meals/edit-day',{
             state:{day,date,meals}
