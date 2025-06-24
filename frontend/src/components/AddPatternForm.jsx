@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { Card, Form, Row, Col, Button, Modal } from 'react-bootstrap';
-import { useNavigate, useLocation } from "react-router-dom";
+import React, {useState} from 'react';
+import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
+import {useNavigate, useLocation} from "react-router-dom";
 
 import colors from "../constans/colors.js";
 import theme from "../constans/theme.js";
 import axios from "axios";
-import { DIET_API } from "../constans/config.js";
+import {DIET_API} from "../constans/config.js";
 
 const AddPatternForm = () => {
     const navigate = useNavigate();
@@ -29,7 +29,7 @@ const AddPatternForm = () => {
     });
 
     const handleChange = (e) => {
-        const { name, value, type, checked } = e.target;
+        const {name, value, type, checked} = e.target;
         if (!isOwner) return;
 
         setPattern(prevForm => ({
@@ -82,7 +82,7 @@ const AddPatternForm = () => {
                 days: []
             };
 
-            await axios.post(`${DIET_API}/update`, dietData, { withCredentials: true });
+            await axios.post(`${DIET_API}/update`, dietData, {withCredentials: true});
             navigate("/diets");
         } catch (error) {
             console.error("Error saving diet:", error);
@@ -100,11 +100,11 @@ const AddPatternForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{ color: colors.primary_green }}>+</span>
+                Dietician<span style={{color: colors.primary_green}}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm" style={{ maxWidth: '800px', margin: 'auto' }}>
-                <h3 className="text-center" style={{ color: '#531ECE', fontSize: '40px' }}>
+            <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto'}}>
+                <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>
                     {isOwner ? "Edit pattern:" : "View pattern:"}
                 </h3>
 
@@ -150,18 +150,18 @@ const AddPatternForm = () => {
                             value={pattern.description}
                             onChange={handleChange}
                             readOnly={!isOwner}
-                            style={{ maxHeight: '200px', overflowY: 'auto' }}
+                            style={{maxHeight: '200px', overflowY: 'auto'}}
                         />
                     </Form.Group>
 
                     <Row className="mb-3">
                         <Col>
                             <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled />
+                            <Form.Control value={pattern.avgCalories} disabled/>
                         </Col>
                         <Col>
                             <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled />
+                            <Form.Control value={pattern.avgProtein} disabled/>
                         </Col>
                     </Row>
 
@@ -191,7 +191,7 @@ const AddPatternForm = () => {
                         <>
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="success">Add/Modify meals</Button>
+                                    <Button variant="success" onClick={() => navigate("/diets/new-plan")}>Add/Modify meals</Button>
                                 </Col>
                                 <Col className="d-grid">
                                     <Button variant="danger" onClick={() => setShowDeleteModal(true)}>
@@ -208,12 +208,13 @@ const AddPatternForm = () => {
                         <>
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="primary" onClick={() => console.log("Show diet plan")}>
+                                    <Button variant="primary" onClick={() => navigate("/diets/new-plan", {state: pattern})}>
                                         Show diet plan
                                     </Button>
                                 </Col>
                                 <Col className="d-grid">
-                                    <Button variant="secondary" onClick={() => console.log("Create copy")}>
+                                    <Button variant="secondary"
+                                            onClick={() => navigate("/addDiet", {state: {copy: pattern}})}>
                                         Create copy
                                     </Button>
                                 </Col>
