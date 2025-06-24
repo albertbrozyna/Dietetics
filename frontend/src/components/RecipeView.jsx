@@ -6,12 +6,11 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { DIETETIC_API, IMAGE_PATH, RECIPE_API } from '../constans/config';
-import './recipeView.css'; // Dodaj własny plik stylów
+import './recipeView.css';
 
 const RecipeView = () => {
   const { recipeID } = useParams();
   const navigate = useNavigate();
-  const IMAGE_PATH = "http://localhost:8080/uploads/recipes/";
 
   const [recipe, setRecipe] = useState(null);
   const [error, setError] = useState(null);
