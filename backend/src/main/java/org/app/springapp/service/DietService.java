@@ -141,6 +141,31 @@ public class DietService {
         return mapDietToDto(existingDiet);
     }
 
+
+
+    public void validateUsers(String dietitianId,String clientId){
+        User dietitian = userRepository.findPersonById(dietitianId);
+
+        if(dietitian == null){
+            throw new UserNotExistsException("Dietitian with this id not exists");
+        }
+
+        User client = userRepository.findPersonById(clientId);
+
+        if(client == null){
+            throw new UserNotExistsException("Client with this id not exists");
+        }
+
+        // Check the role
+        if(client.getRole() != Role.CLIENT){
+            throw new UserNotExistsException("User is not a client.");
+        }
+
+        if(dietitian.getRole() != Role.DIETETIC){
+            throw new UserNotExistsException("Dietitian is not a client.");
+        }
+    }
+
     // Method do add diet to client
     public DietResponse assignDietToClient(String clientID, String dietitianID, Diet diet,LocalDate startDate){
         Map<LocalDate,DietDay> dietDays = new TreeMap<>();
@@ -156,26 +181,10 @@ public class DietService {
 
     public DietResponse assignDietDaysToClient(String clientID, String dietitianID, Map<LocalDate, DietDay> diet){
         // Check if client and dietitian exists
+        validateUsers(dietitianID,clientID);
+
         User dietitian = userRepository.findPersonById(dietitianID);
-
-        if(dietitian == null){
-            throw new UserNotExistsException("Dietitian with this id not exists");
-        }
-
         User client = userRepository.findPersonById(clientID);
-
-        if(client == null){
-            throw new UserNotExistsException("Client with this id not exists");
-        }
-
-        // Check the role
-        if(client.getRole() != Role.CLIENT){
-            throw new UserNotExistsException("User is not a client.");
-        }
-
-        if(dietitian.getRole() != Role.DIETETIC){
-            throw new UserNotExistsException("Dietitian is not a client.");
-        }
 
         // Check if the client is assigned to dietitian
         if(!dietitian.getClientIds().contains(clientID)){
@@ -186,11 +195,13 @@ public class DietService {
         Map<LocalDate,DietDay>clientDiet = client.getDiet();
         clientDiet.putAll(diet);
         client.setDiet(diet);
+        userRepository.save(client);
 
         return new DietResponse("New diet assigned to client successfully");
     }
 
 
+    // Get public diets except this one
     public List<DietDTO> getPublicDietsExcept(String dietitianID) {
         List<Diet> publicDiets = dietRepository.findByPrivateDietFalseAndDietitianIdNot(dietitianID);
         List<DietDTO> dietDTOS = new ArrayList<>();
@@ -200,5 +211,13 @@ public class DietService {
         }
 
         return dietDTOS;
+    }
+
+    public Map<LocalDate,DietDay> getMealsPlan(String dietitianId,String clientId){
+        validateUsers(dietitianId,clientId);
+
+        User user = userRepository.findPersonById(clientId);
+
+        return user.getDiet();
     }
 }

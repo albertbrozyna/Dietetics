@@ -3,12 +3,15 @@ package org.app.springapp.controller;
 import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.diet.DietDTO;
 import org.app.springapp.dto.diet.DietResponse;
+import org.app.springapp.model.DietDay;
 import org.app.springapp.service.DietService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RequestMapping("/api/v1/diet")
 @RequiredArgsConstructor
@@ -49,6 +52,11 @@ public class DietController {
     @GetMapping("/public-except-my")
     public ResponseEntity<List<DietDTO>> getPublicDietsExcept(@RequestParam String dietitianId){
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getPublicDietsExcept(dietitianId));
+    }
+
+    @GetMapping("/meals-plan")
+    public ResponseEntity<Map<LocalDate, DietDay>> getMealsPlanForUser(String dietitianId,String clientId) {
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getMealsPlan(dietitianId,clientId));
     }
 
 }
