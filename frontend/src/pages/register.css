@@ -48,9 +48,9 @@ body.register-bg {
     padding-left: 0;
   }
   
-  .list-group-item::before {
-    content: "👨‍🍳 ";
-  }
+  /*.list-group-item::before {*/
+  /*  content: "👨‍🍳 ";*/
+  /*}*/
   
   .form-label {
     font-weight: 500;
