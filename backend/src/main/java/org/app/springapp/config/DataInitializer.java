@@ -27,9 +27,6 @@ public class  DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        //TODO Delete if needed
-        userService.deleteAllPersons();
-
         if(userService.countRecords() == 0){
             User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Female","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
             User person2 = new User("Albert","Brozyna", LocalDate.of(2005, 7, 30),"Male","brozynaalbert@gmail.com","Dietetic", passwordEncoder.encode("bb"));
@@ -80,7 +77,6 @@ public class  DataInitializer implements CommandLineRunner {
 
             // --- Products ---
             Product apple = Product.builder()
-                    .productID("P001")
                     .name("Apple")
                     .category("Fruit")
                     .kcalPerKg(520.0f)
@@ -91,7 +87,6 @@ public class  DataInitializer implements CommandLineRunner {
 
             productService.addProduct(productService.mapToDTO(apple));
             Product chicken = Product.builder()
-                    .productID("P002")
                     .name("Chicken Breast")
                     .category("Meat")
                     .kcalPerKg(1100.0f)

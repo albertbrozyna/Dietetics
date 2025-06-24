@@ -21,6 +21,7 @@ const EditMealForm = () => {
     });
 
     useEffect(() => {
+        console.log(meals)
         const dietitian = JSON.parse(localStorage.getItem('user'));
         const clientId = JSON.parse(localStorage.getItem('selectedClient'));
 
@@ -37,7 +38,7 @@ const EditMealForm = () => {
         dietApi
             .put(
                 '/update-day',     // URL
-                meals,             // body = your map of recipes
+                meals,                 // body = your map of recipes
                 {
                     params: {
                         dietitianId: dietitian.id,
@@ -73,7 +74,7 @@ const EditMealForm = () => {
         dietApi
             .put(
                 '/update-day',         // 1) URL
-                null,                  // 2) body = null
+                {},                  // 2) body = null
                 {                      // 3) config
                     params: {
                         dietitianId: dietitian.id,

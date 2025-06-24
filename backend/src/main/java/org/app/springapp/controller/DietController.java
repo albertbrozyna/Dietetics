@@ -68,6 +68,7 @@ public class DietController {
             @RequestBody(required = false) Map<String, Recipe> dietDay
     ) {
         DietResponse resp = dietService.updateDay(dietitianId, clientId, date, dietDay);
+        System.out.println("Hit");
         return ResponseEntity.ok(resp);
     }
 }
