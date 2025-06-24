@@ -3,8 +3,9 @@ import MealCard from './MealCard';
 import { Row, Card, Spinner } from 'react-bootstrap';
 import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
 import dayjs from 'dayjs';
-import {DIET_API, RECIPE_API} from './../constans/config.js'
-import axios from "axios";
+import { DIET_API } from './../constans/config.js';
+import axios from 'axios';
+
 const MealPlan = () => {
     const [weekOffset, setWeekOffset] = useState(0);
     const [mealPlanData, setMealPlanData] = useState([]);
@@ -16,34 +17,38 @@ const MealPlan = () => {
     });
 
     useEffect(() => {
-        // Load client and dietitian id
+        const dietitian = JSON.parse(localStorage.getItem('user'));
         const clientId = JSON.parse(localStorage.getItem('selectedClient'));
-        const dietitianId = JSON.parse(localStorage.getItem('user'));
 
-        if (!dietitianId|| !clientId) {
-            throw new Error("Please select a client first");
+        if (!dietitian || !clientId) {
+            console.error("Please select a client first");
+            setLoading(false);
+            return;
         }
 
-        // Fetch meals
+        const dietitianId = dietitian.id;
+
         const fetchMeals = async () => {
             try {
-                const res =  await dietApi.get(`/meals-plan`,{
-                    params:{
-                        dietitianId: dietitianId,
-                        clientId:clientId
-                    }
+                const res = await dietApi.get(`/meals-plan`, {
+                    params: {
+                        dietitianId,
+                        clientId
+                    },
+                    withCredentials:true
                 });
-                const data = await res.data
 
-                // Convert and sort date keys
-                const sorted = Object.entries(data)
-                    .map(([date, value]) => ({
-                        date,
-                        meals: Object.values(value.recipes || {})
-                    }))
-                    .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-                setMealPlanData(sorted);
+                const data = res.data;
+
+                console.log(data)
+
+                const formatted = Object.entries(data).map(([date, value]) => ({
+                    date,
+                    meals: value.recipes || {}
+                }));
+
+                setMealPlanData(formatted);
             } catch (err) {
                 console.error('Error fetching meal plan:', err);
             } finally {
@@ -54,14 +59,21 @@ const MealPlan = () => {
         fetchMeals();
     }, []);
 
-    const startOfWeek = dayjs().add(weekOffset, 'week').startOf('week'); // Assuming Sunday as start
-    const endOfWeek = startOfWeek.add(6, 'day');
+    const startOfWeek = dayjs().add(weekOffset, 'week').startOf('week');
 
-    // Filter meals by current week
-    const mealsThisWeek = mealPlanData.filter(entry => {
-        const date = dayjs(entry.date);
-        return date.isAfter(startOfWeek.subtract(1, 'day')) && date.isBefore(endOfWeek.add(1, 'day'));
+    // Generate full 7-day week with empty meals as default
+    const fullWeek = Array.from({ length: 7 }).map((_, idx) => {
+        const date = startOfWeek.add(idx, 'day');
+        const found = mealPlanData.find(entry => dayjs(entry.date).isSame(date, 'day'));
+
+        return {
+            date: date.format('YYYY-MM-DD'),
+            day: date.format('dddd'),
+            meals: found ? found.meals : []
+        };
     });
+
+
 
     return (
         <>
@@ -70,7 +82,7 @@ const MealPlan = () => {
                     <Calendar size={24} />
                     <ChevronLeft role="button" onClick={() => setWeekOffset(weekOffset - 1)} />
                     <span>
-                        {startOfWeek.format('DD')} - {endOfWeek.format('DD MMMM YYYY')}
+                        {startOfWeek.format('DD')} - {startOfWeek.add(6, 'day').format('DD MMMM YYYY')}
                     </span>
                     <ChevronRight role="button" onClick={() => setWeekOffset(weekOffset + 1)} />
                 </Card.Body>
@@ -82,15 +94,14 @@ const MealPlan = () => {
                 </div>
             ) : (
                 <Row className="justify-content-center flex-nowrap overflow-auto px-4">
-                    {mealsThisWeek.map((data, idx) => (
+                    {fullWeek.map((data, idx) => (
                         <MealCard
                             key={idx}
-                            day={dayjs(data.date).format('dddd')}
-                            date={dayjs(data.date).format('YYYY-MM-DD')}
+                            day={data.day}
+                            date={data.date}
                             meals={data.meals}
                         />
                     ))}
-                    <MealCard isAddCard />
                 </Row>
             )}
         </>

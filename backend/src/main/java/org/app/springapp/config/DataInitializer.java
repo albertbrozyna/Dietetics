@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 @Component
 @RequiredArgsConstructor
@@ -219,6 +220,9 @@ public class  DataInitializer implements CommandLineRunner {
             person2.assignClientToDietitian(person3.getId());
 
             userService.updateUser(person2);
+
+            // Assign diet
+            dietService.assignDietToClient(savedUser1.getId(),savedUser2.getId(),massDiet,LocalDate.now());
 
             System.out.println("Sample data initialized.");
         }

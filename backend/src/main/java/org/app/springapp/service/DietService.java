@@ -141,18 +141,7 @@ public class DietService {
         return mapDietToDto(existingDiet);
     }
 
-    // Method do add diet to client
-    public DietResponse assignDietToClient(String clientID, String dietitianID, Diet diet,LocalDate startDate){
-        Map<LocalDate,DietDay> dietDays = new TreeMap<>();
-        LocalDate dateWhenDietStart = startDate;
 
-        for(DietDay d : diet.getDays()){
-            dietDays.put(dateWhenDietStart,d);
-            dateWhenDietStart = dateWhenDietStart.plusDays(1);
-        }
-
-        return assignDietDaysToClient(clientID,dietitianID,dietDays);
-    }
 
     public void validateUsers(String dietitianId,String clientId){
         User dietitian = userRepository.findPersonById(dietitianId);
@@ -177,6 +166,18 @@ public class DietService {
         }
     }
 
+    // Method do add diet to client
+    public DietResponse assignDietToClient(String clientID, String dietitianID, Diet diet,LocalDate startDate){
+        Map<LocalDate,DietDay> dietDays = new TreeMap<>();
+        LocalDate dateWhenDietStart = startDate;
+
+        for(DietDay d : diet.getDays()){
+            dietDays.put(dateWhenDietStart,d);
+            dateWhenDietStart = dateWhenDietStart.plusDays(1);
+        }
+
+        return assignDietDaysToClient(clientID,dietitianID,dietDays);
+    }
 
     public DietResponse assignDietDaysToClient(String clientID, String dietitianID, Map<LocalDate, DietDay> diet){
         // Check if client and dietitian exists
@@ -194,6 +195,7 @@ public class DietService {
         Map<LocalDate,DietDay>clientDiet = client.getDiet();
         clientDiet.putAll(diet);
         client.setDiet(diet);
+        userRepository.save(client);
 
         return new DietResponse("New diet assigned to client successfully");
     }
