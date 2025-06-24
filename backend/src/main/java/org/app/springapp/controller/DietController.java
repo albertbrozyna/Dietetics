@@ -56,12 +56,18 @@ public class DietController {
     }
 
     @GetMapping("/meals-plan")
-    public ResponseEntity<Map<LocalDate, DietDay>> getMealsPlanForUser(String dietitianId,String clientId) {
+    public ResponseEntity<Map<LocalDate, DietDay>> getMealsPlanForUser(@RequestParam String dietitianId,String clientId) {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getMealsPlan(dietitianId,clientId));
     }
 
     @PutMapping("/update-day")
-    public  ResponseEntity<DietResponse>updateDay(String dietitianId, String clientId, String date, Map<String, Recipe> dietDay) {
-        return ResponseEntity.status(HttpStatus.OK).body(dietService.updateDay(dietitianId, clientId, date, dietDay));
+    public ResponseEntity<DietResponse> updateDay(
+            @RequestParam String dietitianId,
+            @RequestParam String clientId,
+            @RequestParam String date,
+            @RequestBody(required = false) Map<String, Recipe> dietDay
+    ) {
+        DietResponse resp = dietService.updateDay(dietitianId, clientId, date, dietDay);
+        return ResponseEntity.ok(resp);
     }
 }

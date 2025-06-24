@@ -12,6 +12,7 @@ import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 @Service
@@ -218,20 +219,22 @@ public class DietService {
         return user.getDiet();
     }
 
-    // Method to update a diet day
     public DietResponse updateDay(String dietitianId, String clientId, String date, Map<String, Recipe> dietDay) {
-        validateUsers(dietitianId,clientId);
+        validateUsers(dietitianId, clientId);
+        // If diet day is empty then use threeMap
+        if (dietDay == null) {
+            dietDay = new TreeMap<>();
+        }
 
         User user = userRepository.findPersonById(clientId);
-        // Get user diet
-        Map<LocalDate,DietDay>diet = user.getDiet();
 
-        try{
+
+        try {
             LocalDate dietDate = LocalDate.parse(date);
-            diet.put(dietDate,new DietDay(dietDay));
-
-        }catch (Exception e){
-            throw new DietException("Given date is incorrect");
+            user.getDiet().put(dietDate, new DietDay(dietDay));
+            userRepository.save(user);
+        } catch (DateTimeParseException e) {
+            throw new DietException("Invalid date format. Expected format: yyyy-MM-dd");
         }
 
         return new DietResponse("Day updated successfully");

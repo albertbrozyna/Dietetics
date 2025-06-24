@@ -1,18 +1,57 @@
-import { Card, Form, Row, Col, Button } from 'react-bootstrap';
+import { Card, Form, Row, Col, Button, Modal } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
 import theme from "../constans/theme.js";
 import colors from "../constans/colors.js";
+import axios from "axios";
+import { DIET_API } from "../constans/config.js";
+import { useEffect, useState } from "react";
 
 const EditMealForm = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const [dietitian, setDietitian] = useState(null);
+    const [clientId, setClientId] = useState(null);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
 
     const { day, date, meals } = location.state || {};
 
-    console.log(meals)
+    const dietApi = axios.create({
+        baseURL: DIET_API,
+        timeout: 5000
+    });
+
+    useEffect(() => {
+        const dietitian = JSON.parse(localStorage.getItem('user'));
+        const clientId = JSON.parse(localStorage.getItem('selectedClient'));
+
+        if (!dietitian || !clientId) {
+            console.error("Please select a client first");
+            return;
+        }
+
+        setDietitian(dietitian);
+        setClientId(clientId);
+    }, []);
 
     const handleSave = () => {
-        navigate("/mealsPlan");
+        dietApi
+            .put(
+                '/update-day',     // URL
+                meals,             // body = your map of recipes
+                {
+                    params: {
+                        dietitianId: dietitian.id,
+                        clientId,
+                        date
+                    },
+                    withCredentials: true
+                }
+            )
+            .then(() => navigate("/mealsPlan"))
+            .catch(err => {
+                console.error("Error saving meals:", err);
+                alert("An error occurred while saving meals.");
+            });
     };
 
     const handleAdd = () => {
@@ -20,10 +59,36 @@ const EditMealForm = () => {
     };
 
     const handlePattern = () => {
-        navigate("/mealsPlan");
+        // Pattern logic
     };
 
-    // Handle navigation to edit only for client
+    const handleShowConfirmModal = () => setShowConfirmModal(true);
+    const handleCloseConfirmModal = () => setShowConfirmModal(false);
+
+    const handleClearAllMeals = () => {
+        dietApi
+            .put(
+                '/update-day',         // 1) URL
+                null,                  // 2) body = null
+                {                      // 3) config
+                    params: {
+                        dietitianId: dietitian.id,
+                        clientId,
+                        date
+                    },
+                    withCredentials: true
+                }
+            )
+            .then(() => {
+                setShowConfirmModal(false);
+                navigate("/mealsPlan");
+            })
+            .catch(err => {
+                console.error("Error clearing meals:", err);
+                alert("An error occurred while clearing meals.");
+            });
+    };
+
     const handleNavigateToRecipe = (meal) => {
         navigate(`/meals/edit-day/edit-recipe`, { state: { recipe: meal } });
     };
@@ -39,26 +104,25 @@ const EditMealForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietitian<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
+                Dietitian<span style={{ color: colors.primary_green, fontFamily: theme.fonts.body }}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm col-6" style={{margin: 'auto'}} >
+            <Card className="p-5 shadow-sm col-6" style={{ margin: 'auto' }}>
                 <Form className="mt-2">
-
                     <div className="text-center mt-4">
                         <h2 className="mb-4">Meals for {day} - {date}</h2>
 
                         {meals && meals.length > 0 ? (
                             meals.map((meal, index) => (
                                 <Card key={index} className="mb-4 shadow-sm"
-                                      style={{maxWidth: '600px', margin: '0 auto'}}
+                                      style={{ maxWidth: '600px', margin: '0 auto' }}
                                       onClick={() => handleNavigateToRecipe(meal)}>
                                     <Card.Body>
                                         <h4 className="text-success mb-2">{meal.name}</h4>
                                         <p><strong>Time:</strong> {meal.time}</p>
                                         <p><strong>Type:</strong> {meal.mealType}</p>
 
-                                        <hr/>
+                                        <hr />
 
                                         <Row>
                                             <Col><strong>Calories:</strong> {meal.totalKcal} kcal</Col>
@@ -67,7 +131,7 @@ const EditMealForm = () => {
                                             <Col><strong>Carbs:</strong> {meal.totalCarbs} g</Col>
                                         </Row>
 
-                                        <hr/>
+                                        <hr />
 
                                         {meal.ingredientList && meal.ingredientList.length > 0 && (
                                             <>
@@ -89,34 +153,42 @@ const EditMealForm = () => {
                         )}
                     </div>
 
-
                     <Row className="mb-3">
-                        {/*Apply changes*/}
                         <Col className="d-grid">
-                            <Button variant="success" className="" onClick={handleSave}>Save changes</Button>
+                            <Button variant="success" onClick={handleSave}>Save changes</Button>
                         </Col>
-                        {/*Clear day*/}
                         <Col className="d-grid">
-                            <Button variant="danger" className="">Clear all meals</Button>
+                            <Button variant="danger" onClick={handleShowConfirmModal}>Clear all meals</Button>
                         </Col>
                     </Row>
 
                     <Row>
-                        {/*Use diets button*/}
                         <Col className="d-grid">
-                            <Button variant="success" className="" onClick={handleAdd}>Add meal</Button>
+                            <Button variant="success" onClick={handleAdd}>Add meal</Button>
                         </Col>
-
-                        {/*Use diets button*/}
                         <Col className="d-grid">
-                            <Button variant="primary" className="" onClick={handlePattern}
-                                    style={{backgroundColor: '#5f27cd', borderColor: '#5f27cd'}}>
+                            <Button variant="primary" onClick={handlePattern}
+                                    style={{ backgroundColor: '#5f27cd', borderColor: '#5f27cd' }}>
                                 Apply diet
                             </Button>
                         </Col>
                     </Row>
                 </Form>
             </Card>
+
+            {/* Confirmation Modal */}
+            <Modal show={showConfirmModal} onHide={handleCloseConfirmModal} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Confirm Clear All Meals</Modal.Title>
+                </Modal.Header>
+                <Modal.Body className="text-center">
+                    <p>Are you sure you want to clear all meals for this day?</p>
+                    <div className="d-flex justify-content-center gap-3 mt-4">
+                        <Button variant="secondary" onClick={handleCloseConfirmModal}>Cancel</Button>
+                        <Button variant="danger" onClick={handleClearAllMeals}>Clear All</Button>
+                    </div>
+                </Modal.Body>
+            </Modal>
         </div>
     );
 };
