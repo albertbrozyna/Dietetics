@@ -1,10 +1,8 @@
 import {
     Card,
-    Form,
     Row,
     Col,
     Button,
-    Modal,
     InputGroup,
     FormControl,
     ListGroup,
@@ -20,6 +18,7 @@ import {useEffect, useState} from "react";
 const AddMeal = () => {
     const navigate = useNavigate();
     const location = useLocation();
+
     const [dietitian, setDietitian] = useState(null);
     const [clientId, setClientId] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
@@ -30,9 +29,8 @@ const AddMeal = () => {
     const {day, date, meals: initialMeals = []} = location.state || {};
 
     const [meals, setMeals] = useState(
-        initialMeals.map(m => ({ ...m, scheduledTime: m.scheduledTime || '' }))
+        initialMeals.map(m => ({...m, scheduledTime: m.scheduledTime || ''}))
     );
-    console.log(meals)
 
     const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
     const dietApi = axios.create({baseURL: DIET_API, timeout: 5000});
@@ -66,22 +64,34 @@ const AddMeal = () => {
     };
 
     const handleAddRecipe = (recipe) => {
-        if (meals.find(m => m.id === recipe.id)) return;
+        if (meals.find(m => m.recipeId === recipe.recipeId)) return;
         setMeals([...meals, {...recipe, scheduledTime: ''}]);
     };
 
     const handleTimeChange = (id, value) => {
         const updated = meals.map(meal =>
-            meal.id === id ? {...meal, scheduledTime: value} : meal
+            meal.recipeId === id ? {...meal, scheduledTime: value} : meal
         );
         setMeals(updated);
     };
 
     const handleSave = () => {
+        // Walidacja
+        if (meals.length === 0) {
+            alert('Please add at least one meal.');
+            return;
+        }
+
+        const missingTimes = meals.filter(meal => !meal.scheduledTime);
+        if (missingTimes.length > 0) {
+            alert('Please set a time for each meal.');
+            return;
+        }
+
+        // Tworzymy mapę: { godzina: obiekt Recipe (bez scheduledTime) }
         const mealMap = meals.reduce((acc, meal) => {
-            if (meal.scheduledTime) {
-                acc[meal.scheduledTime] = meal;
-            }
+            const {scheduledTime, ...recipeWithoutTime} = meal;
+            acc[scheduledTime] = recipeWithoutTime;
             return acc;
         }, {});
 
@@ -133,18 +143,18 @@ const AddMeal = () => {
 
                 <ListGroup className="mb-4">
                     {results.map(rec => (
-                        <ListGroup.Item key={rec.id} className="d-flex justify-content-between align-items-center">
+                        <ListGroup.Item key={rec.recipeId} className="d-flex justify-content-between align-items-center">
                             <div>
                                 <strong>{rec.name}</strong><br/>
                                 <small>{rec.description || ''}</small>
                             </div>
                             <Button
-                                variant={meals.find(m => m.id === rec.id) ? 'secondary' : 'success'}
+                                variant={meals.find(m => m.recipeId === rec.recipeId) ? 'secondary' : 'success'}
                                 size="sm"
-                                disabled={!!meals.find(m => m.id === rec.id)}
+                                disabled={!!meals.find(m => m.recipeId === rec.recipeId)}
                                 onClick={() => handleAddRecipe(rec)}
                             >
-                                {meals.find(m => m.id === rec.id) ? 'Added' : 'Add'}
+                                {meals.find(m => m.recipeId === rec.recipeId) ? 'Added' : 'Add'}
                             </Button>
                         </ListGroup.Item>
                     ))}
@@ -155,7 +165,7 @@ const AddMeal = () => {
                     <p>No meals selected yet.</p>
                 ) : (
                     meals.map((meal) => (
-                        <Card key={meal.id} className="mb-2">
+                        <Card key={meal.recipeId} className="mb-2">
                             <Card.Body>
                                 <Row className="align-items-center">
                                     <Col md={4}><strong>{meal.name}</strong></Col>
@@ -163,14 +173,14 @@ const AddMeal = () => {
                                         <FormControl
                                             type="time"
                                             value={meal.scheduledTime || ''}
-                                            onChange={(e) => handleTimeChange(meal.id, e.target.value)}
+                                            onChange={(e) => handleTimeChange(meal.recipeId, e.target.value)}
                                         />
                                     </Col>
                                     <Col md={4} className="text-end">
                                         <Button
                                             variant="danger"
                                             size="sm"
-                                            onClick={() => setMeals(meals.filter(m => m.id !== meal.id))}
+                                            onClick={() => setMeals(meals.filter(m => m.recipeId !== meal.recipeId))}
                                         >
                                             Remove
                                         </Button>
