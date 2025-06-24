@@ -1,30 +1,31 @@
-import React, { useState } from 'react';
 import { Card, Form, Row, Col, Button } from 'react-bootstrap';
-import {useNavigate} from "react-router-dom";
+import { useNavigate, useLocation } from 'react-router-dom';
 import theme from "../constans/theme.js";
 import colors from "../constans/colors.js";
 
 const EditMealForm = () => {
     const navigate = useNavigate();
-    const [form, setForm] = useState({
-        hour: '10:00',
-        name: 'Morning snack',
-        excluded: '',
-        description: '',
-        avgCalories: 'Calculated automaticly',
-        avgProtein: 'Calculated automaticly'
-    });
+    const location = useLocation();
+
+    const { day, date, meals } = location.state || {};
+
+    console.log(meals)
 
     const handleSave = () => {
         navigate("/mealsPlan");
     };
 
     const handleAdd = () => {
-        navigate("/mealsPlanr");
+        navigate("/mealsPlan");
     };
 
     const handlePattern = () => {
         navigate("/mealsPlan");
+    };
+
+    // Handle navigation to edit only for client
+    const handleNavigateToRecipe = (meal) => {
+        navigate(`/meals/edit-day/edit-recipe`, { state: { recipe: meal } });
     };
 
     return (
@@ -38,65 +39,79 @@ const EditMealForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
+                Dietitian<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm" style={{maxWidth: '600px', margin: 'auto', maxHeight: '600px'}}>
-                <div className="d-flex justify-content-center mb-4" style={{gap: '10px'}}>
-                    <span className="fw-bold fs-4" style={{color: colors.primary_red, fontFamily: theme.fonts.heading}}>24.01.2025</span>
-                    <span className="fw-bold fs-4" style={{color: colors.primary_green, fontFamily: theme.fonts.heading}}>Tuesday</span>
-                </div>
-
+            <Card className="p-5 shadow-sm col-6" style={{margin: 'auto'}} >
                 <Form className="mt-2">
+
+                    <div className="text-center mt-4">
+                        <h2 className="mb-4">Meals for {day} - {date}</h2>
+
+                        {meals && meals.length > 0 ? (
+                            meals.map((meal, index) => (
+                                <Card key={index} className="mb-4 shadow-sm"
+                                      style={{maxWidth: '600px', margin: '0 auto'}}
+                                      onClick={() => handleNavigateToRecipe(meal)}>
+                                    <Card.Body>
+                                        <h4 className="text-success mb-2">{meal.name}</h4>
+                                        <p><strong>Time:</strong> {meal.time}</p>
+                                        <p><strong>Type:</strong> {meal.mealType}</p>
+
+                                        <hr/>
+
+                                        <Row>
+                                            <Col><strong>Calories:</strong> {meal.totalKcal} kcal</Col>
+                                            <Col><strong>Protein:</strong> {meal.totalProtein} g</Col>
+                                            <Col><strong>Fats:</strong> {meal.totalFats} g</Col>
+                                            <Col><strong>Carbs:</strong> {meal.totalCarbs} g</Col>
+                                        </Row>
+
+                                        <hr/>
+
+                                        {meal.ingredientList && meal.ingredientList.length > 0 && (
+                                            <>
+                                                <h6 className="mt-3 text-primary">Ingredients:</h6>
+                                                <ul className="text-start">
+                                                    {meal.ingredientList.map((ing, i) => (
+                                                        <li key={i}>
+                                                            {ing.quantity} {ing.unit} {ing.name}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </>
+                                        )}
+                                    </Card.Body>
+                                </Card>
+                            ))
+                        ) : (
+                            <p>No meals planned.</p>
+                        )}
+                    </div>
+
+
                     <Row className="mb-3">
-                        <Col>
-                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Hour:</Form.Label>
-                            <Form.Control value={form.hour} disabled/>
-                        </Col>
-                        <Col>
-                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Name:</Form.Label>
-                            <Form.Control value={form.name} disabled/>
-                        </Col>
-                    </Row>
-
-                    <Form.Group className="mb-3">
-                        <Form.Label style={{fontFamily: theme.fonts.heading}}>Excluded ingredients:</Form.Label>
-                        <Form.Control placeholder="..."/>
-                    </Form.Group>
-
-                    <Form.Group className="mb-3">
-                        <Form.Label style={{fontFamily: theme.fonts.heading}}>Description:</Form.Label>
-                        <Form.Control placeholder="..."/>
-                    </Form.Group>
-
-                    <Row className="mb-3">
-                        <Col>
-                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Average calories:</Form.Label>
-                            <Form.Control value={form.avgCalories} disabled/>
-                        </Col>
-                        <Col>
-                            <Form.Label style={{fontFamily: theme.fonts.heading}}>Average protein:</Form.Label>
-                            <Form.Control value={form.avgProtein} disabled/>
-                        </Col>
-                    </Row>
-
-                    <Row className="mb-3">
+                        {/*Apply changes*/}
                         <Col className="d-grid">
                             <Button variant="success" className="" onClick={handleSave}>Save changes</Button>
                         </Col>
+                        {/*Clear day*/}
                         <Col className="d-grid">
-                            <Button variant="danger" className="">Clear</Button>
+                            <Button variant="danger" className="">Clear all meals</Button>
                         </Col>
                     </Row>
 
                     <Row>
+                        {/*Use diets button*/}
                         <Col className="d-grid">
-                            <Button variant="success" className="" onClick={handleAdd}>Add/Modify meals</Button>
+                            <Button variant="success" className="" onClick={handleAdd}>Add meal</Button>
                         </Col>
+
+                        {/*Use diets button*/}
                         <Col className="d-grid">
                             <Button variant="primary" className="" onClick={handlePattern}
                                     style={{backgroundColor: '#5f27cd', borderColor: '#5f27cd'}}>
-                                Use pattern
+                                Apply diet
                             </Button>
                         </Col>
                     </Row>

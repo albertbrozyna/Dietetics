@@ -6,10 +6,7 @@ import org.app.springapp.dto.diet.DietResponse;
 import org.app.springapp.exception.NotDieteticClientException;
 import org.app.springapp.exception.UserNotExistsException;
 import org.app.springapp.exception.diet.DietException;
-import org.app.springapp.model.Diet;
-import org.app.springapp.model.DietDay;
-import org.app.springapp.model.Role;
-import org.app.springapp.model.User;
+import org.app.springapp.model.*;
 import org.app.springapp.repository.DietRepository;
 import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -219,5 +216,24 @@ public class DietService {
         User user = userRepository.findPersonById(clientId);
 
         return user.getDiet();
+    }
+
+    // Method to update a diet day
+    public DietResponse updateDay(String dietitianId, String clientId, String date, Map<String, Recipe> dietDay) {
+        validateUsers(dietitianId,clientId);
+
+        User user = userRepository.findPersonById(clientId);
+        // Get user diet
+        Map<LocalDate,DietDay>diet = user.getDiet();
+
+        try{
+            LocalDate dietDate = LocalDate.parse(date);
+            diet.put(dietDate,new DietDay(dietDay));
+
+        }catch (Exception e){
+            throw new DietException("Given date is incorrect");
+        }
+
+        return new DietResponse("Day updated successfully");
     }
 }

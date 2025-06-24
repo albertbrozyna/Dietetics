@@ -13,7 +13,6 @@ import Recipe from './pages/recipe.jsx';
 import ChangeClient from './pages/changeClient.jsx';
 import AddClient from './pages/dietetic/clients/addClient.jsx';
 import ModifyDiet from './pages/modifyDiet.jsx';
-import Report from './pages/report.jsx';
 import DietsModifyDiet from './pages/dietsModifyDiet.jsx';
 import AddDiet from './pages/addDiet.jsx';
 import RecipesView from './pages/recipesView.jsx';
@@ -23,6 +22,7 @@ import ReportForm from "./pages/report.jsx";
 import ClientMealPlan from "./pages/client/features/meals-plan/ClientMealPlan.jsx";
 import ClientMyInfo from "./pages/client/features/client-info/clientMyInfo.jsx";
 import EditMealForm from "./components/EditMealForm.jsx";
+import EditMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/editMealForClient.jsx";
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -53,7 +53,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/client/meals-plan" element={<ClientMealPlan/>} />
           <Route path="/client/my-info" element={<ClientMyInfo/>} />
           <Route path="/meals/edit-day" element={<EditMealForm/>} />
-
+          <Route path="/meals/edit-day/edit-recipe" element={<EditMealForClient/>}/>
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

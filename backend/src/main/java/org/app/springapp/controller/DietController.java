@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.app.springapp.dto.diet.DietDTO;
 import org.app.springapp.dto.diet.DietResponse;
 import org.app.springapp.model.DietDay;
+import org.app.springapp.model.Recipe;
 import org.app.springapp.service.DietService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -59,4 +60,8 @@ public class DietController {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getMealsPlan(dietitianId,clientId));
     }
 
+    @PutMapping("/update-day")
+    public  ResponseEntity<DietResponse>updateDay(String dietitianId, String clientId, String date, Map<String, Recipe> dietDay) {
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.updateDay(dietitianId, clientId, date, dietDay));
+    }
 }

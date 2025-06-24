@@ -13,7 +13,9 @@ const MealCard = ({day, date, meals = []}) => {
     console.log(meals)
 
     const handleAdd = () => {
-        navigate('/meals/edit-day');
+        navigate('/meals/edit-day',{
+            state:{day,date,meals}
+        });
     };
 
     return (
@@ -44,7 +46,7 @@ const MealCard = ({day, date, meals = []}) => {
                             <div style={{fontStyle: theme.fonts.body}}>{meal.name}</div>
                             <div
                                 style={{color: colors.primary_green, fontStyle: theme.fonts.body}}>{meal.mealType}</div>
-                            {idx !== Object.keys(meals).slice(-1)[0] && <hr/>}
+                            {idx !== meals.length - 1 && <hr />}
                         </div>
                     ))
                 )}
