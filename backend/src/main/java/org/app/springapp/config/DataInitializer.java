@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -157,8 +158,8 @@ public class  DataInitializer implements CommandLineRunner {
                     .days(List.of(
                             DietDay.builder()
                                     .recipes(Map.of(
-                                            12, fruitRecipe,
-                                            2, chickenRecipe
+                                            "4:30", fruitRecipe,
+                                            "12:40", chickenRecipe
                                     ))
                                     .build()
                     ))
@@ -180,8 +181,8 @@ public class  DataInitializer implements CommandLineRunner {
                     .days(List.of(
                             DietDay.builder()
                                     .recipes(Map.of(
-                                            12, fruitRecipe,
-                                            2, chickenRecipe
+                                            "4:30", fruitRecipe,
+                                            "12:40", chickenRecipe
                                     ))
                                     .build()
                     ))
@@ -202,8 +203,8 @@ public class  DataInitializer implements CommandLineRunner {
                     .days(List.of(
                             DietDay.builder()
                                     .recipes(Map.of(
-                                            12, fruitRecipe,
-                                            2, chickenRecipe
+                                           "4:30", fruitRecipe,
+                                            "12:40", chickenRecipe
                                     ))
                                     .build()
                     ))

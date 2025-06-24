@@ -41,12 +41,23 @@ const MealPlan = () => {
 
                 const data = res.data;
 
-                console.log(data)
+                const formatted = Object.entries(data || {}).map(([date, value]) => {
+                    const sortedMealsArray = Object.entries(value.recipes || {})
+                        .sort((a, b) => {
+                            const [hA, mA] = a[0].split(':').map(Number);
+                            const [hB, mB] = b[0].split(':').map(Number);
+                            return hA !== hB ? hA - hB : mA - mB;
+                        })
+                        .map(([time, meal]) => ({
+                            time,
+                            ...meal
+                        }));
 
-                const formatted = Object.entries(data).map(([date, value]) => ({
-                    date,
-                    meals: value.recipes || {}
-                }));
+                    return {
+                        date,
+                        meals: sortedMealsArray
+                    };
+                });
 
                 setMealPlanData(formatted);
             } catch (err) {
@@ -73,11 +84,9 @@ const MealPlan = () => {
         };
     });
 
-
-
     return (
         <>
-            <Card className="text-center my-4 py-3 shadow-sm" style={{ width: '400px', margin: '0 auto' }}>
+            <Card className="text-center my-1 py-1 shadow-sm" style={{margin: '0 auto' }}>
                 <Card.Body className="d-flex justify-content-center align-items-center gap-3">
                     <Calendar size={24} />
                     <ChevronLeft role="button" onClick={() => setWeekOffset(weekOffset - 1)} />

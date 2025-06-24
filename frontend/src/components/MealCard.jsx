@@ -1,44 +1,58 @@
 import React from 'react';
-import { Card } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import {Button, Card} from 'react-bootstrap';
+import {useNavigate} from 'react-router-dom';
 import colors from '../constans/colors.js';
 import theme from '../constans/theme.js';
+import dayjs from 'dayjs';
 
-const MealCard = ({ day, date, meals = [] }) => {
+
+const MealCard = ({day, date, meals = []}) => {
     const navigate = useNavigate();
+    const isToday = dayjs().isSame(dayjs(date), 'day');
 
-    console.log("Day ",meals )
+    console.log(meals)
 
     const handleAdd = () => {
-        navigate('/add-meal');
+        navigate('/meals/edit-day');
     };
 
     return (
         <Card
-            className="text-center p-3 mx-2 shadow-sm d-flex flex-column justify-content-between"
-            style={{ width: '220px', borderRadius: '16px', height: '520px' }}
+            className="text-center p-2 mx-2 shadow-sm d-flex flex-column justify-content-between"
+            style={{
+                width: '220px',
+                borderRadius: '16px',
+                height: '520px',
+                border: isToday ? `2px solid ${colors.primary_green}` : '2px solid #dee2e6'
+        }}
         >
             <div>
                 <h5 className="mb-1">
-                    <span style={{ color: colors.primary_red, fontStyle: theme.fonts.heading }}>{date}</span>
-                    <br />
-                    <span style={{ color: colors.primary_green, fontStyle: theme.fonts.heading }}>{day}</span>
+                    <span style={{color: colors.primary_red, fontStyle: theme.fonts.heading}}>{date}</span>
+                    <br/>
+                    <span style={{color: colors.primary_green, fontStyle: theme.fonts.heading}}>{day}</span>
                 </h5>
-                <hr />
+                <hr/>
                 {meals.length === 0 ? (
-                    <div style={{ color: '#aaa', fontStyle: theme.fonts.body, marginTop: '2rem' }}>
+                    <div style={{color: '#aaa', fontStyle: theme.fonts.body, marginTop: '2rem'}}>
                         No meals planned for this day.
                     </div>
                 ) : (
-                    Object.entries(meals).map(([key, meal]) => (
-                            <div key={key} className="my-3">
-                                <strong style={{fontStyle: theme.fonts.body}}>{key}</strong><br />
-                                <div style={{fontStyle: theme.fonts.body}}>{meal.name}</div>
-                                <div style={{color: colors.primary_green, fontStyle: theme.fonts.body}}>{meal.mealType}</div>
-                                {key !== Object.keys(meals).slice(-1)[0] && <hr />}
-                            </div>
-                        ))
+                    meals.map((meal, idx) => (
+                        <div key={idx} className="my-3">
+                            <strong style={{fontStyle: theme.fonts.body}}>{meal.time}</strong><br/>
+                            <div style={{fontStyle: theme.fonts.body}}>{meal.name}</div>
+                            <div
+                                style={{color: colors.primary_green, fontStyle: theme.fonts.body}}>{meal.mealType}</div>
+                            {idx !== Object.keys(meals).slice(-1)[0] && <hr/>}
+                        </div>
+                    ))
                 )}
+                <Button onClick={handleAdd} variant="success" className={"w-75"}>
+                    Edit
+                </Button>
+
+
             </div>
         </Card>
     );

@@ -22,6 +22,7 @@ import RecipeAdd from "./pages/addRecipe.jsx";
 import ReportForm from "./pages/report.jsx";
 import ClientMealPlan from "./pages/client/features/meals-plan/ClientMealPlan.jsx";
 import ClientMyInfo from "./pages/client/features/client-info/clientMyInfo.jsx";
+import EditMealForm from "./components/EditMealForm.jsx";
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -51,6 +52,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/recipes/add" element={<RecipeAdd/>} />
           <Route path="/client/meals-plan" element={<ClientMealPlan/>} />
           <Route path="/client/my-info" element={<ClientMyInfo/>} />
+          <Route path="/meals/edit-day" element={<EditMealForm/>} />
 
       </Routes>
     </BrowserRouter>
