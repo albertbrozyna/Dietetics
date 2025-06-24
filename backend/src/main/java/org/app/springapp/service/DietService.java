@@ -37,7 +37,7 @@ public class DietService {
                 .totalFats(diet.getTotalFats())
                 .totalCarbs(diet.getTotalCarbs())
                 .days(diet.getDays())
-                .notes(diet.getNotes())
+                .purpose(diet.getPurpose())
                 .build();
     }
 
@@ -84,7 +84,7 @@ public class DietService {
                 totalCarbs(diet.totalCarbs()).
                 totalKcal(diet.totalKcal()).
                 days(diet.days()).
-                notes(diet.notes()).
+                purpose(diet.purpose()).
                 build();
 
                 saveDiet(newDiet);
@@ -125,7 +125,7 @@ public class DietService {
         existingDiet.setTotalFats(updatedDiet.totalFats());
         existingDiet.setTotalCarbs(updatedDiet.totalCarbs());
         existingDiet.setDays(updatedDiet.days());
-        existingDiet.setNotes(updatedDiet.notes());
+        existingDiet.setPurpose(updatedDiet.purpose());
 
         // Save updated diet
         Diet saved = dietRepository.save(existingDiet);

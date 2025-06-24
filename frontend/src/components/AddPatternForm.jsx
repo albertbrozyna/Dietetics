@@ -21,7 +21,7 @@ const AddPatternForm = () => {
 
     const [pattern, setPattern] = useState({
         dietName: givenPattern.name,
-        dietPurpose: givenPattern.notes,
+        purpose: givenPattern.purpose,
         description: givenPattern.description,
         visibility: givenPattern.privateDiet,
         avgCalories: 'Calculated automatically',
@@ -58,7 +58,7 @@ const AddPatternForm = () => {
         const newErrors = {};
 
         if (!pattern.dietName.trim()) newErrors.dietName = true;
-        if (!pattern.dietPurpose.trim()) newErrors.dietPurpose = true;
+        if (!pattern.purpose.trim()) newErrors.purpose = true;
 
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
@@ -70,6 +70,7 @@ const AddPatternForm = () => {
                 id: givenPattern.id,
                 name: pattern.dietName,
                 description: pattern.description,
+                purpose: pattern.purpose,
                 privateDiet: pattern.visibility,
                 dietitianId: givenPattern.dietitianId,
                 startDate: givenPattern.startDate,
@@ -78,8 +79,7 @@ const AddPatternForm = () => {
                 totalProtein: 0,
                 totalFats: 0,
                 totalCarbs: 0,
-                days: [],
-                notes: pattern.dietPurpose
+                days: []
             };
 
             await axios.post(`${DIET_API}/update`, dietData, { withCredentials: true });
@@ -127,11 +127,11 @@ const AddPatternForm = () => {
                         <Col>
                             <Form.Label>Diet purpose:</Form.Label>
                             <Form.Control
-                                name="dietPurpose"
+                                name="purpose"
                                 placeholder="..."
-                                value={pattern.dietPurpose}
+                                value={pattern.purpose}
                                 onChange={handleChange}
-                                isInvalid={errors.dietPurpose}
+                                isInvalid={errors.purpose}
                                 readOnly={!isOwner}
                             />
                             <Form.Control.Feedback type="invalid">
@@ -206,16 +206,10 @@ const AddPatternForm = () => {
                         </>
                     ) : (
                         <>
-                            <div className="mb-3 d-grid">
-                                <Button variant="primary" onClick={() => console.log("Show diet plan")}>
-                                    Show diet plan
-                                </Button>
-                            </div>
-
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="success" onClick={() => console.log("Apply pattern")}>
-                                        Apply pattern
+                                    <Button variant="primary" onClick={() => console.log("Show diet plan")}>
+                                        Show diet plan
                                     </Button>
                                 </Col>
                                 <Col className="d-grid">

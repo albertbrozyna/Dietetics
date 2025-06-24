@@ -18,7 +18,7 @@ const AddDietForm = () => {
 
     const [pattern, setPattern] = useState({
         dietName: '',
-        dietPurpose: '',
+        purpose: '',
         description: '',
         avgCalories: 'Calculated automatically',
         avgProtein: 'Calculated automatically',
@@ -42,7 +42,7 @@ const AddDietForm = () => {
         const newErrors = {};
 
         if (!pattern.dietName.trim()) newErrors.dietName = true;
-        if (!pattern.dietPurpose.trim()) newErrors.dietPurpose = true;
+        if (!pattern.purpose.trim()) newErrors.purpose = true;
 
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
@@ -52,9 +52,9 @@ const AddDietForm = () => {
         try {
             const dietData = {
                 name: pattern.dietName,
-                notes: pattern.dietPurpose,
                 description: pattern.description,
-                dietitianId,
+                purpose: pattern.purpose,
+                dietitianId: dietitianId,
                 privateDiet: pattern.visibility,
                 totalKcal: 0,
                 totalProtein: 0,
@@ -108,11 +108,11 @@ const AddDietForm = () => {
                         <Col>
                             <Form.Label>Diet purpose:</Form.Label>
                             <Form.Control
-                                name="dietPurpose"
+                                name="purpose"
                                 placeholder="..."
-                                value={pattern.dietPurpose}
+                                value={pattern.purpose}
                                 onChange={handleChange}
-                                isInvalid={errors.dietPurpose}
+                                isInvalid={errors.purpose}
                             />
                             <Form.Control.Feedback type="invalid">
                                 This field is required.

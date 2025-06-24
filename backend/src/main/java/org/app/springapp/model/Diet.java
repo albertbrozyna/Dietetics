@@ -23,6 +23,7 @@ public class Diet {
     private Boolean privateDiet;
     String name;
     String description;
+    private String purpose;
     // Author of diet
     private String dietitianId;
 
@@ -36,5 +37,4 @@ public class Diet {
 
     List<DietDay>days;
 
-    private String notes;
 }

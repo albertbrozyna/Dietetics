@@ -16,7 +16,7 @@ const PatternCard = ({ pattern }) => {
             <div className="pattern-left">
                 <div className="pattern-duration">{pattern.duration} day</div>
                 <div className="pattern-name">{pattern.name}</div>
-                <div className="pattern-description">{pattern.notes}</div>
+                <div className="pattern-description">{pattern.purpose}</div>
             </div>
             <button className="view-button" type="button" onClick={handlePatternPlan}>View pattern plan</button>
         </div>
