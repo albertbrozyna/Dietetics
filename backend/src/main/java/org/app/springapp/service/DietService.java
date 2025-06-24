@@ -15,7 +15,6 @@ import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Service
@@ -24,22 +23,22 @@ public class DietService {
     private final DietRepository dietRepository;
     private final UserRepository userRepository;
 
-    public DietDTO mapDietToDto(Diet diet){
-        return new DietDTO(
-                diet.getId(),
-                diet.getPrivateDiet(),
-                diet.getName(),
-                diet.getDescription(),
-                diet.getDietitianId(),
-                diet.getStartDate(),
-                diet.getEndDate(),
-                diet.getTotalKcal(),
-                diet.getTotalProtein(),
-                diet.getTotalFats(),
-                diet.getTotalCarbs(),
-                diet.getDays(),
-                diet.getNotes()
-        );
+    public DietDTO mapDietToDto(Diet diet) {
+        return DietDTO.builder()
+                .id(diet.getId())
+                .privateDiet(diet.getPrivateDiet())
+                .name(diet.getName())
+                .description(diet.getDescription())
+                .dietitianId(diet.getDietitianId())
+                .startDate(diet.getStartDate())
+                .endDate(diet.getEndDate())
+                .totalKcal(diet.getTotalKcal())
+                .totalProtein(diet.getTotalProtein())
+                .totalFats(diet.getTotalFats())
+                .totalCarbs(diet.getTotalCarbs())
+                .days(diet.getDays())
+                .purpose(diet.getPurpose())
+                .build();
     }
 
     public List<DietDTO> getPublicDiets(){
@@ -74,6 +73,7 @@ public class DietService {
     // Method to add diet
     public DietResponse addDiet(DietDTO diet) {
         Diet newDiet = Diet.builder().
+                description(diet.description()).
                 privateDiet(diet.privateDiet()).
                 name(diet.name()).
                 dietitianId(diet.dietitianId()).
@@ -84,7 +84,7 @@ public class DietService {
                 totalCarbs(diet.totalCarbs()).
                 totalKcal(diet.totalKcal()).
                 days(diet.days()).
-                notes(diet.notes()).
+                purpose(diet.purpose()).
                 build();
 
                 saveDiet(newDiet);
@@ -125,7 +125,7 @@ public class DietService {
         existingDiet.setTotalFats(updatedDiet.totalFats());
         existingDiet.setTotalCarbs(updatedDiet.totalCarbs());
         existingDiet.setDays(updatedDiet.days());
-        existingDiet.setNotes(updatedDiet.notes());
+        existingDiet.setPurpose(updatedDiet.purpose());
 
         // Save updated diet
         Diet saved = dietRepository.save(existingDiet);

@@ -31,12 +31,17 @@ public class DietController {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.addDiet(diet));
     }
 
-    @DeleteMapping("/{dietID}")
+    @PostMapping("/update")
+    public ResponseEntity<DietDTO> updateDiet(@RequestBody DietDTO diet){
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.updateDiet(diet));
+    }
+
+    @DeleteMapping("/delete/{dietID}")
     public ResponseEntity<DietResponse> deleteDiet(@PathVariable String dietID){
         return ResponseEntity.status(HttpStatus.OK).body(dietService.deleteDiet(dietID));
     }
 
-    @GetMapping("/{dietID}")
+    @GetMapping("/get/{dietID}")
     public ResponseEntity<DietDTO> getDiet(@PathVariable String dietID){
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getByID(dietID));
     }
