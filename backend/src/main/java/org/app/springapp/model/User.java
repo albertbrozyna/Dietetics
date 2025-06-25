@@ -45,6 +45,8 @@ public class User implements UserDetails {
     private String additionalInfo;
     private Map<LocalDate,DietDay>diet = new TreeMap<>();
 
+    private String avatarUrl;
+
     public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
         this.firstName = firstName;
         this.lastName = lastName;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     Card,
     Button,
@@ -7,8 +7,8 @@ import {
     Spinner,
     Modal
 } from 'react-bootstrap';
-import { useNavigate } from "react-router-dom";
-import { getClientReports, deleteReport } from './clientReportService.js';
+import {useNavigate} from "react-router-dom";
+import {getClientReports, deleteReport} from './clientReportService.js';
 
 const ClientReportList = () => {
     const navigate = useNavigate();
@@ -23,7 +23,7 @@ const ClientReportList = () => {
             try {
                 const user = JSON.parse(localStorage.getItem('user'));
 
-                const data = await getClientReports(user);
+                const data = await getClientReports(user.id);
                 setReports(data);
             } catch (err) {
                 setError(err.message);
@@ -65,7 +65,7 @@ const ClientReportList = () => {
     if (loading) {
         return (
             <div className="text-center mt-5">
-                <Spinner animation="border" variant="primary" />
+                <Spinner animation="border" variant="primary"/>
                 <p className="mt-2">Loading reports...</p>
             </div>
         );
@@ -90,18 +90,26 @@ const ClientReportList = () => {
 
     if (reports.length === 0) {
         return (
-            <Card className="p-4 shadow-sm mt-4">
-                <h4 className="text-center text-muted">No reports found</h4>
-            </Card>
+            <div>
+                <Card className="d-flex p-4 shadow-sm justify-content-center align-items-center">
+                    <h4 className="text-center text-muted mb-3">No reports found</h4>
+                    <div className="d-flex justify-content-center">
+                        <Button variant="primary" style={{width: "200px"}}
+                                onClick={() => navigate("/report/clientNewReport")}>
+                            Add report
+                        </Button>
+                    </div>
+                </Card>
+            </div>
         );
     }
 
     return (
-        <div className="mt-4">
+        <div>
             {/* Delete Confirmation Modal */}
             <Modal show={showDeleteModal} onHide={cancelDelete} centered>
                 <Modal.Header closeButton>
-                    <Modal.Title>Confirm Deletion</Modal.Title>
+                <Modal.Title>Confirm Deletion</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     Are you sure you want to delete this report? This action cannot be undone.
@@ -117,45 +125,54 @@ const ClientReportList = () => {
             </Modal>
 
             <Card className="p-4 shadow-sm">
-                <h4 className="text-center mb-4" style={{ color: '#531ECE', fontSize: "35px" }}>
+                <h4 className="text-center mb-3" style={{color: '#531ECE', fontSize: "35px"}}>
                     Client Reports
                 </h4>
-
-                {reports.map((report) => (
-                    <Card key={report.id} className="mb-3 p-3 border">
-                        <div className="d-flex justify-content-between mb-2">
-                            <div>
-                                <strong className="text-primary">Date: </strong>
-                                <span>{new Date(report.date).toLocaleDateString()}</span>
+                <div className="d-flex mb-3 justify-content-center">
+                    <Button variant="primary" style={{width: "200px"}}
+                            onClick={() => navigate("/report/clientNewReport")}>
+                        Add report
+                    </Button>
+                </div>
+                {reports
+                    .slice()
+                    .sort((a, b) => new Date(b.date) - new Date(a.date)) // sortowanie malejąco (najnowsze najpierw)
+                    .map((report) => (
+                        <Card key={report.id} className="mb-3 p-3 border">
+                            <div className="d-flex justify-content-between mb-2">
+                                <div>
+                                    <strong className="text-primary">Date: </strong>
+                                    <span>{new Date(report.date).toLocaleString().slice(0, -3)}</span>
+                                </div>
+                                <div>
+                                    <strong className="text-primary">Weight: </strong>
+                                    <span>{report.weightKg} kg</span>
+                                </div>
                             </div>
-                            <div>
-                                <strong className="text-primary">Weight: </strong>
-                                <span>{report.weightKg} kg</span>
-                            </div>
-                        </div>
 
-                        <Row className="mt-2">
-                            <Col md={6}>
-                                <Button
-                                    variant="outline-primary"
-                                    className="w-100"
-                                    onClick={() => handleCheck(report.id)}
-                                >
-                                    View Details
-                                </Button>
-                            </Col>
-                            <Col md={6}>
-                                <Button
-                                    variant="outline-danger"
-                                    className="w-100"
-                                    onClick={() => handleDeleteClick(report.id)}
-                                >
-                                    Delete Report
-                                </Button>
-                            </Col>
-                        </Row>
-                    </Card>
-                ))}
+                            <Row className="mt-2">
+                                <Col md={6}>
+                                    <Button
+                                        variant="outline-primary"
+                                        className="w-100"
+                                        onClick={() => handleCheck(report.id)}
+                                    >
+                                        View Details
+                                    </Button>
+                                </Col>
+                                <Col md={6}>
+                                    <Button
+                                        variant="outline-danger"
+                                        className="w-100"
+                                        onClick={() => handleDeleteClick(report.id)}
+                                    >
+                                        Delete Report
+                                    </Button>
+                                </Col>
+                            </Row>
+                        </Card>
+                    ))}
+
             </Card>
         </div>
     );

@@ -131,7 +131,7 @@ const ReportList = () => {
                         <div className="d-flex justify-content-between mb-2">
                             <div>
                                 <strong className="text-primary">Date: </strong>
-                                <span>{new Date(report.date).toLocaleDateString()}</span>
+                                <span>{new Date(report.date).toLocaleString().slice(0, -3)}</span>
                             </div>
                             <div>
                                 <strong className="text-primary">Weight: </strong>

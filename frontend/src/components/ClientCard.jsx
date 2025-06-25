@@ -1,50 +1,43 @@
 import React, { useState } from 'react';
-import { Card, Row, Col, Button, Modal } from 'react-bootstrap';
-import { PersonFill, Trash, Trophy } from 'react-bootstrap-icons';
+import { Card, Button, Modal, Image } from 'react-bootstrap';
+import { Trash, PersonFill } from 'react-bootstrap-icons';
 import colors from '../constans/colors.js';
 import theme from "../constans/theme.js";
-import axios from 'axios'
-import { DIETETIC_API } from '../constans/config.js';
+import axios from 'axios';
+import { CLIENT_API, DIETETIC_API } from '../constans/config.js';
 
-const ClientCard = ({ dietitianId, clientid, name, age, weight, height, selected, refreshClients }) => {
+const ClientCard = ({ dietitianId, clientid, name, age, weight, height, selected, refreshClients, imageUrl }) => {
     const [showConfirm, setShowConfirm] = useState(false);
-
+    const [imgError, setImgError] = useState(false);
 
     const onDelete = async () => {
-
         try {
-            const response = await axios.delete(`${DIETETIC_API}/delete`, {
+            await axios.delete(`${DIETETIC_API}/delete`, {
                 withCredentials: true,
-                params:{
-                    dietitianId:dietitianId,
-                    clientId:clientid
+                params: {
+                    dietitianId: dietitianId,
+                    clientId: clientid
                 }
             });
-
             refreshClients();
         } catch (error) {
-            console.error("Error fetching clients:", error);
+            console.error("Error deleting client:", error);
         }
-
-    }
-
-    const handleDeleteClick = () => {
-        setShowConfirm(true);
     };
 
+    const handleDeleteClick = () => setShowConfirm(true);
     const handleConfirmDelete = async () => {
         await onDelete();
         setShowConfirm(false);
     };
+    const handleCancel = () => setShowConfirm(false);
 
-    const handleCancel = () => {
-        setShowConfirm(false);
-    };
+    const avatarSrc = imageUrl ? `${imageUrl}?t=${Date.now()}` : null;
 
     return (
         <>
             <Card
-                className="client-card px-4 py-3 mb-3 shadow-sm"
+                className="client-card px-4 py-3 shadow-sm"
                 style={{
                     backgroundColor: colors.lightGray,
                     borderRadius: '16px',
@@ -55,36 +48,31 @@ const ClientCard = ({ dietitianId, clientid, name, age, weight, height, selected
                     transition: 'border 0.2s ease-in-out',
                 }}
             >
-                <div
-                    className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3"
-                    style={{
-                        minWidth: '600px',
-                        width: '100%',
-                    }}
-                >
-                    <div className="user-icon d-flex align-items-center justify-content-center flex-shrink-0">
-                        <PersonFill size={30} />
+                <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3" style={{ minWidth: '600px', width: '100%' }}>
+                    <div className="user-icon d-flex align-items-center justify-content-center flex-shrink-0 bg-white">
+                        {!imgError && avatarSrc ? (
+                            <Image
+                                src={avatarSrc}
+                                roundedCircle
+                                onError={() => setImgError(true)}
+                                style={{
+                                    width: 50,
+                                    height: 50,
+                                    objectFit: 'cover',
+                                    border: '1px solid #ccc',
+                                    cursor: 'pointer'
+                                }}
+                            />
+                        ) : (
+                            <PersonFill size={40} color="gray" />
+                        )}
                     </div>
 
                     <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center w-100">
-                        <div
-                            className="client-name mb-2 mb-md-0 me-md-5"
-                            style={{
-                                fontSize: theme.fontSizes.large,
-                                fontFamily: theme.fonts.body,
-                            }}
-                        >
+                        <div className="client-name mb-2 mb-md-0 me-md-5" style={{ fontSize: theme.fontSizes.large, fontFamily: theme.fonts.body }}>
                             <strong>{name}</strong>
                         </div>
-                        <div
-                            className="client-data text-start"
-                            style={{
-                                fontSize: theme.fontSizes.base,
-                                fontFamily: theme.fonts.body,
-                                fontWeight: 500,
-                                color: 'black',
-                            }}
-                        >
+                        <div className="client-data text-start" style={{ fontSize: theme.fontSizes.base, fontFamily: theme.fonts.body, fontWeight: 500, color: 'black' }}>
                             <div>Age: <span style={{ fontWeight: 600 }}>{age}</span></div>
                             <div>Weight: <span style={{ fontWeight: 600 }}>{weight} kg</span></div>
                             <div>Height: <span style={{ fontWeight: 600 }}>{height} cm</span></div>
@@ -113,9 +101,8 @@ const ClientCard = ({ dietitianId, clientid, name, age, weight, height, selected
 
             <style>{`
                 .user-icon {
-                    width: 40px;
-                    height: 40px;
-                    background-color: white;
+                    width: 56px;
+                    height: 56px;
                     border-radius: 50%;
                     border: 1px solid black;
                 }
