@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Card, Form, Row, Col, Button, Modal } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 
 import colors from "../constans/colors.js";
@@ -13,16 +13,19 @@ const AddDietForm = () => {
     const user = JSON.parse(localStorage.getItem("user"));
     const dietitianId = user?.id;
 
+    const location = useLocation();
+    const copiedPattern = location.state?.copy;
+
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [errors, setErrors] = useState({});
 
     const [pattern, setPattern] = useState({
-        dietName: '',
-        purpose: '',
-        description: '',
+        dietName: copiedPattern?.dietName || '',
+        purpose: copiedPattern?.purpose || '',
+        description: copiedPattern?.description || '',
         avgCalories: 'Calculated automatically',
         avgProtein: 'Calculated automatically',
-        visibility: true
+        visibility: copiedPattern?.visibility ?? true
     });
 
     const handleChange = (e) => {
@@ -162,7 +165,7 @@ const AddDietForm = () => {
                         </Col>
                         <Col className="d-grid">
                             <Form.Label style={{ visibility: 'hidden' }}>Spacer</Form.Label>
-                            <Button variant="success">Add/Modify meals</Button>
+                            <Button variant="success" onClick={() => navigate("/diets/new-plan")}>Add/Modify meals</Button>
                         </Col>
                     </Row>
 
