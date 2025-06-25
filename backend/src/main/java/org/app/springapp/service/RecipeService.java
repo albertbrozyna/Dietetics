@@ -241,4 +241,12 @@ public class RecipeService {
         }
         return productDTOS;
     }
+
+    public long countRecords() {
+        return recipeRepository.count();
+    }
+
+    public void clearAllRecipes() {
+        recipeRepository.deleteAll();
+    }
 }

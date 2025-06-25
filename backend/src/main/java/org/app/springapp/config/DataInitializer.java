@@ -27,6 +27,13 @@ public class  DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
+        if(userService.countRecords() == 0 || dietService.countRecords() == 0 || recipeService.countRecords() == 0){
+            dietService.clearAllDiets();
+            userService.deleteAllPersons();
+            recipeService.clearAllRecipes();
+        }
+
+
         if(userService.countRecords() == 0){
             User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Female","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
             User person2 = new User("Albert","Brozyna", LocalDate.of(2005, 7, 30),"Male","brozynaalbert@gmail.com","Dietetic", passwordEncoder.encode("bb"));
@@ -206,7 +213,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .build();
 
             dietService.saveDiet(weightLossDiet);
-            dietService.saveDiet(massDiet);
+            Diet massDietSaved = dietService.saveDiet(massDiet);
             dietService.saveDiet(nextD);
 
             // --- Save Recipes ---
@@ -218,7 +225,7 @@ public class  DataInitializer implements CommandLineRunner {
             userService.updateUser(person2);
 
             // Assign diet
-            dietService.assignDietToClient(savedUser1.getId(),savedUser2.getId(),massDiet,LocalDate.now());
+            dietService.assignDietToClient(savedUser1.getId(),savedUser2.getId(),massDietSaved.getId(),LocalDate.now().toString());
 
             System.out.println("Sample data initialized.");
         }

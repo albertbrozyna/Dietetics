@@ -66,8 +66,11 @@ const EditMealForm = () => {
         );
     };
 
-    const handlePattern = () => {
-        // Pattern logic
+    const handleChooseDiet = () => {
+        navigate("/meals/edit-day/choose-diet", {
+                state: {day,date,meals}
+            }
+        );
     };
 
     const handleShowConfirmModal = () => setShowConfirmModal(true);
@@ -161,23 +164,28 @@ const EditMealForm = () => {
                         )}
                     </div>
 
+
                     <Row className="mb-3">
+                        {/*Save meals*/}
                         <Col className="d-grid">
                             <Button variant="success" onClick={handleSave}>Save changes</Button>
                         </Col>
+                        {/*Delete all meals*/}
                         <Col className="d-grid">
                             <Button variant="danger" onClick={handleShowConfirmModal}>Clear all meals</Button>
                         </Col>
                     </Row>
 
                     <Row>
+                        {/*Modify meals*/}
                         <Col className="d-grid">
-                            <Button variant="success" onClick={handleAdd}>Add meal</Button>
+                            <Button variant="success" onClick={handleAdd}>Modify meal</Button>
                         </Col>
                         <Col className="d-grid">
-                            <Button variant="primary" onClick={handlePattern}
+                            {/*Add diet*/}
+                            <Button variant="primary" onClick={handleChooseDiet}
                                     style={{backgroundColor: '#5f27cd', borderColor: '#5f27cd'}}>
-                                Apply diet
+                                Choose diet
                             </Button>
                         </Col>
                     </Row>
