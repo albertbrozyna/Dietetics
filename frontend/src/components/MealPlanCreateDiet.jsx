@@ -1,5 +1,4 @@
 import React, {useEffect, useState} from 'react';
-import MealCard from './MealCard';
 import {Row, Card, Spinner} from 'react-bootstrap';
 import {ChevronLeft, ChevronRight, Calendar} from 'react-bootstrap-icons';
 import dayjs from 'dayjs';

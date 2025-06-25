@@ -1,7 +1,6 @@
 import React, {useEffect} from 'react';
 import './mealsPlan.css';
 import TopNavbar from '../components/Navbar';
-import MealPlan from '../components/MealPlan';
 import MealPlanCreateDiet from "../components/MealPlanCreateDiet.jsx";
 
 function MealsCreateDietPlan() {
