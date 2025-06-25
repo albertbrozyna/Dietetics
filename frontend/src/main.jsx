@@ -6,7 +6,7 @@ import { Route,Routes,BrowserRouter } from 'react-router-dom';
 import Login from './pages/login.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import MealsPlan from './pages/mealsPlan.jsx';
+import MealsPlan from './pages/dietetic/meals-plan/mealsPlan.jsx';
 import ClientInfo from './pages/clientInfo.jsx';
 import Diets from './pages/diets.jsx';
 import Recipe from './pages/recipe.jsx';
@@ -21,10 +21,13 @@ import RecipeAdd from "./pages/addRecipe.jsx";
 import ReportForm from "./pages/report.jsx";
 import ClientMealPlan from "./pages/client/features/meals-plan/ClientMealPlan.jsx";
 import ClientMyInfo from "./pages/client/features/client-info/clientMyInfo.jsx";
-import EditMealForm from "./components/EditMealForm.jsx";
-import EditMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/editMealForClient.jsx";
-import AddMeal from "./pages/dietetic/meals-plan/edit-meal-for-client/addMeal.jsx";
-import ChooseDiet from "./pages/dietetic/meals-plan/edit-meal-for-client/chooseDiet.jsx";
+import ViewMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewMealForClient.jsx";
+import EditMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewRecipeForClient.jsx";
+import ModifyMeals from "./pages/dietetic/meals-plan/edit-meal-for-client/modifyMeals.jsx";
+import ChooseDietForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/chooseDietForClient.jsx";
+import RecipeEditMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/recipeEditForClient.jsx";
+import RecipeEditForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/recipeEditForClient.jsx";
+import ViewRecipeForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewRecipeForClient.jsx";
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -40,7 +43,7 @@ createRoot(document.getElementById('root')).render(
               }
           />
           <Route path="/register" element={<Register />} />
-          <Route path="/mealsPlan" element={<MealsPlan />} />
+
           <Route path="/clientInfo" element={<ClientInfo />} />
           <Route path="/diets" element={<Diets />} />
           <Route path="/recipes" element={<Recipe />} />
@@ -54,10 +57,14 @@ createRoot(document.getElementById('root')).render(
           <Route path="/recipes/add" element={<RecipeAdd/>} />
           <Route path="/client/meals-plan" element={<ClientMealPlan/>} />
           <Route path="/client/my-info" element={<ClientMyInfo/>} />
-          <Route path="/meals/edit-day" element={<EditMealForm/>} />
-          <Route path="/meals/edit-day/edit-recipe" element={<EditMealForClient/>}/>
-          <Route path="/meals/edit-day/addMeal" element={<AddMeal/>}/>
-          <Route path="/meals/edit-day/choose-diet" element={<ChooseDiet/>}/>
+          {/*Meal view dietetic*/}
+          <Route path="/mealsPlan" element={<MealsPlan />} />
+
+          <Route path="/meals/view-day" element={<ViewMealForClient/>} />
+          <Route path="/meals/view-day/view-recipe" element={<ViewRecipeForClient/>}/>
+          <Route path="/meals/view-day/modify-meal" element={<ModifyMeals/>}/>
+          <Route path="/meals/view-day/choose-diet" element={<ChooseDietForClient/>}/>
+          <Route path="/meals/view-day/view-recipe/edit-recipe" element={<RecipeEditForClient/>}/>
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

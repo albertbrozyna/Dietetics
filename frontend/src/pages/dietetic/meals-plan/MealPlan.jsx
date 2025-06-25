@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import MealCard from './MealCard';
+import MealCard from './MealCard.jsx';
 import { Row, Card, Spinner } from 'react-bootstrap';
 import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
 import dayjs from 'dayjs';
-import { DIET_API } from './../constans/config.js';
+import { DIET_API } from '../../../constans/config.js';
 import axios from 'axios';
 
 const MealPlan = () => {

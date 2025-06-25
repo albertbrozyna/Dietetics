@@ -1,12 +1,12 @@
 import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
 import {useNavigate, useLocation} from 'react-router-dom';
-import theme from "../constans/theme.js";
-import colors from "../constans/colors.js";
+import theme from "../../../../constans/theme.js";
+import colors from "../../../../constans/colors.js";
 import axios from "axios";
-import {DIET_API} from "../constans/config.js";
+import {DIET_API} from "../../../../constans/config.js";
 import {useEffect, useState} from "react";
 
-const EditMealForm = () => {
+const ViewMealForClient = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [dietitian, setDietitian] = useState(null);
@@ -37,7 +37,7 @@ const EditMealForm = () => {
     const handleSave = () => {
         // Convert array to map using time as key
         const mealMap = meals.reduce((acc, meal) => {
-            const { time, ...recipeWithoutTime } = meal;
+            const {time, ...recipeWithoutTime} = meal;
             acc[time] = recipeWithoutTime;
             return acc;
         }, {});
@@ -58,17 +58,17 @@ const EditMealForm = () => {
             });
     };
 
-    const handleAdd = () => {
+    const handleModify = () => {
         // Navigate to select meal screen and pass meals list
-        navigate("/meals/edit-day/addMeal", {
-                state: {day,date,meals}
+        navigate("/meals/view-day/modify-meal", {
+                state: {day, date, meals}
             }
         );
     };
 
     const handleChooseDiet = () => {
-        navigate("/meals/edit-day/choose-diet", {
-                state: {day,date,meals}
+        navigate("/meals/view-day/choose-diet", {
+                state: {day, date, meals}
             }
         );
     };
@@ -101,11 +101,16 @@ const EditMealForm = () => {
     };
 
     const handleNavigateToRecipe = (meal) => {
-        navigate(`/meals/edit-day/edit-recipe`, {state: {recipe: meal}});
+        navigate(`/meals/view-day/view-recipe`, {
+            state: {
+                recipe: meal
+            }
+        });
     };
 
     return (
         <div>
+            {/*Logo dietetics*/}
             <h1 style={{
                 fontSize: '100px',
                 fontWeight: 'bold',
@@ -118,7 +123,23 @@ const EditMealForm = () => {
                 Dietitian<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm col-6" style={{margin: 'auto'}}>
+            <Card className="pb-5 pt-1 shadow-sm col-6" style={{margin: 'auto'}}>
+
+                {/*Close button*/}
+                <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '10px',
+                        zIndex: 10
+                    }}
+                    onClick={() => navigate(-1)} // Go back to previous page
+                >
+                    X
+                </Button>
+
                 <Form className="mt-2">
                     <div className="text-center mt-4">
                         <h2 className="mb-4">Meals for {day} - {date}</h2>
@@ -179,7 +200,7 @@ const EditMealForm = () => {
                     <Row>
                         {/*Modify meals*/}
                         <Col className="d-grid">
-                            <Button variant="success" onClick={handleAdd}>Modify meal</Button>
+                            <Button variant="success" onClick={handleModify}>Modify meal</Button>
                         </Col>
                         <Col className="d-grid">
                             {/*Add diet*/}
@@ -209,4 +230,4 @@ const EditMealForm = () => {
     );
 };
 
-export default EditMealForm;
+export default ViewMealForClient;

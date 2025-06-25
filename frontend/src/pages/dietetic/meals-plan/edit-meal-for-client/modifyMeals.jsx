@@ -15,7 +15,7 @@ import axios from "axios";
 import {DIET_API, RECIPE_API} from "../../../../constans/config.js";
 import {useEffect, useState} from "react";
 
-const AddMeal = () => {
+const ModifyMeals = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -205,4 +205,4 @@ const AddMeal = () => {
     );
 };
 
-export default AddMeal;
+export default ModifyMeals;

@@ -15,7 +15,7 @@ import axios from "axios";
 import {DIET_API} from "../../../../constans/config.js";
 import {useEffect, useState} from "react";
 
-const ChooseDiet = () => {
+const ChooseDietForClient = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -160,4 +160,4 @@ const ChooseDiet = () => {
     );
 };
 
-export default ChooseDiet;
+export default ChooseDietForClient;

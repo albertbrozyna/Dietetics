@@ -1,8 +1,8 @@
 import React from 'react';
 import {Button, Card} from 'react-bootstrap';
 import {useNavigate} from 'react-router-dom';
-import colors from '../constans/colors.js';
-import theme from '../constans/theme.js';
+import colors from '../../../constans/colors.js';
+import theme from '../../../constans/theme.js';
 import dayjs from 'dayjs';
 
 
@@ -10,8 +10,9 @@ const MealCard = ({day, date, meals = []}) => {
     const navigate = useNavigate();
     const isToday = dayjs().isSame(dayjs(date), 'day');
 
-    const handleAdd = () => {
-        navigate('/meals/edit-day',{
+    // Go to the meals day plan view
+    const handleView = () => {
+        navigate('/meals/view-day',{
             state:{day,date,meals}
         });
     };
@@ -33,6 +34,7 @@ const MealCard = ({day, date, meals = []}) => {
                     <span style={{color: colors.primary_green, fontStyle: theme.fonts.heading}}>{day}</span>
                 </h5>
                 <hr/>
+                {/*If no meals for a day then show it*/}
                 {meals.length === 0 ? (
                     <div style={{color: '#aaa', fontStyle: theme.fonts.body, marginTop: '2rem'}}>
                         No meals planned for this day.
@@ -48,8 +50,8 @@ const MealCard = ({day, date, meals = []}) => {
                         </div>
                     ))
                 )}
-                <Button onClick={handleAdd} variant="success" className={"w-75"}>
-                    Edit
+                <Button onClick={handleView} variant="success" className={"w-75"}>
+                    View
                 </Button>
 
 
