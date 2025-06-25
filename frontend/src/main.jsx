@@ -23,7 +23,8 @@ import ClientMealPlan from "./pages/client/features/meals-plan/ClientMealPlan.js
 import ClientMyInfo from "./pages/client/features/client-info/clientMyInfo.jsx";
 import MealsCreateDietPlan from "./pages/mealsCreateDietPlan.jsx";
 import EditMealFormCreateDiet from "./components/EditMealFormCreateDiet.jsx";
-import ClientMealPlanView from "./pages/client/features/meals-plan/ClientMealPlanView.jsx";
+import ClientMealPlanView from "./pages/client/features/meals-plan/ClientMealPlan.jsx";
+import ShoppingList from "./pages/client/features/shopping-list/shoppingList.jsx";
 import ClientNewReport from "./components/clientNewReport.jsx";
 import ViewMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewMealForClient.jsx";
 import ModifyMeals from "./pages/dietetic/meals-plan/edit-meal-for-client/modifyMeals.jsx";
@@ -61,6 +62,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/client/meals-plan" element={<ClientMealPlan/>} />
           <Route path="/client/my-info" element={<ClientMyInfo/>} />
           <Route path="/meals/edit-new-day" element={<EditMealFormCreateDiet/>} />
+          <Route path="/shoppingList" element={<ShoppingList/>} />
 
           {/*Meal view dietetic*/}
           <Route path="/mealsPlan" element={<MealsPlan />} />
