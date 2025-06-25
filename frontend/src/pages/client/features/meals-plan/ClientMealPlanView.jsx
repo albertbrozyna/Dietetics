@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import MealCard from '../../../../components/MealCard.jsx';
+import MealCard from '../../../dietetic/meals-plan/MealCard.jsx';
 import { Row, Card } from 'react-bootstrap';
 import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
 import dayjs from 'dayjs';

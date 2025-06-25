@@ -28,8 +28,12 @@ public class  DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        //TODO Delete if needed
-        userService.deleteAllPersons();
+        if(userService.countRecords() == 0 || dietService.countRecords() == 0 || recipeService.countRecords() == 0){
+            dietService.clearAllDiets();
+            userService.deleteAllPersons();
+            recipeService.clearAllRecipes();
+        }
+
 
         if(userService.countRecords() == 0){
             User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Female","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
@@ -81,7 +85,6 @@ public class  DataInitializer implements CommandLineRunner {
 
             // --- Products ---
             Product apple = Product.builder()
-                    .productID("P001")
                     .name("Apple")
                     .category("Fruit")
                     .kcalPerKg(520.0f)
@@ -92,7 +95,6 @@ public class  DataInitializer implements CommandLineRunner {
 
             productService.addProduct(productService.mapToDTO(apple));
             Product chicken = Product.builder()
-                    .productID("P002")
                     .name("Chicken Breast")
                     .category("Meat")
                     .kcalPerKg(1100.0f)
@@ -212,7 +214,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .build();
 
             dietService.saveDiet(weightLossDiet);
-            dietService.saveDiet(massDiet);
+            Diet massDietSaved = dietService.saveDiet(massDiet);
             dietService.saveDiet(nextD);
 
             // --- Save Recipes ---
@@ -224,7 +226,7 @@ public class  DataInitializer implements CommandLineRunner {
             userService.updateUser(person2);
 
             // Assign diet
-            dietService.assignDietToClient(savedUser1.getId(),savedUser2.getId(),massDiet,LocalDate.now());
+            dietService.assignDietToClient(savedUser1.getId(),savedUser2.getId(),massDietSaved.getId(),LocalDate.now().toString());
 
             System.out.println("Sample data initialized.");
         }

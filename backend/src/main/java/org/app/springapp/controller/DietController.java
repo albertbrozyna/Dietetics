@@ -1,9 +1,11 @@
 package org.app.springapp.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.app.springapp.dto.diet.AssignDietDTO;
 import org.app.springapp.dto.diet.DietDTO;
 import org.app.springapp.dto.diet.DietResponse;
 import org.app.springapp.model.DietDay;
+import org.app.springapp.model.Recipe;
 import org.app.springapp.service.DietService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,43 +22,66 @@ public class DietController {
     private final DietService dietService;
 
     @GetMapping("/public")
-    public ResponseEntity<List<DietDTO>> getPublicDiets(){
+    public ResponseEntity<List<DietDTO>> getPublicDiets() {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getPublicDiets());
     }
 
     @GetMapping("/private")
-    public ResponseEntity<List<DietDTO>> getPrivateDiets(@RequestParam String dietitianId){
+    public ResponseEntity<List<DietDTO>> getPrivateDiets(@RequestParam String dietitianId) {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getDietsByDietitian(dietitianId));
     }
 
     @PostMapping("/add")
-    public ResponseEntity<DietResponse> addDiet(@RequestBody DietDTO diet){
+    public ResponseEntity<DietResponse> addDiet(@RequestBody DietDTO diet) {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.addDiet(diet));
     }
 
     @PostMapping("/update")
-    public ResponseEntity<DietDTO> updateDiet(@RequestBody DietDTO diet){
+    public ResponseEntity<DietDTO> updateDiet(@RequestBody DietDTO diet) {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.updateDiet(diet));
     }
 
     @DeleteMapping("/delete/{dietID}")
-    public ResponseEntity<DietResponse> deleteDiet(@PathVariable String dietID){
+    public ResponseEntity<DietResponse> deleteDiet(@PathVariable String dietID) {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.deleteDiet(dietID));
     }
 
     @GetMapping("/get/{dietID}")
-    public ResponseEntity<DietDTO> getDiet(@PathVariable String dietID){
+    public ResponseEntity<DietDTO> getDiet(@PathVariable String dietID) {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getByID(dietID));
     }
 
     @GetMapping("/public-except-my")
-    public ResponseEntity<List<DietDTO>> getPublicDietsExcept(@RequestParam String dietitianId){
+    public ResponseEntity<List<DietDTO>> getPublicDietsExcept(@RequestParam String dietitianId) {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getPublicDietsExcept(dietitianId));
     }
 
     @GetMapping("/meals-plan")
-    public ResponseEntity<Map<LocalDate, DietDay>> getMealsPlanForUser(String dietitianId,String clientId) {
-        return ResponseEntity.status(HttpStatus.OK).body(dietService.getMealsPlan(dietitianId,clientId));
+    public ResponseEntity<Map<LocalDate, DietDay>> getMealsPlanForUser(@RequestParam String dietitianId, String clientId) {
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getMealsPlan(dietitianId, clientId));
     }
 
+    @PutMapping("/update-day")
+    public ResponseEntity<DietResponse> updateDay(
+            @RequestParam String dietitianId,
+            @RequestParam String clientId,
+            @RequestParam String date,
+            @RequestBody(required = false) Map<String, Recipe> dietDay
+    ) {
+        DietResponse resp = dietService.updateDay(dietitianId, clientId, date, dietDay);
+        System.out.println("Hit");
+        return ResponseEntity.ok(resp);
+    }
+
+
+    @GetMapping("/search")
+    public ResponseEntity<List<DietDTO>> getProductsByName(@RequestParam String query) {
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.getProductsStartedWith(query));
+    }
+
+
+    @PostMapping("/assign-diet")
+    public ResponseEntity<DietResponse> applyDietForClient(@RequestBody AssignDietDTO assignData) {
+        return ResponseEntity.status(HttpStatus.OK).body(dietService.assignDietToClient(assignData.clientId(), assignData.dietitianId(), assignData.dietId(), assignData.startDate()));
+    }
 }
