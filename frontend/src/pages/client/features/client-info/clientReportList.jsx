@@ -9,6 +9,7 @@ import {
 } from 'react-bootstrap';
 import {useNavigate} from "react-router-dom";
 import {getClientReports, deleteReport} from './clientReportService.js';
+import {format} from 'date-fns';
 
 const ClientReportList = () => {
     const navigate = useNavigate();
@@ -136,13 +137,13 @@ const ClientReportList = () => {
                 </div>
                 {reports
                     .slice()
-                    .sort((a, b) => new Date(b.date) - new Date(a.date)) // sortowanie malejąco (najnowsze najpierw)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
                     .map((report) => (
                         <Card key={report.id} className="mb-3 p-3 border">
                             <div className="d-flex justify-content-between mb-2">
                                 <div>
                                     <strong className="text-primary">Date: </strong>
-                                    <span>{new Date(report.date).toLocaleString().slice(0, -3)}</span>
+                                    <span>{format(new Date(report.date), 'yyyy-MM-dd HH:mm')}</span>
                                 </div>
                                 <div>
                                     <strong className="text-primary">Weight: </strong>

@@ -1,21 +1,23 @@
-import React, {useEffect} from 'react';
-import {Navbar, Nav, Dropdown} from 'react-bootstrap';
+import React, { useEffect, useState } from 'react';
+import { Navbar, Nav, Dropdown, Image } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
 import colors from '../../../constans/colors.js';
 import theme from '../../../constans/theme.js';
-import { Image } from 'react-bootstrap';
-import {CLIENT_API} from "../../../constans/config.js";
+import { CLIENT_API } from "../../../constans/config.js";
+import { PersonFill } from 'react-bootstrap-icons';
 
 const ClientTopNavbar = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [avatarUrl, setAvatarUrl] = React.useState(null);
+    const [avatarUrl, setAvatarUrl] = useState(null);
+    const [avatarError, setAvatarError] = useState(false);
 
     useEffect(() => {
         const user = JSON.parse(localStorage.getItem('user'));
         if (user) {
             setAvatarUrl(`${CLIENT_API}/avatar/${user.id}`);
+            setAvatarError(false); // reset error on new avatar URL
         }
     }, []);
 
@@ -74,18 +76,23 @@ const ClientTopNavbar = () => {
 
             <Dropdown className="me-4">
                 <Dropdown.Toggle variant="link" bsPrefix="p-0 border-0 bg-transparent">
-                    <Image
-                        src={`${avatarUrl}?t=${Date.now()}`} // Date.now dla odświeżenia
-                        roundedCircle
-                        style={{
-                            width: 50,
-                            height: 50,
-                            objectFit: 'cover',
-                            border: '2px solid #ccc',
-                            cursor: 'pointer'
-                        }}
-                    />
-
+                    {avatarUrl && !avatarError ? (
+                        <Image
+                            src={`${avatarUrl}?t=${Date.now()}`}
+                            roundedCircle
+                            style={{
+                                width: 50,
+                                height: 50,
+                                objectFit: 'cover',
+                                border: '2px solid #ccc',
+                                cursor: 'pointer'
+                            }}
+                            onError={() => setAvatarError(true)}
+                            alt="avatar"
+                        />
+                    ) : (
+                        <PersonFill size={50} color="gray" style={{ cursor: 'pointer', border: '2px solid #ccc', borderRadius: '50%', padding: 2 }} />
+                    )}
                 </Dropdown.Toggle>
 
                 <Dropdown.Menu align="end">
@@ -98,28 +105,25 @@ const ClientTopNavbar = () => {
                 </Dropdown.Menu>
             </Dropdown>
 
-
             <style>{`
-        .nav-item-custom {
-          position: relative;
-          transition: color 0.2s ease;
-        }
-
-        .nav-item-custom.active-nav::after {
-          content: "";
-          position: absolute;
-          left: 0;
-          bottom: -6px;
-          width: 100%;
-          height: 4px;
-          background-color: #DA1B1B;
-          border-radius: 2px;
-        }
-
-        .nav-item-custom:hover {
-          color: #228B22;
-        }
-      `}</style>
+                .nav-item-custom {
+                  position: relative;
+                  transition: color 0.2s ease;
+                }
+                .nav-item-custom.active-nav::after {
+                  content: "";
+                  position: absolute;
+                  left: 0;
+                  bottom: -6px;
+                  width: 100%;
+                  height: 4px;
+                  background-color: #DA1B1B;
+                  border-radius: 2px;
+                }
+                .nav-item-custom:hover {
+                  color: #228B22;
+                }
+            `}</style>
         </Navbar>
     );
 };

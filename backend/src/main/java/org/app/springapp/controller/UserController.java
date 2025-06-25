@@ -28,6 +28,7 @@ public class UserController {
 
     @PutMapping("/update")
     public ResponseEntity<User> updateUser(@RequestBody User user) {
+        System.out.println(user);
         User updated = userService.updateUser(user);
         return ResponseEntity.ok(updated);
     }

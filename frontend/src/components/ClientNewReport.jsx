@@ -3,9 +3,9 @@ import {Card, Row, Col, Form, CloseButton, Badge, Button} from 'react-bootstrap'
 import colors from "../constans/colors.js";
 import theme from "../constans/theme.js";
 import {useNavigate, useParams} from "react-router-dom";
-import {format} from 'date-fns';
+import {addHours, format} from 'date-fns';
 import axios from "axios";
-import {REPORT_API} from "../constans/config.js";
+import {CLIENT_API, REPORT_API} from "../constans/config.js";
 
 const ClientNewReport = () => {
     const navigate = useNavigate();
@@ -15,7 +15,6 @@ const ClientNewReport = () => {
     const user = JSON.parse(localStorage.getItem("user"));
     const clientID = user?.id;
 
-    const unformattedDateTime = new Date().toISOString()
     const formattedDateTime = format(new Date(), 'yyyy-MM-dd HH:mm');
 
     const [reportData, setReportData] = useState({
@@ -46,11 +45,11 @@ const ClientNewReport = () => {
         }
 
         try {
-            setError(''); // wyczyść błąd jeśli wszystko OK
+            setError('');
 
             const reportDataSave = {
                 clientId: clientID,
-                date: unformattedDateTime,
+                date: addHours(new Date(reportData.date), 2).toISOString(),
                 weightKg,
                 waistCm,
                 hipsCm,
@@ -63,6 +62,33 @@ const ClientNewReport = () => {
             await axios.post(`${REPORT_API}`, reportDataSave, {
                 withCredentials: true
             });
+
+            const response = await axios.get(CLIENT_API, {
+                withCredentials: true,
+                params: { clientId: user.id }
+            });
+
+            const userDB = response.data
+
+            const payload = {
+                id: userDB.id,
+                firstName: userDB.firstName,
+                lastName: userDB.lastName,
+                dateOfBirth: userDB.dateOfBirth,
+                gender: userDB.gender,
+                email: userDB.email,
+                role: userDB.role,
+                password: userDB.password,
+                weight: weightKg,
+                height: userDB.height ,
+                allergies: userDB.allergies,
+                additionalInfo: userDB.additionalInfo,
+                clientIds: userDB.clientIds,
+                clientReports: userDB.clientReports,
+                diet: userDB.diet
+            };
+
+            await axios.put(`${CLIENT_API}/update`, payload, { withCredentials: true });
 
             navigate("/client/my-info");
         } catch (error) {
