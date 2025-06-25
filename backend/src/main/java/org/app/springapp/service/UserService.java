@@ -74,7 +74,19 @@ public class UserService {
     }
 
     public User updateUser(User user) {
-        userRepository.save(user);
+        Optional<User> optionalUser = userRepository.findById(user.getId());
+
+        if(optionalUser.isPresent()){
+            User newUser = optionalUser.get();
+            newUser.setHeight(user.getHeight());
+            newUser.setWeight(user.getWeight());
+            newUser.setClientReports(user.getClientReports());
+            newUser.setAllergies(user.getAllergies());
+            System.out.println(user.getAllergies());
+            newUser.setAdditionalInfo(user.getAdditionalInfo());
+            userRepository.save(newUser);
+        }
+
         return user;
     }
 

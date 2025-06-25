@@ -24,7 +24,7 @@ import ClientMyInfo from "./pages/client/features/client-info/clientMyInfo.jsx";
 import MealsCreateDietPlan from "./pages/mealsCreateDietPlan.jsx";
 import EditMealFormCreateDiet from "./components/EditMealFormCreateDiet.jsx";
 import ClientMealPlanView from "./pages/client/features/meals-plan/ClientMealPlanView.jsx";
-import ClientNewReport from "./components/clientNewReport.jsx";
+import ClientNewReport from "./components/ClientNewReport.jsx";
 import ViewMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewMealForClient.jsx";
 import ModifyMeals from "./pages/dietetic/meals-plan/edit-meal-for-client/modifyMeals.jsx";
 import ChooseDietForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/chooseDietForClient.jsx";
