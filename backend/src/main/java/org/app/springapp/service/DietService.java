@@ -9,6 +9,7 @@ import org.app.springapp.exception.diet.DietException;
 import org.app.springapp.model.*;
 import org.app.springapp.repository.DietRepository;
 import org.app.springapp.repository.UserRepository;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -271,5 +272,62 @@ public class DietService {
 
     public long countRecords() {
         return dietRepository.count();
+    }
+
+
+    // TODO To test
+    public List<Ingredient> getShoppingList(String clientId, String startDate,String endDate){
+        User user = userRepository.findPersonById(clientId);
+
+        if(user == null){
+            throw new UserNotExistsException("User don't exists");
+        }
+
+        try {
+            // Start date and end date
+            LocalDate startDateParsed = LocalDate.parse(startDate);
+            LocalDate endDateParsed = LocalDate.parse(endDate);
+
+            // Check if the date is correct
+            if(startDateParsed.isAfter(endDateParsed)){
+                throw new DietException("Given dates are incorrect, start date is after end date");
+            }
+
+            Map<LocalDate,DietDay> userDiet = user.getDiet();
+
+            // TODO need to add two ingredients together if one there are two same ingredients with the same id
+            List<Ingredient> shoppingList = new ArrayList<>();
+
+            for(LocalDate date = startDateParsed; date.isBefore(endDateParsed);date = date.plusDays(1)){
+                // Get the diet day
+                Map<String,Recipe> recipes = userDiet.get(date).getRecipes();
+
+                for (String key : recipes.keySet()) {
+                    Recipe recipe = recipes.get(key);
+                    // Add all to shopping list fo a few days
+                    List<Ingredient>recipeIngredients = recipe.getIngredientList();
+                    for(Ingredient i : recipeIngredients){
+                        boolean productExistsOnList = false;
+                        for(Ingredient s : shoppingList){
+                            // Check if a product exists already in recipe and units are the same
+                            if(s.getProduct().getProductID().equals(i.getProduct().getProductID()) && s.getUnit().equals(i.getUnit())){
+                                // If exists add quantity to shopping list
+                                float quantity = i.getQuantity() + s.getQuantity();
+                                s.setQuantity(quantity); // add quantity
+                                productExistsOnList = true;
+                                break;
+                            }
+                        }
+                        // if doesn't exist then add it
+                        if(!productExistsOnList){
+                            shoppingList.add(i);
+                        }
+                    }
+                }
+            }
+            return shoppingList;
+        } catch (DateTimeParseException e) {
+            throw new DietException("Invalid date format. Expected format: yyyy-MM-dd");
+        }
     }
 }
