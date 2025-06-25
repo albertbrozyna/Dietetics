@@ -10,7 +10,9 @@ const reportApi = axios.create({
 
 export const getClientReports = async (clientId) => {
     try {
-        const response = await reportApi.get("", {
+        console.log(REPORT_API)
+        console.log(clientId)
+        const response = await reportApi.get(`${REPORT_API}`, {
                 params: {clientId: clientId}
             }
         );

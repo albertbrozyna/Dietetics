@@ -1,12 +1,13 @@
 package org.app.springapp.dto.clientReport;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record ClientReportDTO(
         String id,
         String clientId,
-        LocalDate date,
+        LocalDateTime date,
         double weightKg,
         double waistCm,
         double hipsCm,

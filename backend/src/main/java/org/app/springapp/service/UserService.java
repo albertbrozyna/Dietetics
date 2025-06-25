@@ -47,8 +47,6 @@ public class UserService {
         return user;
     }
 
-
-
     public List<User> getUsersByFirstName(String firstName) {
         return userRepository.findByFirstName(firstName);
     }
@@ -75,8 +73,9 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public void updateUser(User user) {
+    public User updateUser(User user) {
         userRepository.save(user);
+        return user;
     }
 
     public void deleteUser(String id) {

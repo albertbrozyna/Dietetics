@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
@@ -50,7 +51,7 @@ public class  DataInitializer implements CommandLineRunner {
 
             ClientReport report1 = ClientReport.builder()
                     .clientId(savedUser1.getId())
-                    .date(LocalDate.of(2023, 10, 15))
+                    .date(LocalDateTime.of(2023, 10, 15, 12, 23))
                     .weightKg(85.5)
                     .waistCm(92.0)
                     .hipsCm(105.0)
@@ -63,7 +64,7 @@ public class  DataInitializer implements CommandLineRunner {
 
             ClientReport report2 = ClientReport.builder()
                     .clientId(savedUser1.getId())
-                    .date(LocalDate.of(2024, 10, 11))
+                    .date(LocalDateTime.of(2024, 10, 11, 12, 23))
                     .weightKg(85.5)
                     .waistCm(92.0)
                     .hipsCm(106.0)

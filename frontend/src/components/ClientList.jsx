@@ -4,7 +4,7 @@ import ClientCard from './ClientCard';
 import colors from '../constans/colors';
 import theme from '../constans/theme';
 import axios from "axios";
-import { DIETETIC_API } from "../constans/config.js";
+import {CLIENT_API, DIETETIC_API} from "../constans/config.js";
 import { useNavigate } from 'react-router-dom';
 
 const ClientList = () => {
@@ -140,8 +140,9 @@ const ClientList = () => {
                                 age={client.age}
                                 weight={client.weight ?? "-"}
                                 height={client.height ?? "-"}
-                                selected={selectedClientId === client.id} // Changed to compare IDs
+                                selected={selectedClientId === client.id}
                                 refreshClients={fetchClients}
+                                imageUrl={`${CLIENT_API}/avatar/${client.id}`}
                             />
                         </div>
                     ))
