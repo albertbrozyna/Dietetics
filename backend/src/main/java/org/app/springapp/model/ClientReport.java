@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import javax.annotation.processing.Generated;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Builder
@@ -20,7 +21,7 @@ public class ClientReport {
     @Id
     private String id;
     private String clientId;
-    private LocalDate date;
+    private LocalDateTime date;
     private double weightKg;
     private double waistCm;
     private double hipsCm;

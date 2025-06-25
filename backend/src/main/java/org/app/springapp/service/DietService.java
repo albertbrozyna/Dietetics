@@ -6,15 +6,13 @@ import org.app.springapp.dto.diet.DietResponse;
 import org.app.springapp.exception.NotDieteticClientException;
 import org.app.springapp.exception.UserNotExistsException;
 import org.app.springapp.exception.diet.DietException;
-import org.app.springapp.model.Diet;
-import org.app.springapp.model.DietDay;
-import org.app.springapp.model.Role;
-import org.app.springapp.model.User;
+import org.app.springapp.model.*;
 import org.app.springapp.repository.DietRepository;
 import org.app.springapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 @Service
@@ -167,16 +165,30 @@ public class DietService {
     }
 
     // Method do add diet to client
-    public DietResponse assignDietToClient(String clientID, String dietitianID, Diet diet,LocalDate startDate){
-        Map<LocalDate,DietDay> dietDays = new TreeMap<>();
-        LocalDate dateWhenDietStart = startDate;
+    public DietResponse assignDietToClient(String clientID, String dietitianID, String dietId,String startDate){
+        // Check if diet exist
+        Optional<Diet>diet = dietRepository.findById(dietId);
 
-        for(DietDay d : diet.getDays()){
-            dietDays.put(dateWhenDietStart,d);
-            dateWhenDietStart = dateWhenDietStart.plusDays(1);
+        if(diet.isEmpty()){
+            throw new DietException("Diet with this ID doesn't exists.");
         }
 
-        return assignDietDaysToClient(clientID,dietitianID,dietDays);
+        // Parse diet
+        try{
+            LocalDate parsedDate = LocalDate.parse(startDate);
+
+            Map<LocalDate,DietDay> dietDays = new TreeMap<>();
+            LocalDate dateWhenDietStart = parsedDate;
+
+            for(DietDay d : diet.get().getDays()){
+                dietDays.put(dateWhenDietStart,d);
+                dateWhenDietStart = dateWhenDietStart.plusDays(1);
+            }
+
+            return assignDietDaysToClient(clientID,dietitianID,dietDays);
+        }catch (DateTimeParseException e){
+           throw new DietException("Incorrect diet start date");
+        }
     }
 
     public DietResponse assignDietDaysToClient(String clientID, String dietitianID, Map<LocalDate, DietDay> diet){
@@ -194,7 +206,7 @@ public class DietService {
         // Assign a diet
         Map<LocalDate,DietDay>clientDiet = client.getDiet();
         clientDiet.putAll(diet);
-        client.setDiet(diet);
+        client.setDiet(clientDiet);
         userRepository.save(client);
 
         return new DietResponse("New diet assigned to client successfully");
@@ -219,5 +231,45 @@ public class DietService {
         User user = userRepository.findPersonById(clientId);
 
         return user.getDiet();
+    }
+
+    public DietResponse updateDay(String dietitianId, String clientId, String date, Map<String, Recipe> dietDay) {
+        validateUsers(dietitianId, clientId);
+        // If diet day is empty then use threeMap
+        if (dietDay == null) {
+            dietDay = new TreeMap<>();
+        }
+
+        User user = userRepository.findPersonById(clientId);
+
+
+        try {
+            LocalDate dietDate = LocalDate.parse(date);
+            user.getDiet().put(dietDate, new DietDay(dietDay));
+            userRepository.save(user);
+        } catch (DateTimeParseException e) {
+            throw new DietException("Invalid date format. Expected format: yyyy-MM-dd");
+        }
+
+        return new DietResponse("Day updated successfully");
+    }
+
+    public List<DietDTO> getProductsStartedWith(String query) {
+        List<Diet> diets = dietRepository.findByNameContainingIgnoreCase(query);
+
+        List<DietDTO> dietDTOS = new ArrayList<>();
+
+        for(Diet d : diets){
+            dietDTOS.add(mapDietToDto(d));
+        }
+        return dietDTOS;
+    }
+
+    public void clearAllDiets(){
+        dietRepository.deleteAll();
+    }
+
+    public long countRecords() {
+        return dietRepository.count();
     }
 }

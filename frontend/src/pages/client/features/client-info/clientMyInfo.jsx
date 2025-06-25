@@ -1,13 +1,12 @@
 import
     React, {useEffect} from 'react';
 import './clientInfo.css';
-import  ClientTopNavbar from '../ClientNavBar.jsx';
+import ClientTopNavbar from '../ClientNavBar.jsx';
 import ClientInfoCard from './clientInfoCard.jsx';
 import ReportList from './clientReportList.jsx';
-import { Container, Row, Col } from 'react-bootstrap';
+import {Container, Row, Col} from 'react-bootstrap';
 
 function ClientMyInfo() {
-
     useEffect(() => {
         document.body.classList.add('client-info-bg');
 
@@ -18,14 +17,17 @@ function ClientMyInfo() {
 
     return (
         <>
-            <ClientTopNavbar />
-            <div className="client-info-wrapper">
-                <div className="client-info-inner">
-                    <ClientInfoCard />
-                    <ReportList />
-                </div>
-            </div>
-
+            <ClientTopNavbar/>
+            <Container className="client-info-content mb-5">
+                <Row className="gx-4 gy-4">
+                    <Col md={6}>
+                        <ClientInfoCard/>
+                    </Col>
+                    <Col md={6}>
+                        <ReportList/>
+                    </Col>
+                </Row>
+            </Container>
         </>
     );
 }

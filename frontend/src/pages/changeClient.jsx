@@ -2,7 +2,6 @@ import React from 'react';
 import './changeClient.css';
 import TopNavbar from '../components/Navbar';
 import ClientList from '../components/ClientList';
-import theme from "../constans/theme";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useEffect } from 'react';
 

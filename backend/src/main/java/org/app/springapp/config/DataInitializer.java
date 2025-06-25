@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
@@ -27,8 +28,12 @@ public class  DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        //TODO Delete if needed
-        userService.deleteAllPersons();
+        if(userService.countRecords() == 0 || dietService.countRecords() == 0 || recipeService.countRecords() == 0){
+            dietService.clearAllDiets();
+            userService.deleteAllPersons();
+            recipeService.clearAllRecipes();
+        }
+
 
         if(userService.countRecords() == 0){
             User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Female","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
@@ -46,7 +51,7 @@ public class  DataInitializer implements CommandLineRunner {
 
             ClientReport report1 = ClientReport.builder()
                     .clientId(savedUser1.getId())
-                    .date(LocalDate.of(2023, 10, 15))
+                    .date(LocalDateTime.of(2023, 10, 15, 12, 23))
                     .weightKg(85.5)
                     .waistCm(92.0)
                     .hipsCm(105.0)
@@ -59,7 +64,7 @@ public class  DataInitializer implements CommandLineRunner {
 
             ClientReport report2 = ClientReport.builder()
                     .clientId(savedUser1.getId())
-                    .date(LocalDate.of(2024, 10, 11))
+                    .date(LocalDateTime.of(2024, 10, 11, 12, 23))
                     .weightKg(85.5)
                     .waistCm(92.0)
                     .hipsCm(106.0)
@@ -80,7 +85,6 @@ public class  DataInitializer implements CommandLineRunner {
 
             // --- Products ---
             Product apple = Product.builder()
-                    .productID("P001")
                     .name("Apple")
                     .category("Fruit")
                     .kcalPerKg(520.0f)
@@ -91,7 +95,6 @@ public class  DataInitializer implements CommandLineRunner {
 
             productService.addProduct(productService.mapToDTO(apple));
             Product chicken = Product.builder()
-                    .productID("P002")
                     .name("Chicken Breast")
                     .category("Meat")
                     .kcalPerKg(1100.0f)
@@ -211,7 +214,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .build();
 
             dietService.saveDiet(weightLossDiet);
-            dietService.saveDiet(massDiet);
+            Diet massDietSaved = dietService.saveDiet(massDiet);
             dietService.saveDiet(nextD);
 
             // --- Save Recipes ---
@@ -223,7 +226,7 @@ public class  DataInitializer implements CommandLineRunner {
             userService.updateUser(person2);
 
             // Assign diet
-            dietService.assignDietToClient(savedUser1.getId(),savedUser2.getId(),massDiet,LocalDate.now());
+            dietService.assignDietToClient(savedUser1.getId(),savedUser2.getId(),massDietSaved.getId(),LocalDate.now().toString());
 
             System.out.println("Sample data initialized.");
         }

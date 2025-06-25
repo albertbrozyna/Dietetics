@@ -43,7 +43,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers("/api/auth/login", "/api/auth/register","/api/dietetic/users","/api/dietetic/clients","/api/dietetic/**","/api/recipe/**","/api/product/**"
-                                ,"/uploads/**","/api/v1/client-report/**","/api/v1/diet/**").permitAll()
+                                ,"/uploads/**","/api/v1/client-report/**", "/api/v1/client", "/api/v1/client/**","/api/v1/diet/**").permitAll()
 //                        .requestMatchers(HttpMethod.GET.hasRole("DIETETIC")
   //                      .requestMatchers(HttpMethod.GET, "/api/dietetic/c").hasRole("DIETETIC")
  //                       .anyRequest().denyAll()

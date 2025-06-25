@@ -1,19 +1,28 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {Navbar, Nav, Dropdown} from 'react-bootstrap';
-import { PersonCircle } from 'react-bootstrap-icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import colors from '../../../constans/colors.js';
 import theme from '../../../constans/theme.js';
+import { Image } from 'react-bootstrap';
+import {CLIENT_API} from "../../../constans/config.js";
 
 const ClientTopNavbar = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
+    const [avatarUrl, setAvatarUrl] = React.useState(null);
+
+    useEffect(() => {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user) {
+            setAvatarUrl(`${CLIENT_API}/avatar/${user.id}`);
+        }
+    }, []);
+
     const navItems = [
-        { label: 'Meals plan', route: '/mealsPlan' },
-        { label: 'My info', route: '/clientInfo' },
-        { label: 'Recipes', route: '/recipes' },
-        { label: 'Shopping list', route: '/changeClient' },
+        { label: 'Meals plan', route: '/clientMealPlan' },
+        { label: 'My info', route: '/client/my-info' },
+        { label: 'Shopping list', route: '/shoppingList' },
     ];
 
     const handleLogoClick = () => {
@@ -65,7 +74,18 @@ const ClientTopNavbar = () => {
 
             <Dropdown className="me-4">
                 <Dropdown.Toggle variant="link" bsPrefix="p-0 border-0 bg-transparent">
-                    <PersonCircle size={60} color={colors.lightGray} />
+                    <Image
+                        src={`${avatarUrl}?t=${Date.now()}`} // Date.now dla odświeżenia
+                        roundedCircle
+                        style={{
+                            width: 50,
+                            height: 50,
+                            objectFit: 'cover',
+                            border: '2px solid #ccc',
+                            cursor: 'pointer'
+                        }}
+                    />
+
                 </Dropdown.Toggle>
 
                 <Dropdown.Menu align="end">

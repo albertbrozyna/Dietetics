@@ -1,6 +1,6 @@
 import React, {useEffect} from 'react';
 import './modifyDiet.css';
-import EditMealForm from '../components/EditMealForm';
+import ViewMealForClient from './dietetic/meals-plan/edit-meal-for-client/viewMealForClient.jsx';
 
 function ModifyDiet() {
     useEffect(() => {
@@ -13,7 +13,7 @@ function ModifyDiet() {
 
     return (
         <div className="d-flex align-items-center justify-content-center vh-100">
-            <EditMealForm />
+            <ViewMealForClient />
         </div>
     );
 }
