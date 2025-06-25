@@ -82,4 +82,8 @@ public class ProductService {
 
         return mapToDTO(product.get());
     }
+
+    public long countRecords() {
+        return productRepository.count();
+    }
 }

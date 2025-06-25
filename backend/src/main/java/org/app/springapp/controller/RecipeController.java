@@ -24,7 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RecipeController {
 
-    private final RecipeService recipeService;// relative to app root
+    private final RecipeService recipeService;
 
     @GetMapping("/get/all")
     public ResponseEntity<List<RecipeDTO>> getRecipes(){
@@ -88,6 +88,11 @@ public class RecipeController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new DietitianResponse("Error uploading file"));
         }
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<RecipeDTO>> getRecipesByName(@RequestParam String query){
+        return ResponseEntity.status(HttpStatus.OK).body(recipeService.getRecipesStartedWith(query));
     }
 
 }
