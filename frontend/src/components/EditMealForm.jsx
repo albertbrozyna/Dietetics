@@ -35,19 +35,22 @@ const EditMealForm = () => {
     }, []);
 
     const handleSave = () => {
+        // Convert array to map using time as key
+        const mealMap = meals.reduce((acc, meal) => {
+            const { time, ...recipeWithoutTime } = meal;
+            acc[time] = recipeWithoutTime;
+            return acc;
+        }, {});
+
         dietApi
-            .put(
-                '/update-day',     // URL
-                meals,                 // body = your map of recipes
-                {
-                    params: {
-                        dietitianId: dietitian.id,
-                        clientId,
-                        date
-                    },
-                    withCredentials: true
-                }
-            )
+            .put('/update-day', mealMap, {
+                params: {
+                    dietitianId: dietitian.id,
+                    clientId,
+                    date
+                },
+                withCredentials: true
+            })
             .then(() => navigate("/mealsPlan"))
             .catch(err => {
                 console.error("Error saving meals:", err);

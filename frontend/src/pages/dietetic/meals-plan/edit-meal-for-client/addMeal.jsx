@@ -29,9 +29,10 @@ const AddMeal = () => {
     const {day, date, meals: initialMeals = []} = location.state || {};
 
     const [meals, setMeals] = useState(
-        initialMeals.map(m => ({...m, scheduledTime: m.scheduledTime || ''}))
+        initialMeals.map(m => ({...m, scheduledTime: m.time || ''}))
     );
 
+    console.log(meals)
     const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
     const dietApi = axios.create({baseURL: DIET_API, timeout: 5000});
 
