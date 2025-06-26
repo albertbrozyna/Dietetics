@@ -55,7 +55,7 @@ function Login() {
             if (error.response && error.response.status === 400) {
                 setMessage("Email or password is incorrect.");
             } else {
-                setMessage("Something went wrong.");
+                setMessage("Email or password is incorrect.");
             }
         }
     };
