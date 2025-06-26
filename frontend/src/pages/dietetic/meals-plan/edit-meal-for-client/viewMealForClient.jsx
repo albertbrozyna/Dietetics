@@ -109,23 +109,21 @@ const ViewMealForClient = () => {
     };
 
     return (
-        <div>
-            {/*Logo dietetics*/}
+        <div className="d-flex flex-column align-items-center min-vh-100 py-4">
+            {/* Logo */}
             <h1 style={{
                 fontSize: '100px',
                 fontWeight: 'bold',
                 fontStyle: 'italic',
                 color: colors.primary_red,
                 fontFamily: theme.fonts.body,
-                textAlign: 'center',
-                paddingBottom: '20px'
             }}>
-                Dietitian<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
+                Dietitian<span style={{color: colors.primary_green}}>+</span>
             </h1>
 
-            <Card className="pb-5 pt-1 shadow-sm col-6" style={{margin: 'auto'}}>
-
-                {/*Close button*/}
+            {/* Main Card */}
+            <Card className="shadow-sm w-100" style={{maxWidth: '800px', position: 'relative'}}>
+                {/* Close button */}
                 <Button
                     variant="outline-secondary"
                     size="sm"
@@ -135,48 +133,40 @@ const ViewMealForClient = () => {
                         right: '10px',
                         zIndex: 10
                     }}
-                    onClick={() => navigate(-1)} // Go back to previous page
+                    onClick={() => navigate(-1)}
                 >
                     X
                 </Button>
 
-                <Form className="mt-2">
-                    <div className="text-center mt-4">
+                {/* Form */}
+                <Form className="">
+                    <div className="text-center">
                         <h2 className="mb-4">Meals for {day} - {date}</h2>
 
                         {meals && meals.length > 0 ? (
                             meals.map((meal, index) => (
-                                <Card key={index} className="mb-4 shadow-sm"
-                                      style={{maxWidth: '600px', margin: '0 auto'}}
+                                <Card key={index} className="mb-4 shadow-sm mx-auto p-0" style={{maxWidth: '600px'}}
                                       onClick={() => handleNavigateToRecipe(meal)}>
-                                    <Card.Body>
-                                        <h4 className="text-success mb-2">{meal.name}</h4>
-                                        <p><strong>Time:</strong> {meal.time}</p>
-                                        <p><strong>Type:</strong> {meal.mealType}</p>
-
-                                        <hr/>
+                                    <Card.Body className="mt-0 mb-0 pt-0">
+                                        <h3 style={{fontSize: '24px'}} className="mt-3">
+                                            <strong>Time:</strong> {meal.time}</h3>
+                                        <h4 className="text-success mb-1 mt-0"><strong>{meal.name}</strong></h4>
+                                        <h5 style={{fontSize: '18px'}} className="mt-2">
+                                            <strong>Type:</strong> {meal.mealType}</h5>
 
                                         <Row>
-                                            <Col><strong>Calories:</strong> {meal.totalKcal} kcal</Col>
-                                            <Col><strong>Protein:</strong> {meal.totalProtein} g</Col>
-                                            <Col><strong>Fats:</strong> {meal.totalFats} g</Col>
-                                            <Col><strong>Carbs:</strong> {meal.totalCarbs} g</Col>
+                                            <Col><strong>Calories:</strong></Col>
+                                            <Col><strong>Protein:</strong> </Col>
+                                            <Col><strong>Fats:</strong></Col>
+                                            <Col><strong>Carbs:</strong></Col>
                                         </Row>
 
-                                        <hr/>
-
-                                        {meal.ingredientList && meal.ingredientList.length > 0 && (
-                                            <>
-                                                <h6 className="mt-3 text-primary">Ingredients:</h6>
-                                                <ul className="text-start">
-                                                    {meal.ingredientList.map((ing, i) => (
-                                                        <li key={i}>
-                                                            {ing.quantity} {ing.unit} {ing.name}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </>
-                                        )}
+                                        <Row>
+                                            <Col>{meal.totalKcal} kcal </Col>
+                                            <Col>{meal.totalProtein} g</Col>
+                                            <Col> {meal.totalFats} g</Col>
+                                            <Col>{meal.totalCarbs} g</Col>
+                                        </Row>
                                     </Card.Body>
                                 </Card>
                             ))
@@ -185,25 +175,20 @@ const ViewMealForClient = () => {
                         )}
                     </div>
 
-
                     <Row className="mb-3">
-                        {/*Save meals*/}
                         <Col className="d-grid">
                             <Button variant="success" onClick={handleSave}>Save changes</Button>
                         </Col>
-                        {/*Delete all meals*/}
                         <Col className="d-grid">
                             <Button variant="danger" onClick={handleShowConfirmModal}>Clear all meals</Button>
                         </Col>
                     </Row>
 
                     <Row>
-                        {/*Modify meals*/}
                         <Col className="d-grid">
                             <Button variant="success" onClick={handleModify}>Modify meal</Button>
                         </Col>
                         <Col className="d-grid">
-                            {/*Add diet*/}
                             <Button variant="primary" onClick={handleChooseDiet}
                                     style={{backgroundColor: '#5f27cd', borderColor: '#5f27cd'}}>
                                 Choose diet
@@ -213,7 +198,7 @@ const ViewMealForClient = () => {
                 </Form>
             </Card>
 
-            {/* Confirmation Modal */}
+            {/* Modal */}
             <Modal show={showConfirmModal} onHide={handleCloseConfirmModal} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>Confirm Clear All Meals</Modal.Title>
@@ -228,6 +213,6 @@ const ViewMealForClient = () => {
             </Modal>
         </div>
     );
-};
+}
 
 export default ViewMealForClient;

@@ -1,19 +1,9 @@
-import {
-    Card,
-    Row,
-    Col,
-    Button,
-    InputGroup,
-    FormControl,
-    ListGroup,
-    Spinner
-} from 'react-bootstrap';
-import {useNavigate, useLocation} from 'react-router-dom';
-import theme from "../../../../constans/theme.js";
-import colors from "../../../../constans/colors.js";
-import axios from "axios";
-import {DIET_API, RECIPE_API} from "../../../../constans/config.js";
-import {useEffect, useState} from "react";
+import { useNavigate, useLocation } from 'react-router-dom';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+import theme from '../../../../constans/theme.js';
+import colors from '../../../../constans/colors.js';
+import { DIET_API, RECIPE_API } from '../../../../constans/config.js';
 
 const ModifyMeals = () => {
     const navigate = useNavigate();
@@ -24,184 +14,223 @@ const ModifyMeals = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    const [searchError, setSearchError] = useState(null);
+    const [formError, setFormError] = useState(null);
 
-    const {day, date, meals: initialMeals = []} = location.state || {};
+    const { day, date, meals: initialMeals = [] } = location.state || {};
+    const [meals, setMeals] = useState(initialMeals.map(m => ({ ...m, scheduledTime: m.time || '' })));
 
-    const [meals, setMeals] = useState(
-        initialMeals.map(m => ({...m, scheduledTime: m.time || ''}))
-    );
-
-    console.log(meals)
-    const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
-    const dietApi = axios.create({baseURL: DIET_API, timeout: 5000});
+    const recipeApi = axios.create({ baseURL: RECIPE_API, timeout: 5000 });
+    const dietApi = axios.create({ baseURL: DIET_API, timeout: 5000 });
 
     useEffect(() => {
         const storedDietitian = JSON.parse(localStorage.getItem('user'));
         const storedClient = JSON.parse(localStorage.getItem('selectedClient'));
-
-        if (!storedDietitian || !storedClient) {
-            console.error('Please select a client first');
-            return;
+        if (storedDietitian && storedClient) {
+            setDietitian(storedDietitian);
+            setClientId(storedClient);
+        } else {
+            console.error('Dietitian or client info missing.');
         }
-
-        setDietitian(storedDietitian);
-        setClientId(storedClient);
     }, []);
 
     const handleSearch = async () => {
         if (!searchTerm.trim()) return;
         setLoading(true);
-        setError(null);
+        setSearchError(null);
         try {
-            const resp = await recipeApi.get('/search', {params: {query: searchTerm}});
+            const resp = await recipeApi.get('/search', { params: { query: searchTerm } });
             setResults(resp.data || []);
         } catch (err) {
-            console.error('Search error:', err);
-            setError('Failed to fetch recipes');
+            setSearchError('Failed to fetch recipes.');
         } finally {
             setLoading(false);
         }
     };
 
     const handleAddRecipe = (recipe) => {
-        if (meals.find(m => m.recipeId === recipe.recipeId)) return;
-        setMeals([...meals, {...recipe, scheduledTime: ''}]);
+        if (!meals.find(m => m.recipeId === recipe.recipeId)) {
+            setMeals([...meals, { ...recipe, scheduledTime: '' }]);
+        }
     };
 
     const handleTimeChange = (id, value) => {
-        const updated = meals.map(meal =>
-            meal.recipeId === id ? {...meal, scheduledTime: value} : meal
-        );
-        setMeals(updated);
+        setMeals(meals.map(meal => meal.recipeId === id ? { ...meal, scheduledTime: value } : meal));
     };
 
-    const handleSave = () => {
-        // Walidacja
+    const handleSave = async () => {
+        setFormError(null);
+
         if (meals.length === 0) {
-            alert('Please add at least one meal.');
+            setFormError('Please add at least one meal.');
             return;
         }
 
         const missingTimes = meals.filter(meal => !meal.scheduledTime);
         if (missingTimes.length > 0) {
-            alert('Please set a time for each meal.');
+            setFormError('Please set a time for each meal.');
             return;
         }
 
-        // Tworzymy mapę: { godzina: obiekt Recipe (bez scheduledTime) }
         const mealMap = meals.reduce((acc, meal) => {
-            const {scheduledTime, ...recipeWithoutTime} = meal;
-            acc[scheduledTime] = recipeWithoutTime;
+            const { scheduledTime, ...rest } = meal;
+            acc[scheduledTime] = rest;
             return acc;
         }, {});
 
-        dietApi
-            .put('/update-day', mealMap, {
+        try {
+            await dietApi.put('/update-day', mealMap, {
                 params: {
                     dietitianId: dietitian.id,
-                    clientId: clientId,
-                    date: date
+                    clientId,
+                    date
                 },
                 withCredentials: true
-            })
-            .then(() => navigate('/mealsPlan'))
-            .catch(err => {
-                console.error('Error saving meals:', err);
-                alert('An error occurred while saving meals.');
             });
+            navigate('/mealsPlan');
+        } catch (err) {
+            setFormError('An error occurred while saving meals.');
+            console.error(err);
+        }
     };
 
     return (
-        <div>
+    <div className="d-flex justify-content-center mt-5">
+        <div style={{ padding: '2rem', fontFamily: theme.fonts.body }} className="bg-white w-75">
             <h1 style={{
-                fontSize: '100px',
-                fontWeight: 'bold',
-                fontStyle: 'italic',
-                color: colors.primary_red,
-                fontFamily: theme.fonts.body,
+                fontSize: '64px',
                 textAlign: 'center',
-                paddingBottom: '20px'
+                color: colors.primary_red
             }}>
-                Dietitian<span style={{color: colors.primary_green, fontFamily: theme.fonts.body}}>+</span>
+                Dietitian<span style={{ color: colors.primary_green }}>+</span>
             </h1>
 
-            <Card className="p-4 shadow-sm col-6" style={{margin: 'auto'}}>
-                <h2 className="mb-4 text-center">Add Meals for {day} - {date}</h2>
+            <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                Add Meals for {day} - {date}
+            </h2>
 
-                <InputGroup className="mb-3">
-                    <FormControl
+            <div style={{ maxWidth: '600px', margin: '0 auto', marginBottom: '2rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <input
+                        type="text"
                         placeholder="Search recipes..."
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
                         onKeyDown={e => e.key === 'Enter' && handleSearch()}
+                        style={{ flex: 1, padding: '0.5rem', fontSize: '1rem' }}
                     />
-                    <Button variant="primary" onClick={handleSearch}>Search</Button>
-                </InputGroup>
+                    <button onClick={handleSearch} style={{ padding: '0.5rem 1rem' }}>
+                        Search
+                    </button>
+                </div>
 
-                {loading && <div className="text-center"><Spinner animation="border"/></div>}
-                {error && <p className="text-danger text-center">{error}</p>}
+                {loading && <p style={{ textAlign: 'center' }}>Loading...</p>}
+                {searchError && <p style={{ color: 'red', textAlign: 'center' }}>{searchError}</p>}
 
-                <ListGroup className="mb-4">
-                    {results.map(rec => (
-                        <ListGroup.Item key={rec.recipeId} className="d-flex justify-content-between align-items-center">
-                            <div>
-                                <strong>{rec.name}</strong><br/>
-                                <small>{rec.description || ''}</small>
-                            </div>
-                            <Button
-                                variant={meals.find(m => m.recipeId === rec.recipeId) ? 'secondary' : 'success'}
-                                size="sm"
-                                disabled={!!meals.find(m => m.recipeId === rec.recipeId)}
-                                onClick={() => handleAddRecipe(rec)}
-                            >
-                                {meals.find(m => m.recipeId === rec.recipeId) ? 'Added' : 'Add'}
-                            </Button>
-                        </ListGroup.Item>
-                    ))}
-                </ListGroup>
+                {results.map(rec => (
+                    <div key={rec.recipeId} style={{
+                        border: '1px solid #ccc',
+                        padding: '1rem',
+                        marginTop: '1rem',
+                        borderRadius: '8px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                    }}>
+                        <div>
+                            <strong>{rec.name}</strong><br />
+                            <small>{rec.description || ''}</small>
+                        </div>
+                        <button
+                            onClick={() => handleAddRecipe(rec)}
+                            disabled={!!meals.find(m => m.recipeId === rec.recipeId)}
+                        >
+                            {meals.find(m => m.recipeId === rec.recipeId) ? 'Added' : 'Add'}
+                        </button>
+                    </div>
+                ))}
+            </div>
 
-                <h5>Selected Meals:</h5>
+            <h3 style={{ textAlign: 'center' }}>Selected Meals</h3>
+
+            <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                 {meals.length === 0 ? (
-                    <p>No meals selected yet.</p>
+                    <p style={{ textAlign: 'center' }}>No meals selected yet.</p>
                 ) : (
-                    meals.map((meal) => (
-                        <Card key={meal.recipeId} className="mb-2">
-                            <Card.Body>
-                                <Row className="align-items-center">
-                                    <Col md={4}><strong>{meal.name}</strong></Col>
-                                    <Col md={4}>
-                                        <FormControl
+                    meals.map(meal => {
+                        const imageSrc = meal.imageUrl
+                            ? meal.imageUrl
+                            : meal.imageData
+                                ? `data:image/jpeg;base64,${meal.imageData}`
+                                : null;
+
+                        return (
+                            <div key={meal.recipeId} style={{
+                                border: '1px solid #ddd',
+                                borderRadius: '8px',
+                                padding: '1rem',
+                                marginBottom: '1rem'
+                            }}>
+                                <div style={{ display: 'flex', gap: '1rem' }}>
+                                    {imageSrc && (
+                                        <img src={imageSrc} alt={meal.name}
+                                             style={{ width: '100px', height: '100px', objectFit: 'cover', borderRadius: '8px' }} />
+                                    )}
+                                    <div style={{ flex: 1 }}>
+                                        <h4>{meal.name}</h4>
+                                        <p><strong>Type:</strong> {meal.mealType}</p>
+                                        <p><strong>Kcal:</strong> {meal.totalKcal}, <strong>Protein:</strong> {meal.totalProtein}g, <strong>Carbs:</strong> {meal.totalCarbs}g, <strong>Fats:</strong> {meal.totalFats}g</p>
+                                        <p><strong>Preparation:</strong> {meal.preparationSteps?.slice(0, 100)}...</p>
+                                    </div>
+                                    <div>
+                                        <label>Time:</label><br />
+                                        <input
                                             type="time"
-                                            value={meal.scheduledTime || ''}
+                                            value={meal.scheduledTime}
                                             onChange={(e) => handleTimeChange(meal.recipeId, e.target.value)}
                                         />
-                                    </Col>
-                                    <Col md={4} className="text-end">
-                                        <Button
-                                            variant="danger"
-                                            size="sm"
+                                        <br />
+                                        <button
                                             onClick={() => setMeals(meals.filter(m => m.recipeId !== meal.recipeId))}
+                                            style={{ marginTop: '0.5rem', color: 'red' }}
                                         >
                                             Remove
-                                        </Button>
-                                    </Col>
-                                </Row>
-                            </Card.Body>
-                        </Card>
-                    ))
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })
                 )}
 
-                <Row className="mt-4">
-                    <Col className="d-grid">
-                        <Button variant="success" onClick={handleSave}>Save Meals</Button>
-                    </Col>
-                    <Col className="d-grid">
-                        <Button variant="secondary" onClick={() => navigate('/mealsPlan')}>Cancel</Button>
-                    </Col>
-                </Row>
-            </Card>
+                {formError && (
+                    <p style={{
+                        color: 'red',
+                        textAlign: 'center',
+                        fontWeight: 'bold',
+                        marginTop: '1rem'
+                    }}>
+                        {formError}
+                    </p>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>
+                    <button
+                        onClick={handleSave}
+                        style={{ padding: '0.75rem 2rem', backgroundColor: 'green', color: 'white', fontWeight: 'bold', borderRadius: '6px' }}
+                    >
+                        Save Meals
+                    </button>
+                    <button
+                        onClick={() => navigate('/mealsPlan')}
+                        style={{ padding: '0.75rem 2rem', backgroundColor: '#ccc', borderRadius: '6px' }}
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </div>
         </div>
+    </div>
     );
 };
 
