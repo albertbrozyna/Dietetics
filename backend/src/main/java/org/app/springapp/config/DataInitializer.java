@@ -9,11 +9,9 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 @Component
 @RequiredArgsConstructor
@@ -34,9 +32,8 @@ public class  DataInitializer implements CommandLineRunner {
             recipeService.clearAllRecipes();
         }
 
-
         if(userService.countRecords() == 0){
-            User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Female","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
+            User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Male","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
             User person2 = new User("Albert","Brozyna", LocalDate.of(2005, 7, 30),"Male","brozynaalbert@gmail.com","Dietetic", passwordEncoder.encode("bb"));
             User person3 = new User("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client", passwordEncoder.encode("bb"));
             User person4 = new User("Zbyszek","Ciszek", LocalDate.now(),"Male","zb@gmail.com","Client", passwordEncoder.encode("bb"));
@@ -105,6 +102,57 @@ public class  DataInitializer implements CommandLineRunner {
 
             productService.addProduct(productService.mapToDTO(chicken));
 
+            Product banana = Product.builder()
+                    .name("Banana")
+                    .category("Fruit")
+                    .kcalPerKg(890.0f)
+                    .fatsPerKg(3.0f)
+                    .carbsPerKg(228.0f)
+                    .proteinsPerKg(11.0f)
+                    .build();
+
+            Product rice = Product.builder()
+                    .name("White Rice")
+                    .category("Grain")
+                    .kcalPerKg(1300.0f)
+                    .fatsPerKg(10.0f)
+                    .carbsPerKg(280.0f)
+                    .proteinsPerKg(26.0f)
+                    .build();
+
+            Product egg = Product.builder()
+                    .name("Egg")
+                    .category("Dairy")
+                    .kcalPerKg(1430.0f)
+                    .fatsPerKg(100.0f)
+                    .carbsPerKg(10.0f)
+                    .proteinsPerKg(130.0f)
+                    .build();
+
+            Product oatmeal = Product.builder()
+                    .name("Oatmeal")
+                    .category("Grain")
+                    .kcalPerKg(1600f)
+                    .fatsPerKg(70.0f)
+                    .carbsPerKg(280.0f)
+                    .proteinsPerKg(50.0f)
+                    .build();
+
+            Product yogurt = Product.builder()
+                    .name("Greek Yogurt")
+                    .category("Dairy")
+                    .kcalPerKg(590f)
+                    .fatsPerKg(30.0f)
+                    .carbsPerKg(40.0f)
+                    .proteinsPerKg(100.0f)
+                    .build();
+
+            productService.addProduct(productService.mapToDTO(oatmeal));
+            productService.addProduct(productService.mapToDTO(yogurt));
+            productService.addProduct(productService.mapToDTO(banana));
+            productService.addProduct(productService.mapToDTO(rice));
+            productService.addProduct(productService.mapToDTO(egg));
+
             // --- Ingredients ---
             Ingredient appleIng = Ingredient.builder()
                     .product(apple)
@@ -118,9 +166,65 @@ public class  DataInitializer implements CommandLineRunner {
                     .unit(Unit.GRAM)
                     .build();
 
+            Ingredient bananaIng = Ingredient.builder()
+                    .product(banana)
+                    .quantity(120f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient riceIng = Ingredient.builder()
+                    .product(rice)
+                    .quantity(180f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient eggIng = Ingredient.builder()
+                    .product(egg)
+                    .quantity(100f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient oatmealIng = Ingredient.builder()
+                    .product(oatmeal)
+                    .quantity(100f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient yogurtIng = Ingredient.builder()
+                    .product(yogurt)
+                    .quantity(150f)
+                    .unit(Unit.GRAM)
+                    .build();
+
             // --- Calculate Totals ---
             List<Ingredient> fruitIngredients = List.of(appleIng);
             List<Ingredient> chickenIngredients = List.of(chickenIng);
+            List<Ingredient> smoothieIngredients = List.of(bananaIng);
+            List<Ingredient> bowlIngredients = List.of(riceIng, eggIng);
+            List<Ingredient> oatmealBowlIngredients = List.of(oatmealIng, bananaIng);
+            List<Ingredient> yogurtParfaitIngredients = List.of(yogurtIng, appleIng);
+
+            Recipe oatmealBowl = Recipe.builder()
+                    .name("Oatmeal Bowl")
+                    .mealType("Breakfast")
+                    .ingredientList(oatmealBowlIngredients)
+                    .totalKcal(recipeService.calculateTotalKcal(oatmealBowlIngredients))
+                    .totalProtein(recipeService.calculateTotalProteins(oatmealBowlIngredients))
+                    .totalFats(recipeService.calculateTotalFats(oatmealBowlIngredients))
+                    .totalCarbs(recipeService.calculateTotalCarbs(oatmealBowlIngredients))
+                    .preparationSteps("1. Cook oatmeal\n2. Add banana slices\n3. Serve warm")
+                    .build();
+
+            Recipe yogurtParfait = Recipe.builder()
+                    .name("Yogurt Parfait")
+                    .mealType("Snack")
+                    .ingredientList(yogurtParfaitIngredients)
+                    .totalKcal(recipeService.calculateTotalKcal(yogurtParfaitIngredients))
+                    .totalProtein(recipeService.calculateTotalProteins(yogurtParfaitIngredients))
+                    .totalFats(recipeService.calculateTotalFats(yogurtParfaitIngredients))
+                    .totalCarbs(recipeService.calculateTotalCarbs(yogurtParfaitIngredients))
+                    .preparationSteps("1. Layer yogurt and apple slices\n2. Chill and serve")
+                    .build();
 
             Recipe fruitRecipe = Recipe.builder()
                     .name("Fruit Snack")
@@ -142,6 +246,30 @@ public class  DataInitializer implements CommandLineRunner {
                     .totalFats(recipeService.calculateTotalFats(chickenIngredients))
                     .totalCarbs(recipeService.calculateTotalCarbs(chickenIngredients))
                     .preparationSteps("abbb")
+                    .build();
+
+
+            Recipe bananaSmoothie = Recipe.builder()
+                    .name("Banana Smoothie")
+                    .mealType("Breakfast")
+                    .ingredientList(smoothieIngredients)
+                    .totalKcal(recipeService.calculateTotalKcal(smoothieIngredients))
+                    .totalProtein(recipeService.calculateTotalProteins(smoothieIngredients))
+                    .totalFats(recipeService.calculateTotalFats(smoothieIngredients))
+                    .totalCarbs(recipeService.calculateTotalCarbs(smoothieIngredients))
+                    .preparationSteps("1. Peel banana\n2. Blend until smooth\n3. Serve chilled")
+                    .build();
+
+
+            Recipe riceEggBowl = Recipe.builder()
+                    .name("Rice & Egg Bowl")
+                    .mealType("Dinner")
+                    .ingredientList(bowlIngredients)
+                    .totalKcal(recipeService.calculateTotalKcal(bowlIngredients))
+                    .totalProtein(recipeService.calculateTotalProteins(bowlIngredients))
+                    .totalFats(recipeService.calculateTotalFats(bowlIngredients))
+                    .totalCarbs(recipeService.calculateTotalCarbs(bowlIngredients))
+                    .preparationSteps("1. Cook rice\n2. Fry egg\n3. Combine in bowl\n4. Season to taste")
                     .build();
 
             // Add diets
@@ -171,9 +299,9 @@ public class  DataInitializer implements CommandLineRunner {
 
             Diet massDiet = Diet.builder()
                     .privateDiet(false)
-                    .name("fdffdfdn")
-                    .description("A balanced, calorie-deficit diet focused on fat loss.")
-                    .purpose("Includes high-protein meals.")
+                    .name("Muscle Gain Plan")
+                    .description("High-calorie meals aimed at muscle mass increase.")
+                    .purpose("Includes calorie surplus and protein-rich recipes.")
                     .dietitianId(savedUser2.getId())
                     .startDate(LocalDate.now())
                     .endDate(LocalDate.now().plusDays(7))
@@ -193,8 +321,8 @@ public class  DataInitializer implements CommandLineRunner {
 
             Diet nextD = Diet.builder()
                     .privateDiet(true)
-                    .name("fdffdfdn")
-                    .description("A balanced, calorie-deficit diet focused on fat loss.")
+                    .name("Private Diet Plan")
+                    .description("Custom diet tailored to individual health needs.")
                     .purpose("Includes high-protein meals.")
                     .dietitianId(savedUser2.getId())
                     .startDate(LocalDate.now())
@@ -217,9 +345,61 @@ public class  DataInitializer implements CommandLineRunner {
             Diet massDietSaved = dietService.saveDiet(massDiet);
             dietService.saveDiet(nextD);
 
+            Diet balancedDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("Balanced Diet Plan")
+                    .description("A well-rounded diet for general health and energy.")
+                    .purpose("Supports energy levels and muscle maintenance.")
+                    .dietitianId(savedUser2.getId())
+                    .startDate(LocalDate.now())
+                    .endDate(LocalDate.now().plusDays(5))
+                    .totalKcal(2200f)
+                    .totalProtein(150f)
+                    .totalFats(70f)
+                    .totalCarbs(200f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            "08:00", bananaSmoothie,
+                                            "19:00", riceEggBowl
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+            dietService.saveDiet(balancedDiet);
+
+            Diet highProteinStart = Diet.builder()
+                    .privateDiet(false)
+                    .name("High Protein Start")
+                    .description("Diet focused on increasing protein intake in the morning.")
+                    .purpose("Great for training days.")
+                    .dietitianId(savedUser2.getId())
+                    .startDate(LocalDate.now())
+                    .endDate(LocalDate.now().plusDays(3))
+                    .totalKcal(2000f)
+                    .totalProtein(160f)
+                    .totalFats(55f)
+                    .totalCarbs(180f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            "07:30", oatmealBowl,
+                                            "10:30", yogurtParfait
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+            dietService.saveDiet(highProteinStart);
+
             // --- Save Recipes ---
             recipeService.saveRecipe(fruitRecipe);
             recipeService.saveRecipe(chickenRecipe);
+            recipeService.saveRecipe(bananaSmoothie);
+            recipeService.saveRecipe(riceEggBowl);
+            recipeService.saveRecipe(oatmealBowl);
+            recipeService.saveRecipe(yogurtParfait);
 
             person2.assignClientToDietitian(person3.getId());
 

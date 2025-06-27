@@ -44,7 +44,7 @@ const ClientViewRecipeForClient = () => {
             <Card className="p-4 shadow recipe-view-card ">
                 <CloseButton
                     className="recipe-close-btn"
-                    onClick={() => navigate("/client/meals-plan", {
+                    onClick={() => navigate("/clientMealPlan", {
                         state: {
                             recipe
                         }

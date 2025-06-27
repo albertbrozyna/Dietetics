@@ -60,7 +60,6 @@ createRoot(document.getElementById('root')).render(
           <Route path="/recipesView/:recipeID" element={<RecipesView />} />
           <Route path="/recipes/edit/:recipeID" element={<RecipeEdit />} />
           <Route path="/recipes/add" element={<RecipeAdd/>} />
-          <Route path="/client/meals-plan" element={<ClientMealPlan/>} />
           <Route path="/client/my-info" element={<ClientMyInfo/>} />
           <Route path="/meals/edit-new-day" element={<EditMealFormCreateDiet/>} />
           <Route path="/shoppingList" element={<ShoppingList/>} />
