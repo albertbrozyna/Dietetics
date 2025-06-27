@@ -125,7 +125,7 @@ const ReportList = () => {
                 </Modal.Footer>
             </Modal>
 
-            <Card className="p-3 shadow-sm">
+            <Card className="p-3 shadow-sm mb-4">
                 <h4 className="text-center mb-4" style={{ color: '#531ECE', fontSize: "32px" }}>
                     Client Reports
                 </h4>
