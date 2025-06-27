@@ -4,6 +4,7 @@ import axios from 'axios';
 import {CLIENT_API, PRODUCT_API} from "../../../../constans/config";
 import {PersonFill} from "react-bootstrap-icons";
 
+// Card on User
 const ClientInfoCard = () => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -373,9 +374,10 @@ const ClientInfoCard = () => {
             {/* Wyniki wyszukiwania */}
             {isSearching && <Spinner animation="border" size="sm"/>}
             {searchResults.length > 0 && (
-                <ListGroup className="mb-3" style={{maxHeight: '150px', overflowY: 'auto'}}>
+                <ListGroup className="mb-1" style={{maxHeight: '150px', overflowY: 'auto'}}>
                     {searchResults.map(product => (
                         <ListGroup.Item
+                            className="m-0 ps-3 py-2"
                             action
                             key={product.productID}
                             onClick={() => addProductToAllergies(product)}
@@ -386,69 +388,78 @@ const ClientInfoCard = () => {
                 </ListGroup>
             )}
 
-            {allergies.length === 0 ? (
-                <></>
-            ) : (
-                <ListGroup className="mb-3">
-                    {allergies.map(product => (
-                        <ListGroup.Item
-                            key={product.productID}
-                            className="d-flex justify-content-between align-items-center ps-3 mb-0"
-                        >
-                            {product.name || product.productName || `Product ID: ${product.productID}`}
-                            <Button
-                                variant="danger"
-                                size="sm"
-                                onClick={() => removeProductFromAllergies(product.productID)}
+            <hr className="mb-4"
+                style={{border: 'none', borderTop: '1px dashed gray', height: 0, opacity: 1}}/>
+
+            {
+                allergies.length === 0 ? (
+                    <></>
+                ) : (
+                    <ListGroup className="mb-3">
+                        {allergies.map(product => (
+                            <ListGroup.Item
+                                key={product.productID}
+                                className="d-flex justify-content-between align-items-center ps-3 mb-0"
                             >
-                                Delete
-                            </Button>
-                        </ListGroup.Item>
-                    ))}
-                </ListGroup>
+                                {product.name || product.productName || `Product ID: ${product.productID}`}
+                                <Button
+                                    variant="danger"
+                                    size="sm"
+                                    onClick={() => removeProductFromAllergies(product.productID)}
+                                >
+                                    Delete
+                                </Button>
+                            </ListGroup.Item>
+                        ))}
+                    </ListGroup>
 
 
-            )}
+                )
+            }
 
             <h5 className="border-bottom border-primary pb-1 text-center">Additional info:</h5>
 
-            {editingInfo ? (
-                <div className="d-flex mb-3">
-                    <Form.Control
-                        as="textarea"
-                        className="me-2"
-                        rows={3}
-                        value={additionalInfoValue}
-                        onChange={(e) => setAdditionalInfoValue(e.target.value)}
-                    />
-                    <Button
-                        variant="success"
-                        style={{height: "min-content"}}
-                        className="m-0 ps-2 pe-2"
-                        onClick={handleAdditionalInfoSave}
-                    >
-                        Save
-                    </Button>
-                </div>
-            ) : (
-                <div className="d-flex">
-                    <Card className="px-3 py-2 mb-3 me-2 bg-light flex-grow-1">{user.additionalInfo || "No additional info"}</Card>
-                    <Button
-                        variant="outline-primary"
-                        style={{height: "min-content"}}
-                        className="m-0 ps-2 pe-2"
-                        onClick={() => {
-                            setEditingInfo(true);
-                            setAdditionalInfoValue(user.additionalInfo || "");
-                        }}
-                    >
-                        Edit
-                    </Button>
-                </div>
-            )}
+            {
+                editingInfo ? (
+                    <div className="d-flex mb-3">
+                        <Form.Control
+                            as="textarea"
+                            className="me-2"
+                            rows={3}
+                            value={additionalInfoValue}
+                            onChange={(e) => setAdditionalInfoValue(e.target.value)}
+                        />
+                        <Button
+                            variant="success"
+                            style={{height: "min-content"}}
+                            className="m-0 ps-2 pe-2"
+                            onClick={handleAdditionalInfoSave}
+                        >
+                            Save
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="d-flex">
+                        <Card
+                            className="px-3 py-2 mb-3 me-2 bg-light flex-grow-1">{user.additionalInfo || "No additional info"}</Card>
+                        <Button
+                            variant="outline-primary"
+                            style={{height: "min-content"}}
+                            className="m-0 ps-2 pe-2"
+                            onClick={() => {
+                                setEditingInfo(true);
+                                setAdditionalInfoValue(user.additionalInfo || "");
+                            }}
+                        >
+                            Edit
+                        </Button>
+                    </div>
+                )
+            }
 
         </Card>
-    );
+    )
+        ;
 };
 
 export default ClientInfoCard;

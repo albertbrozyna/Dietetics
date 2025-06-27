@@ -95,14 +95,18 @@ const ReportList = () => {
 
     if (reports.length === 0) {
         return (
-            <Card className="p-4 shadow-sm mt-4">
-                <h4 className="text-center text-muted">No reports found</h4>
-            </Card>
+            <div>
+                <Card className="d-flex p-4 shadow-sm justify-content-center align-items-center">
+                    <h4 className="text-center text-muted mb-3">No reports found</h4>
+                    <div className="d-flex justify-content-center">
+                    </div>
+                </Card>
+            </div>
         );
     }
 
     return (
-        <div className="mt-4" style={{ minWidth: '400px' }}>
+        <div style={{ minWidth: '400px' }}>
             {/* Delete Confirmation Modal */}
             <Modal show={showDeleteModal} onHide={cancelDelete} centered>
                 <Modal.Header closeButton>

@@ -78,8 +78,8 @@ public class DieteticService {
                         client.get().getFirstName(),
                         client.get().getLastName(),
                         age,
-                        client.get().getWeight(),
-                        client.get().getHeight()
+                        client.get().getHeight(),
+                        client.get().getWeight()
                 ));
             }
         }
@@ -131,7 +131,7 @@ public class DieteticService {
     }
 
     // Method to get client info by id
-    public ClientInfo getClientInfo(String dieteticId, String clientId) {
+    public User getClientInfo(String dieteticId, String clientId) {
 
         //Check if dietetic exists
         User dietetic = userService.getUser(dieteticId);
@@ -146,18 +146,7 @@ public class DieteticService {
             throw new NotDieteticClientException("This client is not assigned as dietetic client");
         }
 
-        int age = Period.between(client.getDateOfBirth(), LocalDate.now()).getYears();
-
-        return new ClientInfo(
-                client.getDateOfBirth(),
-                client.getGender(),
-                client.getEmail(),
-                age,
-                client.getWeight(),
-                client.getHeight(),
-                client.getAllergies(),
-                client.getAdditionalInfo()
-        );
+        return client;
     }
 
     // Delete client

@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.Optional;
 
 @RequestMapping("/api/v1/client")
 @RestController
@@ -28,7 +29,6 @@ public class UserController {
 
     @PutMapping("/update")
     public ResponseEntity<User> updateUser(@RequestBody User user) {
-        System.out.println(user);
         User updated = userService.updateUser(user);
         return ResponseEntity.ok(updated);
     }
@@ -106,4 +106,13 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    @GetMapping("/dietitian")
+    public ResponseEntity<String> getUserDietician(@RequestParam String clientId){
+        Optional<User> user = userService.getUserDietician(clientId);
+        if(user.isEmpty()) return ResponseEntity.status(HttpStatus.OK).body("Not assigned");
+        String name = "Dr. " + user.get().getFirstName() + " " + user.get().getLastName();
+        return ResponseEntity.status(HttpStatus.OK).body(name);
+    }
+
 }

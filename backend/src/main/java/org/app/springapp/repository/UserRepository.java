@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends MongoRepository<User, String> {
-
-
     // Find person by id
     User findPersonById(String id);
 
@@ -23,4 +21,7 @@ public interface UserRepository extends MongoRepository<User, String> {
 
     // Find person by email
     Optional<User> findByEmail(String email);
+
+    // Find dietitian that has certain client
+    Optional<User> findByClientIdsContaining(String userId);
 }
