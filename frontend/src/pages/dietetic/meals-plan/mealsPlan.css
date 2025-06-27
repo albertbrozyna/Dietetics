@@ -16,22 +16,23 @@ hr {
     border-top: 2px solid black;
 }
 
-
 .meals-plan-wrapper {
     height: 100vh;
     padding-top: 80px;
     box-sizing: border-box;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
 }
 
 .meals-plan-content {
+    margin: auto;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 2rem;
 }
+
 
 .week-header {
     display: flex;
