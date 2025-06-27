@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import './mealsPlan.css';
+import '../../meals-plan/mealsPlan.css';
 import TopNavbar from '../../NavBar.jsx';
 import MealPlanCreateDiet from "./MealPlanCreateDiet.jsx";
 
