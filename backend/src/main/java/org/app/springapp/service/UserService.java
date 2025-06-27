@@ -8,6 +8,7 @@ import org.app.springapp.dto.user.UserRegisterResponse;
 import org.app.springapp.exception.PersonAlreadyExistsException;
 import org.app.springapp.exception.UserNotExistsException;
 import org.app.springapp.exception.UserNotFoundException;
+import org.app.springapp.model.Role;
 import org.app.springapp.model.User;
 import org.app.springapp.repository.UserRepository;
 import org.app.springapp.security.JwtTokenProvider;
@@ -78,6 +79,7 @@ public class UserService {
 
         if(optionalUser.isPresent()){
             User newUser = optionalUser.get();
+            if (user.getRole() == Role.DIETETIC) newUser.setClientIds(user.getClientIds());
             newUser.setHeight(user.getHeight());
             newUser.setWeight(user.getWeight());
             newUser.setClientReports(user.getClientReports());
