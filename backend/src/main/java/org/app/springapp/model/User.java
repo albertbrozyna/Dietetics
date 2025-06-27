@@ -39,8 +39,8 @@ public class User implements UserDetails {
     private List<String> clientIds;
     private List<ClientReport>clientReports = new ArrayList<>();
 
-    private int weight;
-    private int height;
+    private double weight;
+    private double height;
     private List<Product> allergies = new ArrayList<>();
     private String additionalInfo;
     private Map<LocalDate,DietDay>diet = new TreeMap<>();

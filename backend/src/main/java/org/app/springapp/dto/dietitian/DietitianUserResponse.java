@@ -5,6 +5,6 @@ public record DietitianUserResponse(
         String firstName,
         String lastName,
         int age,
-        int height,
-        int weight
+        double height,
+        double weight
 ) { }
