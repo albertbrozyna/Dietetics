@@ -34,6 +34,10 @@ public class UserService {
         return userRepository.findAll();
     }
 
+    public Optional<User> getUserDietician(String id){
+        return userRepository.findByClientIdsContaining(id);
+    }
+
     public Optional<User> getUserById(String id) {
         return userRepository.findById(id);
     }

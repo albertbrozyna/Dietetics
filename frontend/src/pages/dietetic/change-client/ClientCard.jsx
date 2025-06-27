@@ -74,8 +74,8 @@ const ClientCard = ({ dietitianId, clientid, name, age, weight, height, selected
                         </div>
                         <div className="client-data text-start" style={{ fontSize: theme.fontSizes.base, fontFamily: theme.fonts.body, fontWeight: 500, color: 'black' }}>
                             <div>Age: <span style={{ fontWeight: 600 }}>{age}</span></div>
-                            <div>Weight: <span style={{ fontWeight: 600 }}>{weight} kg</span></div>
-                            <div>Height: <span style={{ fontWeight: 600 }}>{height} cm</span></div>
+                            <div>Weight: <span style={{ fontWeight: 600 }}>{weight ? `${weight} kg` : 'N/A'}</span></div>
+                            <div>Height: <span style={{ fontWeight: 600 }}>{height ? `${height} cm` : 'N/A'}</span></div>
                         </div>
                     </div>
 

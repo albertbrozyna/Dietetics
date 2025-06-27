@@ -36,6 +36,7 @@ const ClientList = () => {
             });
 
             setClients(response.data);
+            console.log(response.data)
 
             // Check if there's a previously selected client in localStorage
             const savedClientId = localStorage.getItem("selectedClient");

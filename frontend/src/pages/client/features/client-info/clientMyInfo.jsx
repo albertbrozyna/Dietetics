@@ -5,6 +5,7 @@ import ClientTopNavbar from '../ClientNavBar.jsx';
 import ClientInfoCard from './clientInfoCard.jsx';
 import ReportList from './clientReportList.jsx';
 import {Container, Row, Col} from 'react-bootstrap';
+import ClientDieticianInfo from "./clientDietecianInfo.jsx";
 
 function ClientMyInfo() {
     useEffect(() => {
@@ -24,6 +25,7 @@ function ClientMyInfo() {
                         <ClientInfoCard/>
                     </Col>
                     <Col md={6}>
+                        <ClientDieticianInfo/>
                         <ReportList/>
                     </Col>
                 </Row>
