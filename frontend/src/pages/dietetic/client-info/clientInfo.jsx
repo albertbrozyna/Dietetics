@@ -4,6 +4,7 @@ import TopNavbar from '../NavBar.jsx';
 import ClientInfoCard from './ClientInfoCard.jsx';
 import ReportList from './reports/ReportList.jsx';
 import { Container, Row, Col } from 'react-bootstrap';
+import WeightProgressChart from "./reports/WeightProgressChart.jsx";
 
 function ClientInfo() {
     useEffect(() => {
@@ -22,6 +23,7 @@ function ClientInfo() {
                         <ClientInfoCard />
                     </Col>
                     <Col md={6}>
+                        <WeightProgressChart/>
                         <ReportList />
                     </Col>
                 </Row>
