@@ -234,6 +234,16 @@ public class DietService {
         return user.getDiet();
     }
 
+    public Map<LocalDate, DietDay> getMealsPlanForClient(String clientId) {
+        User client = userRepository.findPersonById(clientId);
+
+        if (client == null) {
+            throw new UserNotExistsException("Client not found");
+        }
+
+        return client.getDiet();
+    }
+
     public DietResponse updateDay(String dietitianId, String clientId, String date, Map<String, Recipe> dietDay) {
         validateUsers(dietitianId, clientId);
         // If diet day is empty then use threeMap

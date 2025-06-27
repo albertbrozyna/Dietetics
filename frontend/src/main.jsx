@@ -23,7 +23,6 @@ import ClientMealPlan from "./pages/client/features/meals-plan/ClientMealPlan.js
 import ClientMyInfo from "./pages/client/features/client-info/clientMyInfo.jsx";
 import MealsCreateDietPlan from "./pages/dietetic/diets/add/mealsCreateDietPlan.jsx";
 import EditMealFormCreateDiet from "./pages/dietetic/diets/add/EditMealFormCreateDiet.jsx";
-import ClientMealPlanView from "./pages/client/features/meals-plan/ClientMealPlanView.jsx";
 import ClientNewReport from "./pages/client/features/client-info/ClientNewReport.jsx";
 import ShoppingList from "./pages/client/features/shopping-list/shoppingList.jsx";
 import ViewMealForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewMealForClient.jsx";
@@ -31,6 +30,8 @@ import ModifyMeals from "./pages/dietetic/meals-plan/edit-meal-for-client/modify
 import ChooseDietForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/chooseDietForClient.jsx";
 import RecipeEditForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/recipeEditForClient.jsx";
 import ViewRecipeForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewRecipeForClient.jsx";
+import ClientViewMealForClient from "./pages/client/features/meals-plan/view/clientViewMealForClient.jsx";
+import ClientViewRecipeForClient from "./pages/client/features/meals-plan/view/clientViewRecipeForClient.jsx";
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -63,11 +64,13 @@ createRoot(document.getElementById('root')).render(
           <Route path="/client/my-info" element={<ClientMyInfo/>} />
           <Route path="/meals/edit-new-day" element={<EditMealFormCreateDiet/>} />
           <Route path="/shoppingList" element={<ShoppingList/>} />
+          <Route path="/meals/client-view-day" element={<ClientViewMealForClient/>} />
+          <Route path="/meals/view-day/client-view-recipe" element={<ClientViewRecipeForClient/>}/>
 
           {/*Meal view dietetic*/}
           <Route path="/mealsPlan" element={<MealsPlan />} />
 
-          <Route path="/clientMealPlan" element={<ClientMealPlanView/>} />
+          <Route path="/clientMealPlan" element={<ClientMealPlan/>} />
           <Route path="/report/clientNewReport" element={<ClientNewReport/>} />
           <Route path="/meals/view-day" element={<ViewMealForClient/>} />
           <Route path="/meals/view-day/view-recipe" element={<ViewRecipeForClient/>}/>

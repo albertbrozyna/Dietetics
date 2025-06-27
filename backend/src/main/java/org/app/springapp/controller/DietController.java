@@ -63,6 +63,13 @@ public class DietController {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.getMealsPlan(dietitianId, clientId));
     }
 
+    @GetMapping("/meals-plan-client")
+    public ResponseEntity<Map<LocalDate, DietDay>> getMealsPlanForClient(
+            @RequestParam String clientId
+    ) {
+        return ResponseEntity.ok(dietService.getMealsPlanForClient(clientId));
+    }
+
     @PutMapping("/update-day")
     public ResponseEntity<DietResponse> updateDay(
             @RequestParam String dietitianId,
