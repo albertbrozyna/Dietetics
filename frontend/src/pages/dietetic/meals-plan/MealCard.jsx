@@ -19,11 +19,11 @@ const MealCard = ({day, date, meals = []}) => {
 
     return (
         <Card
-            className="text-center p-2 mx-2 shadow-sm d-flex flex-column justify-content-between"
+            className="text-center p-2 pb-4 mb-2 mx-2 shadow-sm d-flex flex-column justify-content-between"
             style={{
                 width: '220px',
                 borderRadius: '16px',
-                height: '520px',
+                minHeight: '520px',
                 border: isToday ? `2px solid ${colors.primary_green}` : '2px solid #dee2e6'
         }}
         >

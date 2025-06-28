@@ -17,12 +17,10 @@ hr {
 }
 
 .meals-plan-wrapper {
-    height: 100vh;
     padding-top: 80px;
     box-sizing: border-box;
     display: flex;
     justify-content: flex-start;
-    align-items: center;
 }
 
 .meals-plan-content {
