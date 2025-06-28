@@ -86,7 +86,7 @@ const MealPlan = () => {
 
     return (
         <>
-            <Card className="text-center my-1 py-1 shadow-sm" style={{margin: '0 auto' }}>
+            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{margin: '0 auto', width: "400px"}}>
                 <Card.Body className="d-flex justify-content-center align-items-center gap-3">
                     <Calendar size={24} />
                     <ChevronLeft role="button" onClick={() => setWeekOffset(weekOffset - 1)} />

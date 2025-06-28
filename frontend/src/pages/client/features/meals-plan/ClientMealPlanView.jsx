@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Row, Card, Spinner} from 'react-bootstrap';
-import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
+import {ChevronLeft, ChevronRight, Calendar} from 'react-bootstrap-icons';
 import dayjs from 'dayjs';
 import {DIET_API} from "../../../../constans/config.js";
 import axios from 'axios';
@@ -29,7 +29,7 @@ const ClientMealPlan = () => {
         const fetchMeals = async () => {
             try {
                 const res = await dietApi.get(`/meals-plan-client`, {
-                    params: { clientId },
+                    params: {clientId},
                     withCredentials: true
                 });
 
@@ -66,7 +66,7 @@ const ClientMealPlan = () => {
 
     const startOfWeek = dayjs().add(weekOffset, 'week').startOf('week');
 
-    const fullWeek = Array.from({ length: 7 }).map((_, idx) => {
+    const fullWeek = Array.from({length: 7}).map((_, idx) => {
         const date = startOfWeek.add(idx, 'day');
         const found = mealPlanData.find(entry => dayjs(entry.date).isSame(date, 'day'));
 
@@ -79,20 +79,20 @@ const ClientMealPlan = () => {
 
     return (
         <>
-            <Card className="text-center my-1 py-1 shadow-sm" style={{margin: '0 auto' }}>
+            <Card className="text-center mt-5 py-1 shadow-sm" style={{margin: '0 auto', width: "400px"}}>
                 <Card.Body className="d-flex justify-content-center align-items-center gap-3">
-                    <Calendar size={24} />
-                    <ChevronLeft role="button" onClick={() => setWeekOffset(weekOffset - 1)} />
+                    <Calendar size={24}/>
+                    <ChevronLeft role="button" onClick={() => setWeekOffset(weekOffset - 1)}/>
                     <span>
                         {startOfWeek.format('DD')} - {startOfWeek.add(6, 'day').format('DD MMMM YYYY')}
                     </span>
-                    <ChevronRight role="button" onClick={() => setWeekOffset(weekOffset + 1)} />
+                    <ChevronRight role="button" onClick={() => setWeekOffset(weekOffset + 1)}/>
                 </Card.Body>
             </Card>
 
             {loading ? (
                 <div className="text-center my-5">
-                    <Spinner animation="border" />
+                    <Spinner animation="border"/>
                 </div>
             ) : (
                 <Row className="justify-content-center flex-nowrap overflow-auto px-4">
