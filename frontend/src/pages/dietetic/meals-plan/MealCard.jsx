@@ -36,7 +36,7 @@ const MealCard = ({day, date, meals = []}) => {
                 <hr/>
                 {/*If no meals for a day then show it*/}
                 {meals.length === 0 ? (
-                    <div style={{color: '#aaa', fontStyle: theme.fonts.body, marginTop: '2rem'}}>
+                    <div style={{color: '#aaa', fontStyle: theme.fonts.body, marginTop: '2rem', marginBottom: '1rem'}}>
                         No meals planned for this day.
                     </div>
                 ) : (

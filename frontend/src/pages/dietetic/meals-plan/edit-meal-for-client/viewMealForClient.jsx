@@ -145,7 +145,7 @@ const ViewMealForClient = () => {
 
                         {meals && meals.length > 0 ? (
                             meals.map((meal, index) => (
-                                <Card key={index} className="mb-4 shadow-sm mx-auto p-0" style={{maxWidth: '600px'}}
+                                <Card key={index} className="mb-4 shadow-sm mx-auto p-0" style={{maxWidth: '600px', cursor: "pointer"}}
                                       onClick={() => handleNavigateToRecipe(meal)}>
                                     <Card.Body className="mt-0 mb-0 pt-0">
                                         <h3 style={{fontSize: '24px'}} className="mt-3">
@@ -162,10 +162,10 @@ const ViewMealForClient = () => {
                                         </Row>
 
                                         <Row>
-                                            <Col>{meal.totalKcal} kcal </Col>
-                                            <Col>{meal.totalProtein} g</Col>
-                                            <Col> {meal.totalFats} g</Col>
-                                            <Col>{meal.totalCarbs} g</Col>
+                                            <Col>{meal.totalKcal.toFixed(2)} kcal </Col>
+                                            <Col>{meal.totalProtein.toFixed(2)} g</Col>
+                                            <Col> {meal.totalFats.toFixed(2)} g</Col>
+                                            <Col>{meal.totalCarbs.toFixed(2)} g</Col>
                                         </Row>
                                     </Card.Body>
                                 </Card>
