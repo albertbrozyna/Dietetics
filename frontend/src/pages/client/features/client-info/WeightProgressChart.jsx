@@ -75,8 +75,8 @@ const WeightProgressChart = () => {
 
     if (chartData.length === 0) {
         return (
-            <Card className="p-4 shadow-sm mb-3">
-                <h5 className="text-center mb-3" style={{ color: colors?.primary_red || '#531ECE', height:"min-content"}}>
+            <Card className="p-4 shadow-sm mb-3" style={{height: "min-content"}}>
+                <h5 className="text-center mb-3" style={{ color: colors?.primary_red || '#531ECE'}}>
                     Weight Progress
                 </h5>
                 <div className="text-center text-muted">

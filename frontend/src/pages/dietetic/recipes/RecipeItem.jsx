@@ -16,10 +16,10 @@ const RecipeItem = ({ recipe }) => {
                     <strong className="recipe-title-text mb-0">{recipe.name}</strong>
                     <div className="text-muted small d-flex flex-wrap">
                         <div className="me-2">{recipe.mealType}</div>
-                        <div className="me-2">Cals: {recipe.totalKcal.toFixed(0)} kcal</div>
-                        <div className="me-2">Protein: {recipe.totalProtein.toFixed(0)} g</div>
-                        <div className="me-2">Fats: {recipe.totalFats.toFixed(0)} g</div>
-                        <div className="me-2">Carbs: {recipe.totalCarbs.toFixed(0)} g</div>
+                        <div className="me-2">Cals: {recipe.totalKcal.toFixed(2)} kcal</div>
+                        <div className="me-2">Protein: {recipe.totalProtein.toFixed(2)} g</div>
+                        <div className="me-2">Fats: {recipe.totalFats.toFixed(2)} g</div>
+                        <div className="me-2">Carbs: {recipe.totalCarbs.toFixed(2)} g</div>
                     </div>
                 </Col>
                 <Col xs="auto" className="d-flex align-items-center">

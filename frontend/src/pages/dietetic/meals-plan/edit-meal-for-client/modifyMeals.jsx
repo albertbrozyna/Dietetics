@@ -95,142 +95,160 @@ const ModifyMeals = () => {
     };
 
     return (
-    <div className="d-flex justify-content-center mt-5">
-        <div style={{ padding: '2rem', fontFamily: theme.fonts.body }} className="bg-white w-75">
-            <h1 style={{
-                fontSize: '64px',
-                textAlign: 'center',
-                color: colors.primary_red
-            }}>
-                Dietitian<span style={{ color: colors.primary_green }}>+</span>
-            </h1>
+        <div className="d-flex justify-content-center mt-5">
+            <div style={{ padding: '2rem', fontFamily: theme.fonts.body }} className="bg-white w-75">
+                <h1 style={{
+                    fontSize: '64px',
+                    textAlign: 'center',
+                    color: colors.primary_red
+                }}>
+                    Dietitian<span style={{ color: colors.primary_green }}>+</span>
+                </h1>
 
-            <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>
-                Add Meals for {day} - {date}
-            </h2>
+                <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                    Add Meals for {day} - {date}
+                </h2>
 
-            <div style={{ maxWidth: '600px', margin: '0 auto', marginBottom: '2rem' }}>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <input
-                        type="text"
-                        placeholder="Search recipes..."
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        onKeyDown={e => e.key === 'Enter' && handleSearch()}
-                        style={{ flex: 1, padding: '0.5rem', fontSize: '1rem' }}
-                    />
-                    <button onClick={handleSearch} style={{ padding: '0.5rem 1rem' }}>
-                        Search
-                    </button>
-                </div>
-
-                {loading && <p style={{ textAlign: 'center' }}>Loading...</p>}
-                {searchError && <p style={{ color: 'red', textAlign: 'center' }}>{searchError}</p>}
-
-                {results.map(rec => (
-                    <div key={rec.recipeId} style={{
-                        border: '1px solid #ccc',
-                        padding: '1rem',
-                        marginTop: '1rem',
-                        borderRadius: '8px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
-                    }}>
-                        <div>
-                            <strong>{rec.name}</strong><br />
-                            <small>{rec.description || ''}</small>
-                        </div>
-                        <button
-                            onClick={() => handleAddRecipe(rec)}
-                            disabled={!!meals.find(m => m.recipeId === rec.recipeId)}
-                        >
-                            {meals.find(m => m.recipeId === rec.recipeId) ? 'Added' : 'Add'}
+                <div style={{ maxWidth: '600px', margin: '0 auto', marginBottom: '2rem' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <input
+                            type="text"
+                            placeholder="Search recipes..."
+                            value={searchTerm}
+                            onChange={e => setSearchTerm(e.target.value)}
+                            onKeyDown={e => e.key === 'Enter' && handleSearch()}
+                            style={{ flex: 1, padding: '0.5rem', fontSize: '1rem' }}
+                        />
+                        <button onClick={handleSearch} style={{ padding: '0.5rem 1rem' }}>
+                            Search
                         </button>
                     </div>
-                ))}
-            </div>
 
-            <h3 style={{ textAlign: 'center' }}>Selected Meals</h3>
+                    {loading && <p style={{ textAlign: 'center' }}>Loading...</p>}
+                    {searchError && <p style={{ color: 'red', textAlign: 'center' }}>{searchError}</p>}
 
-            <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-                {meals.length === 0 ? (
-                    <p style={{ textAlign: 'center' }}>No meals selected yet.</p>
-                ) : (
-                    meals.map(meal => {
-                        const imageSrc = meal.imageUrl
-                            ? meal.imageUrl
-                            : meal.imageData
-                                ? `data:image/jpeg;base64,${meal.imageData}`
-                                : null;
+                    {results.map(rec => (
+                        <div key={rec.recipeId} style={{
+                            border: '1px solid #ccc',
+                            padding: '1rem',
+                            marginTop: '1rem',
+                            borderRadius: '8px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center'
+                        }}>
+                            <div>
+                                <strong>{rec.name}</strong><br />
+                                <small>{rec.description || ''}</small>
+                            </div>
+                            <button
+                                onClick={() => handleAddRecipe(rec)}
+                                disabled={!!meals.find(m => m.recipeId === rec.recipeId)}
+                            >
+                                {meals.find(m => m.recipeId === rec.recipeId) ? 'Added' : 'Add'}
+                            </button>
+                        </div>
+                    ))}
+                </div>
 
-                        return (
-                            <div key={meal.recipeId} style={{
-                                border: '1px solid #ddd',
-                                borderRadius: '8px',
-                                padding: '1rem',
-                                marginBottom: '1rem'
-                            }}>
-                                <div style={{ display: 'flex', gap: '1rem' }}>
-                                    {imageSrc && (
-                                        <img src={imageSrc} alt={meal.name}
-                                             style={{ width: '100px', height: '100px', objectFit: 'cover', borderRadius: '8px' }} />
-                                    )}
-                                    <div style={{ flex: 1 }}>
-                                        <h4>{meal.name}</h4>
-                                        <p><strong>Type:</strong> {meal.mealType}</p>
-                                        <p><strong>Kcal:</strong> {meal.totalKcal}, <strong>Protein:</strong> {meal.totalProtein}g, <strong>Carbs:</strong> {meal.totalCarbs}g, <strong>Fats:</strong> {meal.totalFats}g</p>
-                                        <p><strong>Preparation:</strong> {meal.preparationSteps?.slice(0, 100)}...</p>
-                                    </div>
-                                    <div>
-                                        <label>Time:</label><br />
-                                        <input
-                                            type="time"
-                                            value={meal.scheduledTime}
-                                            onChange={(e) => handleTimeChange(meal.recipeId, e.target.value)}
-                                        />
-                                        <br />
-                                        <button
-                                            onClick={() => setMeals(meals.filter(m => m.recipeId !== meal.recipeId))}
-                                            style={{ marginTop: '0.5rem', color: 'red' }}
-                                        >
-                                            Remove
-                                        </button>
+                <h3 style={{ textAlign: 'center' }}>Selected Meals</h3>
+
+                <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+                    {meals.length === 0 ? (
+                        <p style={{ textAlign: 'center' }}>No meals selected yet.</p>
+                    ) : (
+                        meals.map(meal => {
+                            return (
+                                <div key={meal.recipeId} className="mb-4 shadow-sm mx-auto card"
+                                     style={{
+                                         maxWidth: '800px',
+                                         border: '1px solid #dee2e6',
+                                         borderRadius: '12px',
+                                         padding: '1rem',
+                                         fontFamily: theme.fonts.body
+                                     }}>
+                                    <div className="d-flex flex-column">
+                                        <h3 style={{ fontSize: '20px' }}>
+                                            <strong>Time:</strong>&nbsp;
+                                            <input
+                                                type="time"
+                                                value={meal.scheduledTime}
+                                                onChange={(e) => handleTimeChange(meal.recipeId, e.target.value)}
+                                                style={{
+                                                    padding: '0.25rem',
+                                                    border: '1px solid #ccc',
+                                                    borderRadius: '4px'
+                                                }}
+                                            />
+                                        </h3>
+                                        <h4 className="text-success mt-2 mb-1" style={{ fontSize: '22px' }}>
+                                            <strong>{meal.name}</strong>
+                                        </h4>
+                                        <h5 style={{ fontSize: '18px' }}>
+                                            <strong>Type:</strong> {meal.mealType}
+                                        </h5>
+
+                                        <div className="row mt-2 mb-1 text-center" style={{ fontWeight: 'bold' }}>
+                                            <div className="col">Calories</div>
+                                            <div className="col">Protein</div>
+                                            <div className="col">Fats</div>
+                                            <div className="col">Carbs</div>
+                                        </div>
+                                        <div className="row text-center mb-3">
+                                            <div className="col">{meal.totalKcal.toFixed(2)} kcal</div>
+                                            <div className="col">{meal.totalProtein.toFixed(2)} g</div>
+                                            <div className="col">{meal.totalFats.toFixed(2)} g</div>
+                                            <div className="col">{meal.totalCarbs.toFixed(2)} g</div>
+                                        </div>
+
+                                        {meal.preparationSteps && (
+                                            <p style={{ fontSize: '14px', color: '#666' }}>
+                                                <strong>Preparation:</strong> {meal.preparationSteps.slice(0, 100)}...
+                                            </p>
+                                        )}
+
+                                        <div className="text-end mt-2">
+                                            <button
+                                                onClick={() => setMeals(meals.filter(m => m.recipeId !== meal.recipeId))}
+                                                style={{ color: '#FF5050F0', border: 'none', borderRadius: "4px" }}
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        );
-                    })
-                )}
+                            );
+                        })
+                    )}
 
-                {formError && (
-                    <p style={{
-                        color: 'red',
-                        textAlign: 'center',
-                        fontWeight: 'bold',
-                        marginTop: '1rem'
-                    }}>
-                        {formError}
-                    </p>
-                )}
+                    {formError && (
+                        <p style={{
+                            color: 'red',
+                            textAlign: 'center',
+                            fontWeight: 'bold',
+                            marginTop: '1rem'
+                        }}>
+                            {formError}
+                        </p>
+                    )}
 
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>
-                    <button
-                        onClick={handleSave}
-                        style={{ padding: '0.75rem 2rem', backgroundColor: 'green', color: 'white', fontWeight: 'bold', borderRadius: '6px' }}
-                    >
-                        Save Meals
-                    </button>
-                    <button
-                        onClick={() => navigate('/mealsPlan')}
-                        style={{ padding: '0.75rem 2rem', backgroundColor: '#ccc', borderRadius: '6px' }}
-                    >
-                        Cancel
-                    </button>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>
+                        <button
+                            onClick={handleSave}
+                            style={{ padding: '0.75rem 2rem', backgroundColor: 'green', color: 'white', fontWeight: 'bold', borderRadius: '6px' }}
+                        >
+                            Save Meals
+                        </button>
+                        <button
+                            onClick={() => navigate('/mealsPlan')}
+                            style={{ padding: '0.75rem 2rem', backgroundColor: '#ccc', borderRadius: '6px' }}
+                        >
+                            Cancel
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
     );
 };
 
