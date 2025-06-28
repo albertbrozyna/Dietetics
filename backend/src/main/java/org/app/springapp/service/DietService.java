@@ -40,32 +40,32 @@ public class DietService {
                 .build();
     }
 
-    public List<DietDTO> getPublicDiets(){
+    public List<DietDTO> getPublicDiets() {
         List<Diet> publicDiets = dietRepository.findByPrivateDietFalse();
 
         List<DietDTO> dietDTOS = new ArrayList<>();
 
-        for(Diet diet : publicDiets) {
+        for (Diet diet : publicDiets) {
             dietDTOS.add(mapDietToDto(diet));
         }
 
         return dietDTOS;
     }
 
-    public List<DietDTO>getDietsByDietitian(String dietitianID){
+    public List<DietDTO> getDietsByDietitian(String dietitianID) {
         List<Diet> publicDiets = dietRepository.findByDietitianId(dietitianID);
 
         List<DietDTO> dietDTOS = new ArrayList<>();
 
-        for(Diet diet : publicDiets) {
+        for (Diet diet : publicDiets) {
             dietDTOS.add(mapDietToDto(diet));
         }
 
         return dietDTOS;
     }
 
-    public Diet saveDiet(Diet diet){
-        return  dietRepository.save(diet);
+    public Diet saveDiet(Diet diet) {
+        return dietRepository.save(diet);
     }
 
 
@@ -86,15 +86,15 @@ public class DietService {
                 purpose(diet.purpose()).
                 build();
 
-                saveDiet(newDiet);
+        saveDiet(newDiet);
 
-                return new DietResponse("Diet added successfully");
+        return new DietResponse("Diet added successfully");
     }
 
-    public DietResponse deleteDiet(String id){
+    public DietResponse deleteDiet(String id) {
         Optional<Diet> diet = dietRepository.findById(id);
 
-        if(diet.isEmpty()){
+        if (diet.isEmpty()) {
             throw new DietException("Diet with this id doesn't exists");
         }
 
@@ -103,10 +103,10 @@ public class DietService {
         return new DietResponse("Dieted deleted successfully");
     }
 
-    public DietDTO updateDiet(DietDTO updatedDiet){
+    public DietDTO updateDiet(DietDTO updatedDiet) {
         Optional<Diet> dietOpt = dietRepository.findById(updatedDiet.id());
 
-        if(dietOpt.isEmpty()){
+        if (dietOpt.isEmpty()) {
             throw new DietException("Diet with this id doesn't exist");
         }
 
@@ -141,71 +141,70 @@ public class DietService {
     }
 
 
-
-    public void validateUsers(String dietitianId,String clientId){
+    public void validateUsers(String dietitianId, String clientId) {
         User dietitian = userRepository.findPersonById(dietitianId);
 
-        if(dietitian == null){
+        if (dietitian == null) {
             throw new UserNotExistsException("Dietitian with this id not exists");
         }
 
         User client = userRepository.findPersonById(clientId);
 
-        if(client == null){
+        if (client == null) {
             throw new UserNotExistsException("Client with this id not exists");
         }
 
         // Check the role
-        if(client.getRole() != Role.CLIENT){
+        if (client.getRole() != Role.CLIENT) {
             throw new UserNotExistsException("User is not a client.");
         }
 
-        if(dietitian.getRole() != Role.DIETETIC){
+        if (dietitian.getRole() != Role.DIETETIC) {
             throw new UserNotExistsException("Dietitian is not a client.");
         }
     }
 
     // Method do add diet to client
-    public DietResponse assignDietToClient(String clientID, String dietitianID, String dietId,String startDate){
+    public DietResponse assignDietToClient(String clientID, String dietitianID, String dietId, String startDate) {
         // Check if diet exist
-        Optional<Diet>diet = dietRepository.findById(dietId);
+        Optional<Diet> diet = dietRepository.findById(dietId);
 
-        if(diet.isEmpty()){
+        if (diet.isEmpty()) {
             throw new DietException("Diet with this ID doesn't exists.");
         }
 
         // Parse diet
-        try{
+        try {
             LocalDate parsedDate = LocalDate.parse(startDate);
 
-            Map<LocalDate,DietDay> dietDays = new TreeMap<>();
+            Map<LocalDate, DietDay> dietDays = new TreeMap<>();
             LocalDate dateWhenDietStart = parsedDate;
 
-            for(DietDay d : diet.get().getDays()){
-                dietDays.put(dateWhenDietStart,d);
+            for (DietDay d : diet.get().getDays()) {
+                dietDays.put(dateWhenDietStart, d);
                 dateWhenDietStart = dateWhenDietStart.plusDays(1);
             }
 
-            return assignDietDaysToClient(clientID,dietitianID,dietDays);
-        }catch (DateTimeParseException e){
-           throw new DietException("Incorrect diet start date");
+            return assignDietDaysToClient(clientID, dietitianID, dietDays);
+        } catch (DateTimeParseException e) {
+            throw new DietException("Incorrect diet start date");
         }
     }
 
-    public DietResponse assignDietDaysToClient(String clientID, String dietitianID, Map<LocalDate, DietDay> diet){
+    public DietResponse assignDietDaysToClient(String clientID, String dietitianID, Map<LocalDate, DietDay> diet) {
         // Check if client and dietitian exists
-        validateUsers(dietitianID,clientID);
+        validateUsers(dietitianID, clientID);
 
         User dietitian = userRepository.findPersonById(dietitianID);
         User client = userRepository.findPersonById(clientID);
 
         // Check if the client is assigned to dietitian
-        if(!dietitian.getClientIds().contains(clientID)){
+        if (!dietitian.getClientIds().contains(clientID)) {
             throw new NotDieteticClientException("This client is not assigned to this dietetic");
         }
 
         // Assign a diet
-        Map<LocalDate,DietDay>clientDiet = client.getDiet();
+        Map<LocalDate, DietDay> clientDiet = client.getDiet();
         clientDiet.putAll(diet);
         client.setDiet(clientDiet);
         userRepository.save(client);
@@ -219,15 +218,15 @@ public class DietService {
         List<Diet> publicDiets = dietRepository.findByPrivateDietFalseAndDietitianIdNot(dietitianID);
         List<DietDTO> dietDTOS = new ArrayList<>();
 
-        for(Diet diet : publicDiets) {
+        for (Diet diet : publicDiets) {
             dietDTOS.add(mapDietToDto(diet));
         }
 
         return dietDTOS;
     }
 
-    public Map<LocalDate,DietDay> getMealsPlan(String dietitianId,String clientId){
-        validateUsers(dietitianId,clientId);
+    public Map<LocalDate, DietDay> getMealsPlan(String dietitianId, String clientId) {
+        validateUsers(dietitianId, clientId);
 
         User user = userRepository.findPersonById(clientId);
 
@@ -270,13 +269,13 @@ public class DietService {
 
         List<DietDTO> dietDTOS = new ArrayList<>();
 
-        for(Diet d : diets){
+        for (Diet d : diets) {
             dietDTOS.add(mapDietToDto(d));
         }
         return dietDTOS;
     }
 
-    public void clearAllDiets(){
+    public void clearAllDiets() {
         dietRepository.deleteAll();
     }
 
@@ -284,60 +283,47 @@ public class DietService {
         return dietRepository.count();
     }
 
-
-    // TODO To test
-    public List<Ingredient> getShoppingList(String clientId, String startDate,String endDate){
+    public Map<LocalDate, List<Recipe>> getDailyRecipes(String clientId, String startDate, String endDate) {
         User user = userRepository.findPersonById(clientId);
+        if (user == null) throw new UserNotExistsException("User doesn't exist");
 
-        if(user == null){
-            throw new UserNotExistsException("User don't exists");
+        LocalDate start = LocalDate.parse(startDate);
+        LocalDate end = LocalDate.parse(endDate);
+        Map<LocalDate, DietDay> diet = user.getDiet();
+
+        Map<LocalDate, List<Recipe>> result = new TreeMap<>();
+
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            DietDay day = diet.get(date);
+            if (day != null) {
+                List<Recipe> recipes = new ArrayList<>(day.getRecipes().values());
+                result.put(date, recipes);
+            }
         }
 
-        try {
-            // Start date and end date
-            LocalDate startDateParsed = LocalDate.parse(startDate);
-            LocalDate endDateParsed = LocalDate.parse(endDate);
+        return result;
+    }
 
-            // Check if the date is correct
-            if(startDateParsed.isAfter(endDateParsed)){
-                throw new DietException("Given dates are incorrect, start date is after end date");
-            }
+    public List<Ingredient> getWeeklyIngredientSummary(Map<LocalDate, List<Recipe>> dailyMeals) {
+        Map<String, Ingredient> summary = new HashMap<>();
 
-            Map<LocalDate,DietDay> userDiet = user.getDiet();
+        for (List<Recipe> recipes : dailyMeals.values()) {
+            for (Recipe recipe : recipes) {
+                for (Ingredient i : recipe.getIngredientList()) {
+                    String key = i.getProduct().getName() + "|" + i.getUnit();
 
-            // TODO need to add two ingredients together if one there are two same ingredients with the same id
-            List<Ingredient> shoppingList = new ArrayList<>();
-
-            for(LocalDate date = startDateParsed; date.isBefore(endDateParsed);date = date.plusDays(1)){
-                // Get the diet day
-                Map<String,Recipe> recipes = userDiet.get(date).getRecipes();
-
-                for (String key : recipes.keySet()) {
-                    Recipe recipe = recipes.get(key);
-                    // Add all to shopping list fo a few days
-                    List<Ingredient>recipeIngredients = recipe.getIngredientList();
-                    for(Ingredient i : recipeIngredients){
-                        boolean productExistsOnList = false;
-                        for(Ingredient s : shoppingList){
-                            // Check if a product exists already in recipe and units are the same
-                            if(s.getProduct().getProductID().equals(i.getProduct().getProductID()) && s.getUnit().equals(i.getUnit())){
-                                // If exists add quantity to shopping list
-                                float quantity = i.getQuantity() + s.getQuantity();
-                                s.setQuantity(quantity); // add quantity
-                                productExistsOnList = true;
-                                break;
-                            }
+                    summary.compute(key, (k, existing) -> {
+                        if (existing == null) {
+                            return new Ingredient(i.getProduct(), i.getQuantity(), i.getUnit());
                         }
-                        // if doesn't exist then add it
-                        if(!productExistsOnList){
-                            shoppingList.add(i);
-                        }
-                    }
+                        existing.setQuantity(existing.getQuantity() + i.getQuantity());
+                        return existing;
+                    });
                 }
             }
-            return shoppingList;
-        } catch (DateTimeParseException e) {
-            throw new DietException("Invalid date format. Expected format: yyyy-MM-dd");
         }
+
+        return new ArrayList<>(summary.values());
     }
+
 }
