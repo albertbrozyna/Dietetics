@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.app.springapp.dto.ShoppingListDTO;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -94,9 +95,22 @@ public class DietController {
         return ResponseEntity.status(HttpStatus.OK).body(dietService.assignDietToClient(assignData.clientId(), assignData.dietitianId(), assignData.dietId(), assignData.startDate()));
     }
 
-    // TODO to test
     @GetMapping("/shopping-list")
-    public ResponseEntity<List<Ingredient>>getShoppingList(@RequestBody  ShoppingListDTO shoppingListData){
-        return ResponseEntity.status(HttpStatus.OK).body(dietService.getShoppingList(shoppingListData.clientId(),shoppingListData.startDate(),shoppingListData.endDate()));
+    public ResponseEntity<Map<String, Object>> getShoppingList(
+            @RequestParam String clientId,
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        Map<LocalDate, List<Recipe>> dailyMeals = dietService.getDailyRecipes(clientId, startDate, endDate);
+        List<Ingredient> weeklyIngredients = dietService.getWeeklyIngredientSummary(dailyMeals);
+
+        response.put("dailyMeals", dailyMeals);
+        response.put("weeklyIngredients", weeklyIngredients);
+
+        return ResponseEntity.ok(response);
     }
+
+
 }
