@@ -61,7 +61,7 @@ const ClientInfoCard = () => {
     if (error) return <p>Error: {error}</p>;
 
     return (
-        <Card className="p-4 shadow-sm flex-fill" style={{height: "auto"}}>
+        <Card className="p-4 shadow-sm flex-fill mb-3" style={{height: "auto"}}>
             <div className="d-flex align-items-center flex-column text-center">
 
                 <div style={{alignItems: "center", width: 100, height: 100}}>

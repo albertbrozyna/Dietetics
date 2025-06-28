@@ -67,16 +67,29 @@ const ClientViewRecipeForClient = () => {
                         />
                     </Col>
 
-                    <Col md={6}>
+                    <Col md={4}>
                         <h5 className="section-heading">Ingredients</h5>
                         <ListGroup variant="flush">
-                            {recipe.ingredientList?.map((item) => (
-                                <ListGroup.Item key={item.product.productID || item.product.name} className="ingredient-item">
-                                    • {item.product.name} – {item.quantity} {displayUnit(item.unit)}
+                            {recipe.ingredientList?.map((item, idx) => (
+                                <ListGroup.Item key={idx} className="ingredient-item">
+                                    • <b>{item.product.name}</b> – {item.quantity} {displayUnit(item.unit)}
                                 </ListGroup.Item>
                             ))}
                         </ListGroup>
                     </Col>
+                    {recipe && (
+                        <>
+                            <Col md={2}>
+                                <h5 className="section-heading mt-4">Nutrition Facts</h5>
+                                <ListGroup variant="flush" className="mb-3">
+                                    <ListGroup.Item className="ps-3"><b>Calories: </b>{recipe.totalKcal.toFixed(2)} kcal</ListGroup.Item>
+                                    <ListGroup.Item className="ps-3"><b>Protein: </b>{recipe.totalProtein.toFixed(2)} g</ListGroup.Item>
+                                    <ListGroup.Item className="ps-3"><b>Fat: </b>{recipe.totalFats.toFixed(2)} g</ListGroup.Item>
+                                    <ListGroup.Item className="ps-3"><b>Carbs: </b>{recipe.totalCarbs.toFixed(2)} g</ListGroup.Item>
+                                </ListGroup>
+                            </Col>
+                        </>
+                    )}
                 </Row>
 
                 <h5 className="section-heading mt-5">Preparation</h5>
