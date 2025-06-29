@@ -303,7 +303,7 @@ const RecipeAdd = () => {
                 )}
 
                 {searchedProducts.length > 0 && (
-                    <ListGroup className="mt-3 shadow-sm">
+                    <ListGroup className="mt-3">
                         {searchedProducts.map(product => {
                             const isSelected = selectedProduct?.productID === product.productID;
                             return (
@@ -319,11 +319,18 @@ const RecipeAdd = () => {
                                 >
                                     <div className="d-flex align-items-center gap-2">
                                         {isSelected && <span className="text-success">✓</span>}
-                                        <div>
-                                            <strong>{product.name}</strong>
-                                            <div className="text-muted small">
-                                                {product.category} | {product.kcalPerKg} kcal
-                                            </div>
+
+                                        <strong>{product.name}</strong>
+                                        <div className="text-muted small">
+                                            {product.category} | {(() => {
+                                            const grams = toGrams(parseFloat(quantity || 0), unit);
+                                            const kcal = (product.kcalPerKg * grams) / 1000;
+                                            const carbs = (product.carbsPerKg * grams) / 1000;
+                                            const proteins = (product.proteinsPerKg * grams) / 1000;
+                                            const fats = (product.fatsPerKg * grams) / 1000;
+
+                                            return `${kcal.toFixed(1)} kcal | ${carbs.toFixed(1)}g carbs | ${proteins.toFixed(1)}g proteins | ${fats.toFixed(1)}g fats`;
+                                        })()}
                                         </div>
                                     </div>
                                 </ListGroup.Item>
