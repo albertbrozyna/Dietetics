@@ -208,7 +208,7 @@ const AddPatternForm = () => {
                         <>
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="primary" onClick={() => navigate("/diets/new-plan", {state: pattern})}>
+                                    <Button variant="primary" onClick={() => navigate("/diets/show-diet", {state: pattern})}>
                                         Show diet plan
                                     </Button>
                                 </Col>

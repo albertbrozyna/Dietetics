@@ -83,6 +83,18 @@ public class DietController {
         return ResponseEntity.ok(resp);
     }
 
+    @PutMapping("/update-day-new-diet")
+    public ResponseEntity<DietResponse> updateDayNewDiet(
+            @RequestParam String dietitianId,
+            @RequestParam String clientId,
+            @RequestBody(required = false) Map<String, Recipe> dietDay
+    ) {
+        LocalDate today = LocalDate.now();
+        DietResponse resp = dietService.updateDayNewDiet(dietitianId, clientId, today.toString(), dietDay);
+        System.out.println("Hit");
+        return ResponseEntity.ok(resp);
+    }
+
 
     @GetMapping("/search")
     public ResponseEntity<List<DietDTO>> getProductsByName(@RequestParam String query) {

@@ -1,95 +1,76 @@
-import React, {useEffect, useState} from 'react';
-import {Row, Card, Spinner} from 'react-bootstrap';
-import {ChevronLeft, ChevronRight, Calendar} from 'react-bootstrap-icons';
-import dayjs from 'dayjs';
-import {DIET_API} from '../../../../constans/config.js';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+import { Row, Card, Spinner, Button } from 'react-bootstrap';
+import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
+import { useNavigate, useLocation } from 'react-router-dom';
 import MealCardCreateDiet from "./MealCardCreateDiet.jsx";
 
 const MealPlanCreateDiet = () => {
-    const [weekOffset, setWeekOffset] = useState(0);
-    const [mealPlanData, setMealPlanData] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+    const location = useLocation();
 
-    const dietApi = axios.create({
-        baseURL: DIET_API,
-        timeout: 5000
+    const [weekOffset, setWeekOffset] = useState(0);
+    const [mealPlanData, setMealPlanData] = useState(() => {
+        // Przy inicjalizacji próbuj wczytać z localStorage, jeśli są dane
+        const storedMeals = JSON.parse(localStorage.getItem('mealsPerDay'));
+        if (storedMeals) {
+            // Zamień obiekt {day: meals} na tablicę [{label, meals}, ...] dla 7 dni
+            // Jeśli klucze to np. "Day 1", "Day 2", itd.
+            return Array.from({ length: 7 }).map((_, idx) => {
+                const label = `Day ${idx + 1}`;
+                return {
+                    label,
+                    meals: storedMeals[label] || [],
+                };
+            });
+        }
+        // Domyślne puste dane jeśli brak w localStorage
+        return Array.from({ length: 7 }).map((_, idx) => ({
+            label: `Day ${idx + 1}`,
+            meals: [],
+        }));
     });
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        const dietitian = JSON.parse(localStorage.getItem('user'));
-        const clientId = JSON.parse(localStorage.getItem('selectedClient'));
-
-        if (!dietitian || !clientId) {
-            console.error("Please select a client first");
-            setLoading(false);
-            return;
+        if (location.state && location.state.day && location.state.meals) {
+            setMealPlanData(prev =>
+                prev.map(entry =>
+                    entry.label === location.state.day
+                        ? { ...entry, meals: location.state.meals }
+                        : entry
+                )
+            );
         }
-
-        const dietitianId = dietitian.id;
-
-        const fetchMeals = async () => {
-            try {
-                const res = await dietApi.get(`/meals-plan`, {
-                    params: {
-                        dietitianId,
-                        clientId
-                    },
-                    withCredentials: true
-                });
-
-
-                const data = res.data;
-
-                const formatted = Object.entries(data || {}).map(([date, value]) => {
-                    const sortedMealsArray = Object.entries(value.recipes || {})
-                        .sort((a, b) => {
-                            const [hA, mA] = a[0].split(':').map(Number);
-                            const [hB, mB] = b[0].split(':').map(Number);
-                            return hA !== hB ? hA - hB : mA - mB;
-                        })
-                        .map(([time, meal]) => ({
-                            time,
-                            ...meal
-                        }));
-
-                    return {
-                        date,
-                        meals: sortedMealsArray
-                    };
-                });
-
-                setMealPlanData(formatted);
-            } catch (err) {
-                console.error('Error fetching meal plan:', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchMeals();
-    }, []);
+    }, [location.state]);
 
     const startOfWeek = 1 + weekOffset * 7;
 
-    const fullWeek = Array.from({length: 7}).map((_, idx) => {
-        const globalDayIndex = weekOffset * 7 + idx + 1; // np. 1-7, 8-14, ...
-        const date = startOfWeek + idx;
+    // Wyświetlane 7 dni (uwaga: tu możesz rozwinąć logikę, jeśli masz więcej niż 7 dni)
+    const fullWeek = mealPlanData.slice(weekOffset * 7, weekOffset * 7 + 7);
 
-        const found = mealPlanData.find(entry => dayjs(entry.date).isSame(date, 'day'));
+    const handleSave = () => {
+        // Zamień tablicę na obiekt { label: meals }
+        const mealsObject = mealPlanData.reduce((acc, { label, meals }) => {
+            acc[label] = meals;
+            return acc;
+        }, {});
 
-        return {
-            label: `Day ${globalDayIndex}`,
-            meals: found ? found.meals : []
-        };
-    });
+        localStorage.setItem('mealsPerDay', JSON.stringify(mealsObject));
+        console.log("Saved meal plan:", mealsObject);
 
+        navigate(-1);
+    };
+
+    const handleCancel = () => {
+        console.log("Cancelled");
+        navigate(-1);
+    };
 
     return (
         <>
-            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{margin: '0 auto'}}>
+            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{ margin: '0 auto' }}>
                 <Card.Body className="d-flex justify-content-center align-items-center gap-3">
-                    <Calendar size={24}/>
+                    <Calendar size={24} />
                     <ChevronLeft
                         role="button"
                         onClick={() => {
@@ -97,20 +78,23 @@ const MealPlanCreateDiet = () => {
                         }}
                         style={{
                             opacity: weekOffset === 0 ? 0.3 : 1,
-                            cursor: weekOffset === 0 ? 'not-allowed' : 'pointer'
+                            cursor: weekOffset === 0 ? 'not-allowed' : 'pointer',
                         }}
                     />
 
                     <span>
                         Day: {startOfWeek} - {startOfWeek + 6}
                     </span>
-                    <ChevronRight role="button" onClick={() => setWeekOffset(weekOffset + 1)}/>
+                    <ChevronRight
+                        role="button"
+                        onClick={() => setWeekOffset(weekOffset + 1)}
+                    />
                 </Card.Body>
             </Card>
 
             {loading ? (
                 <div className="text-center my-5">
-                    <Spinner animation="border"/>
+                    <Spinner animation="border" />
                 </div>
             ) : (
                 <Row className="justify-content-center flex-nowrap overflow-auto px-4">
@@ -123,6 +107,15 @@ const MealPlanCreateDiet = () => {
                     ))}
                 </Row>
             )}
+
+            <div className="d-flex flex-row gap-3 my-3 shadow card" style={{ margin: 'auto' }}>
+                <Button variant="outline-danger" onClick={handleCancel} style={{ width: '100px' }}>
+                    Cancel
+                </Button>
+                <Button variant="outline-success" onClick={handleSave} style={{ width: '100px' }}>
+                    Save
+                </Button>
+            </div>
         </>
     );
 };

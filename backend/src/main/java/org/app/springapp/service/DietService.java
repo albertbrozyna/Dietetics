@@ -264,6 +264,27 @@ public class DietService {
         return new DietResponse("Day updated successfully");
     }
 
+    public DietResponse updateDayNewDiet(String dietitianId, String clientId, String date, Map<String, Recipe> dietDay) {
+        validateUsers(dietitianId, clientId);
+        // If diet day is empty then use threeMap
+        if (dietDay == null) {
+            dietDay = new TreeMap<>();
+        }
+
+        User user = userRepository.findPersonById(clientId);
+
+
+        try {
+            LocalDate dietDate = LocalDate.parse(date);
+            user.getDiet().put(dietDate, new DietDay(dietDay));
+            userRepository.save(user);
+        } catch (DateTimeParseException e) {
+            throw new DietException("Invalid date format. Expected format: yyyy-MM-dd");
+        }
+
+        return new DietResponse("Day updated successfully");
+    }
+
     public List<DietDTO> getProductsStartedWith(String query) {
         List<Diet> diets = dietRepository.findByNameContainingIgnoreCase(query);
 

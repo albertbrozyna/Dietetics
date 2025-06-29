@@ -36,12 +36,12 @@ public class  DataInitializer implements CommandLineRunner {
             User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Male","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
             User person2 = new User("Albert","Brozyna", LocalDate.of(2005, 7, 30),"Male","brozynaalbert@gmail.com","Dietetic", passwordEncoder.encode("bb"));
             User person3 = new User("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client", passwordEncoder.encode("bb"));
-            User person4 = new User("Zbyszek","Ciszek", LocalDate.now(),"Male","zb@gmail.com","Client", passwordEncoder.encode("bb"));
+            User person4 = new User("Zbyszek","Ciszek", LocalDate.now(),"Male","zb@gmail.com","Dietetic", passwordEncoder.encode("bb"));
 
             User savedUser1 = userService.saveUser(person1);
             User savedUser2 = userService.saveUser(person2);
-            userService.saveUser(person3);
-            userService.saveUser(person4);
+            User savedUser3 = userService.saveUser(person3);
+            User savedUser4 =userService.saveUser(person4);
             person2.assignClientToDietitian(person1.getId());
 
             userService.updateUser(person2);
@@ -279,7 +279,7 @@ public class  DataInitializer implements CommandLineRunner {
                     .name("Weight Loss Plan")
                     .description("A balanced, calorie-deficit diet focused on fat loss.")
                     .purpose("Includes high-protein meals.")
-                    .dietitianId(savedUser2.getId())
+                    .dietitianId(savedUser4.getId())
                     .startDate(LocalDate.now())
                     .endDate(LocalDate.now().plusDays(7))
                     .totalKcal(1800f)

@@ -27,9 +27,15 @@ const ClientMealCard = ({day, date, meals = []}) => {
             }}
         >
             <div>
-                <h5 className="mb-1">
-                    <span style={{color: colors.primary_red, fontStyle: theme.fonts.heading}}>{date}</span>
-                    <br/>
+                <h5 className="my-3">
+                    {date !== null && (
+                        <>
+                            <span style={{color: colors.primary_red, fontStyle: theme.fonts.heading}}>
+                                {date}
+                            </span>
+                            <br/>
+                        </>
+                    )}
                     <span style={{color: colors.primary_green, fontStyle: theme.fonts.heading}}>{day}</span>
                 </h5>
                 <hr/>
