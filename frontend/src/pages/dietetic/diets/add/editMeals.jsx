@@ -63,14 +63,31 @@ const EditMeals = () => {
             return;
         }
 
-        // Konwertuj `scheduledTime` na `time`
         const updatedMeals = meals.map(({ scheduledTime, ...rest }) => ({
             ...rest,
             time: scheduledTime,
         }));
 
-        navigate('/diets/view-day', { state: { day, meals: updatedMeals } });
+        const currentDays = location.state?.days || [];
+
+        const existingIndex = currentDays.findIndex(d => d.day === day);
+
+        let updatedDays;
+        if (existingIndex !== -1) {
+            updatedDays = [...currentDays];
+            updatedDays[existingIndex] = { ...updatedDays[existingIndex], meals: updatedMeals };
+        } else {
+            updatedDays = [...currentDays, { day, meals: updatedMeals }];
+        }
+
+        navigate('/diets/view-day', {
+            state: {
+                ...location.state,
+                days: updatedDays
+            }
+        });
     };
+
 
     return (
         <div className="d-flex flex-column align-items-center min-vh-100 py-4">
