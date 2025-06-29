@@ -1,9 +1,10 @@
-import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
-import { useEffect, useState } from 'react';
+import {useNavigate, useLocation} from 'react-router-dom';
+import {useEffect, useState} from 'react';
+import {Form, Card, Row, Col, Button, Spinner, Alert} from 'react-bootstrap';
 import theme from '../../../../constans/theme.js';
 import colors from '../../../../constans/colors.js';
-import { DIET_API, RECIPE_API } from '../../../../constans/config.js';
+import {DIET_API, RECIPE_API} from '../../../../constans/config.js';
+import axios from 'axios';
 
 const ModifyMeals = () => {
     const navigate = useNavigate();
@@ -17,11 +18,11 @@ const ModifyMeals = () => {
     const [searchError, setSearchError] = useState(null);
     const [formError, setFormError] = useState(null);
 
-    const { day, date, meals: initialMeals = [] } = location.state || {};
-    const [meals, setMeals] = useState(initialMeals.map(m => ({ ...m, scheduledTime: m.time || '' })));
+    const {day, date, meals: initialMeals = []} = location.state || {};
+    const [meals, setMeals] = useState(initialMeals.map(m => ({...m, scheduledTime: m.time || ''})));
 
-    const recipeApi = axios.create({ baseURL: RECIPE_API, timeout: 5000 });
-    const dietApi = axios.create({ baseURL: DIET_API, timeout: 5000 });
+    const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
+    const dietApi = axios.create({baseURL: DIET_API, timeout: 5000});
 
     useEffect(() => {
         const storedDietitian = JSON.parse(localStorage.getItem('user'));
@@ -39,7 +40,7 @@ const ModifyMeals = () => {
         setLoading(true);
         setSearchError(null);
         try {
-            const resp = await recipeApi.get('/search', { params: { query: searchTerm } });
+            const resp = await recipeApi.get('/search', {params: {query: searchTerm}});
             setResults(resp.data || []);
         } catch (err) {
             setSearchError('Failed to fetch recipes.');
@@ -50,12 +51,12 @@ const ModifyMeals = () => {
 
     const handleAddRecipe = (recipe) => {
         if (!meals.find(m => m.recipeId === recipe.recipeId)) {
-            setMeals([...meals, { ...recipe, scheduledTime: '' }]);
+            setMeals([...meals, {...recipe, scheduledTime: ''}]);
         }
     };
 
     const handleTimeChange = (id, value) => {
-        setMeals(meals.map(meal => meal.recipeId === id ? { ...meal, scheduledTime: value } : meal));
+        setMeals(meals.map(meal => meal.recipeId === id ? {...meal, scheduledTime: value} : meal));
     };
 
     const handleSave = async () => {
@@ -73,7 +74,7 @@ const ModifyMeals = () => {
         }
 
         const mealMap = meals.reduce((acc, meal) => {
-            const { scheduledTime, ...rest } = meal;
+            const {scheduledTime, ...rest} = meal;
             acc[scheduledTime] = rest;
             return acc;
         }, {});
@@ -95,159 +96,166 @@ const ModifyMeals = () => {
     };
 
     return (
-        <div className="d-flex justify-content-center mt-5">
-            <div style={{ padding: '2rem', fontFamily: theme.fonts.body }} className="bg-white w-75">
-                <h1 style={{
-                    fontSize: '64px',
-                    textAlign: 'center',
-                    color: colors.primary_red
-                }}>
-                    Dietitian<span style={{ color: colors.primary_green }}>+</span>
-                </h1>
+        <div className="d-flex flex-column align-items-center min-vh-100 py-4">
+            <h1 style={{
+                fontSize: '100px',
+                fontWeight: 'bold',
+                fontStyle: 'italic',
+                color: colors.primary_red,
+                fontFamily: theme.fonts.body,
+            }}>
+                Dietitian<span style={{color: colors.primary_green}}>+</span>
+            </h1>
 
-                <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>
-                    Add Meals for {day} - {date}
-                </h2>
+            <Card className="shadow-sm w-100" style={{maxWidth: '900px', position: 'relative'}}>
+                <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '10px',
+                        zIndex: 10
+                    }}
+                    onClick={() => navigate(-1)}
+                >
+                    X
+                </Button>
 
-                <div style={{ maxWidth: '600px', margin: '0 auto', marginBottom: '2rem' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <input
-                            type="text"
-                            placeholder="Search recipes..."
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                            onKeyDown={e => e.key === 'Enter' && handleSearch()}
-                            style={{ flex: 1, padding: '0.5rem', fontSize: '1rem' }}
-                        />
-                        <button onClick={handleSearch} style={{ padding: '0.5rem 1rem' }}>
-                            Search
-                        </button>
-                    </div>
+                <Card.Body>
+                    <h2 className="text-center mb-4">Add Meals for {day} - {date}</h2>
 
-                    {loading && <p style={{ textAlign: 'center' }}>Loading...</p>}
-                    {searchError && <p style={{ color: 'red', textAlign: 'center' }}>{searchError}</p>}
+                    {/* Centered Search */}
+                    <Form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handleSearch();
+                        }}
+                    >
+                        <Row className="mb-4 justify-content-center">
+                            <Col xs={12} md={10} lg={8}>
+                                <Row>
+                                    <Col xs={9}>
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Search recipes..."
+                                            value={searchTerm}
+                                            onChange={e => setSearchTerm(e.target.value)}
+                                        />
+                                    </Col>
+                                    <Col xs={3}>
+                                        <Button variant="primary" type="submit" className="w-100">
+                                            Search
+                                        </Button>
+                                    </Col>
+                                </Row>
+                            </Col>
+                        </Row>
+                    </Form>
 
+
+                    {loading && <div className="text-center"><Spinner animation="border"/></div>}
+                    {searchError && <Alert variant="danger" className="text-center">{searchError}</Alert>}
+
+                    {/* Results with smaller cards */}
                     {results.map(rec => (
                         <div key={rec.recipeId} style={{
                             border: '1px solid #ccc',
-                            padding: '1rem',
-                            marginTop: '1rem',
+                            padding: '0.75rem',
+                            marginTop: '0.75rem',
                             borderRadius: '8px',
                             display: 'flex',
                             justifyContent: 'space-between',
-                            alignItems: 'center'
+                            alignItems: 'center',
+                            maxWidth: '500px',
+                            marginLeft: 'auto',
+                            marginRight: 'auto',
+                            backgroundColor: '#fafafa'
                         }}>
-                            <div>
-                                <strong>{rec.name}</strong><br />
+                            <div style={{maxWidth: '70%'}}>
+                                <strong>{rec.name}</strong><br/>
                                 <small>{rec.description || ''}</small>
                             </div>
                             <button
                                 onClick={() => handleAddRecipe(rec)}
                                 disabled={!!meals.find(m => m.recipeId === rec.recipeId)}
+                                style={{
+                                    padding: '0.4rem 0.8rem',
+                                    fontSize: '0.9rem',
+                                    backgroundColor: '#5f27cd',
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '6px'
+                                }}
                             >
                                 {meals.find(m => m.recipeId === rec.recipeId) ? 'Added' : 'Add'}
                             </button>
                         </div>
                     ))}
-                </div>
 
-                <h3 style={{ textAlign: 'center' }}>Selected Meals</h3>
+                    <h3 className="text-center mt-4">Selected Meals</h3>
 
-                <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
                     {meals.length === 0 ? (
-                        <p style={{ textAlign: 'center' }}>No meals selected yet.</p>
+                        <p className="text-center">No meals selected yet.</p>
                     ) : (
-                        meals.map(meal => {
-                            return (
-                                <div key={meal.recipeId} className="mb-4 shadow-sm mx-auto card"
-                                     style={{
-                                         maxWidth: '800px',
-                                         border: '1px solid #dee2e6',
-                                         borderRadius: '12px',
-                                         padding: '1rem',
-                                         fontFamily: theme.fonts.body
-                                     }}>
-                                    <div className="d-flex flex-column">
-                                        <h3 style={{ fontSize: '20px' }}>
-                                            <strong>Time:</strong>&nbsp;
-                                            <input
-                                                type="time"
-                                                value={meal.scheduledTime}
-                                                onChange={(e) => handleTimeChange(meal.recipeId, e.target.value)}
-                                                style={{
-                                                    padding: '0.25rem',
-                                                    border: '1px solid #ccc',
-                                                    borderRadius: '4px'
-                                                }}
-                                            />
-                                        </h3>
-                                        <h4 className="text-success mt-2 mb-1" style={{ fontSize: '22px' }}>
-                                            <strong>{meal.name}</strong>
-                                        </h4>
-                                        <h5 style={{ fontSize: '18px' }}>
-                                            <strong>Type:</strong> {meal.mealType}
-                                        </h5>
+                        meals.map(meal => (
+                            <Card key={meal.recipeId} className="mb-4 shadow-sm mx-auto p-0"
+                                  style={{maxWidth: '700px'}}>
+                                <Card.Body>
+                                    <h4>
+                                        <strong>Time:</strong>{' '}
+                                        <Form.Control
+                                            type="time"
+                                            value={meal.scheduledTime}
+                                            onChange={(e) => handleTimeChange(meal.recipeId, e.target.value)}
+                                            style={{display: 'inline-block', width: '150px'}}
+                                        />
+                                    </h4>
+                                    <h4 className="text-success mt-2 mb-1"><strong>{meal.name}</strong></h4>
+                                    <h5><strong>Type:</strong> {meal.mealType}</h5>
 
-                                        <div className="row mt-2 mb-1 text-center" style={{ fontWeight: 'bold' }}>
-                                            <div className="col">Calories</div>
-                                            <div className="col">Protein</div>
-                                            <div className="col">Fats</div>
-                                            <div className="col">Carbs</div>
-                                        </div>
-                                        <div className="row text-center mb-3">
-                                            <div className="col">{meal.totalKcal.toFixed(2)} kcal</div>
-                                            <div className="col">{meal.totalProtein.toFixed(2)} g</div>
-                                            <div className="col">{meal.totalFats.toFixed(2)} g</div>
-                                            <div className="col">{meal.totalCarbs.toFixed(2)} g</div>
-                                        </div>
+                                    <Row className="text-center mt-2 fw-bold">
+                                        <Col>Calories</Col>
+                                        <Col>Protein</Col>
+                                        <Col>Fats</Col>
+                                        <Col>Carbs</Col>
+                                    </Row>
+                                    <Row className="text-center mb-3">
+                                        <Col>{meal.totalKcal.toFixed(2)} kcal</Col>
+                                        <Col>{meal.totalProtein.toFixed(2)} g</Col>
+                                        <Col>{meal.totalFats.toFixed(2)} g</Col>
+                                        <Col>{meal.totalCarbs.toFixed(2)} g</Col>
+                                    </Row>
 
-                                        {meal.preparationSteps && (
-                                            <p style={{ fontSize: '14px', color: '#666' }}>
-                                                <strong>Preparation:</strong> {meal.preparationSteps.slice(0, 100)}...
-                                            </p>
-                                        )}
+                                    {meal.preparationSteps && (
+                                        <p style={{fontSize: '14px', color: '#666'}}>
+                                            <strong>Preparation:</strong> {meal.preparationSteps.slice(0, 100)}...
+                                        </p>
+                                    )}
 
-                                        <div className="text-end mt-2">
-                                            <button
-                                                onClick={() => setMeals(meals.filter(m => m.recipeId !== meal.recipeId))}
-                                                style={{ color: '#FF5050F0', border: 'none', borderRadius: "4px" }}
-                                            >
-                                                Remove
-                                            </button>
-                                        </div>
+                                    <div className="text-end">
+                                        <Button variant="outline-danger" size="sm"
+                                                onClick={() => setMeals(meals.filter(m => m.recipeId !== meal.recipeId))}>
+                                            Remove
+                                        </Button>
                                     </div>
-                                </div>
-                            );
-                        })
+                                </Card.Body>
+                            </Card>
+                        ))
                     )}
 
                     {formError && (
-                        <p style={{
-                            color: 'red',
-                            textAlign: 'center',
-                            fontWeight: 'bold',
-                            marginTop: '1rem'
-                        }}>
+                        <Alert variant="danger" className="text-center fw-bold">
                             {formError}
-                        </p>
+                        </Alert>
                     )}
 
-                    <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>
-                        <button
-                            onClick={handleSave}
-                            style={{ padding: '0.75rem 2rem', backgroundColor: 'green', color: 'white', fontWeight: 'bold', borderRadius: '6px' }}
-                        >
-                            Save Meals
-                        </button>
-                        <button
-                            onClick={() => navigate('/mealsPlan')}
-                            style={{ padding: '0.75rem 2rem', backgroundColor: '#ccc', borderRadius: '6px' }}
-                        >
-                            Cancel
-                        </button>
+                    <div className="d-flex justify-content-center gap-3 mt-4">
+                        <Button variant="success" onClick={handleSave}>Save Meals</Button>
+                        <Button variant="secondary" onClick={() => navigate('/mealsPlan')}>Cancel</Button>
                     </div>
-                </div>
-            </div>
+                </Card.Body>
+            </Card>
         </div>
     );
 };
