@@ -12,13 +12,15 @@ const ModifyMealForClient = () => {
     const [clientId, setClientId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
+    // Fetched from state
     const {days = [], day = null} = location.state || {};
-    const [meals, setMeals] = useState([]);
 
     console.log("STATE: ", location.state)
 
-    useEffect(() => {
 
+    const [meals, setMeals] = useState([]);
+
+    useEffect(() => {
         const dietitian = JSON.parse(localStorage.getItem('user'));
         const clientId = JSON.parse(localStorage.getItem('selectedClient'));
 
