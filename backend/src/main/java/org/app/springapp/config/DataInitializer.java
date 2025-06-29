@@ -290,6 +290,12 @@ public class  DataInitializer implements CommandLineRunner {
                                             "4:30", fruitRecipe,
                                             "12:40", chickenRecipe
                                     ))
+                                    .build(),
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            "7:30", fruitRecipe,
+                                            "18:40", chickenRecipe
+                                    ))
                                     .build()
                     ))
                     .build();

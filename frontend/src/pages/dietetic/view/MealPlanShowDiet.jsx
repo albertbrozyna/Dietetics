@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Row, Card, Spinner, Button} from 'react-bootstrap';
+import {Row, Card, Spinner} from 'react-bootstrap';
 import {ChevronLeft, ChevronRight, Calendar} from 'react-bootstrap-icons';
 import dayjs from 'dayjs';
 import {DIET_API} from '../../../constans/config.js';
@@ -29,17 +29,14 @@ const MealPlanShowDiet = () => {
             return;
         }
 
-        const dietitianId = dietitian.id;
-
         const fetchMeals = async () => {
             try {
-                const res = await dietApi.get(`/get/${state.id}`, {
+                const res = await dietApi.get(`/get/${state.dietId}`, {
                     withCredentials: true
                 });
 
-                console.log(res)
-
-                const data = res.data;
+                const data = res.data.days;
+                console.log(data)
 
                 const formatted = Object.entries(data || {})
                     .map(([date, value]) => {
@@ -49,18 +46,13 @@ const MealPlanShowDiet = () => {
                                 const [hB, mB] = b[0].split(':').map(Number);
                                 return hA !== hB ? hA - hB : mA - mB;
                             })
-                            .map(([time, meal]) => ({
-                                time,
-                                ...meal
-                            }));
+                            .map(([time, meal]) => ({ time, ...meal }));
 
                         return {
                             date,
                             meals: sortedMealsArray
                         };
-                    })
-                    .sort((a, b) => new Date(a.date) - new Date(b.date));
-
+                    });
 
                 setMealPlanData(formatted);
             } catch (err) {
@@ -81,19 +73,17 @@ const MealPlanShowDiet = () => {
 
     if (sortedDates.length === 0) return [];
 
-    const minDate = sortedDates[0];
-
     const fullWeek = Array.from({ length: daysPerPage }).map((_, idx) => {
-        const globalDayIndex = weekOffset * daysPerPage + idx;
-        const currentDate = minDate.add(globalDayIndex, 'day');
-        const found = mealPlanData.find(entry => dayjs(entry.date).isSame(currentDate, 'day'));
+        const globalIndex = weekOffset * daysPerPage + idx;
+        const entry = mealPlanData[globalIndex];
 
         return {
-            label: `Day ${globalDayIndex + 1}`,
-            date: currentDate.format('YYYY-MM-DD'),
-            meals: found ? found.meals : []
+            label: `Day ${globalIndex + 1}`,
+            date: entry ? entry.date : null,
+            meals: entry ? entry.meals : []
         };
     });
+
 
 
 
