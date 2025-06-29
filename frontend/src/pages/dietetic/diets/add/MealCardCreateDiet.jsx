@@ -1,18 +1,21 @@
 import React from 'react';
 import {Button, Card} from 'react-bootstrap';
-import {useNavigate} from 'react-router-dom';
+import {useNavigate, useLocation} from 'react-router-dom';
 import colors from '../../../../constans/colors.js';
 import theme from '../../../../constans/theme.js';
 
-const MealCardCreateDiet = ({day, meals = []}) => {
+const MealCardCreateDiet = ({day, meals}) => {
     const navigate = useNavigate();
-
-    console.log(meals)
+    const location = useLocation()
 
     const handleAdd = () => {
-        navigate('/diets/view-day', {
-            state: { day, meals }
-        });
+        const previousState = Array.isArray(location.state.days) ? location.state.days : location.state.days ? [location.state.days] : [];
+        const newState = {
+            days: [...previousState],
+            day: day
+        };
+
+        navigate('/diets/view-day', { state: newState });
     };
 
 

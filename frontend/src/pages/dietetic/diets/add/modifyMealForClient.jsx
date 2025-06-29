@@ -2,7 +2,6 @@ import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
 import {useNavigate, useLocation} from 'react-router-dom';
 import theme from "../../../../constans/theme.js";
 import colors from "../../../../constans/colors.js";
-import axios from "axios";
 import {DIET_API} from "../../../../constans/config.js";
 import {useEffect, useState} from "react";
 
@@ -13,11 +12,13 @@ const ModifyMealForClient = () => {
     const [clientId, setClientId] = useState(null);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-    const {day, meals: initialMeals} = location.state || {};
-    const [meals, setMeals] = useState(initialMeals || []);
+    const {days = [], day = null} = location.state || {};
+    const [meals, setMeals] = useState([]);
+
+    console.log("STATE: ", location.state)
 
     useEffect(() => {
-        console.log("STATE:", location.state)
+
         const dietitian = JSON.parse(localStorage.getItem('user'));
         const clientId = JSON.parse(localStorage.getItem('selectedClient'));
 
@@ -31,14 +32,17 @@ const ModifyMealForClient = () => {
     }, []);
 
     const handleSave = () => {
-        console.log(day, meals)
-        navigate("/diets/new-plan", { state: { day, meals } });
-    };
-
+        navigate("/diets/new-plan", {
+            state: {
+                days: [...days, {day, meals}],
+                day: day
+            }
+        });
+    }
 
     const handleModify = () => {
         navigate("/diets/view-day/modify-meal", {
-            state: { day, meals}
+            state: {days, currentDay: day}
         });
     };
 
@@ -55,14 +59,15 @@ const ModifyMealForClient = () => {
         navigate(`/meals/view-day/view-recipe`, {
             state: {
                 recipe: meal,
-                day,
-                meals
+                days,
+                currentDay: day,
+                currentMeals: meals
             }
         });
     };
 
     const handleClose = () => {
-        navigate("/diets/new-plan", {state: {day, meals}});
+        navigate("/diets/new-plan", {state: {days, currentDay: day, currentMeals: meals}});
     };
 
     return (

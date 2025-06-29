@@ -22,9 +22,9 @@ const EditMeals = () => {
     const [meals, setMeals] = useState(initialMeals.map(m => ({...m, scheduledTime: m.time || ''})));
 
     const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
+    const dietApi = axios.create({baseURL: DIET_API, timeout: 5000});
 
     useEffect(() => {
-        console.log(location)
         const storedDietitian = JSON.parse(localStorage.getItem('user'));
         const storedClient = JSON.parse(localStorage.getItem('selectedClient'));
         if (storedDietitian && storedClient) {
@@ -59,11 +59,7 @@ const EditMeals = () => {
         setMeals(meals.map(meal => meal.recipeId === id ? {...meal, scheduledTime: value} : meal));
     };
 
-    const goBackWithState = () => {
-        navigate('/diets/view-day', {state: {day, meals}});
-    };
-
-    const handleSave = () => {
+    const handleSave = async () => {
         setFormError(null);
 
         if (meals.length === 0) {
@@ -77,13 +73,24 @@ const EditMeals = () => {
             return;
         }
 
-        // Konwertuj `scheduledTime` na `time`
-        const updatedMeals = meals.map(({ scheduledTime, ...rest }) => ({
-            ...rest,
-            time: scheduledTime,
-        }));
+        const mealMap = meals.reduce((acc, meal) => {
+            const {scheduledTime, ...rest} = meal;
+            acc[scheduledTime] = rest;
+            return acc;
+        }, {});
 
-        navigate('/diets/view-day', { state: { day, meals: updatedMeals } });
+        try {
+            await dietApi.put('/update-day-new-diet', mealMap, {
+                params: {
+                    dietitianId: dietitian.id
+                },
+                withCredentials: true
+            });
+            navigate(-1);
+        } catch (err) {
+            setFormError('An error occurred while saving meals.');
+            console.error(err);
+        }
     };
 
     return (
@@ -108,7 +115,7 @@ const EditMeals = () => {
                         right: '10px',
                         zIndex: 10
                     }}
-                    onClick={goBackWithState}
+                    onClick={() => navigate(-1)}
                 >
                     X
                 </Button>
@@ -116,10 +123,13 @@ const EditMeals = () => {
                 <Card.Body>
                     <h2 className="text-center mb-4">Add Meals for - {day}</h2>
 
-                    <Form onSubmit={(e) => {
-                        e.preventDefault();
-                        handleSearch();
-                    }}>
+                    {/* Centered Search */}
+                    <Form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handleSearch();
+                        }}
+                    >
                         <Row className="mb-4 justify-content-center">
                             <Col xs={12} md={10} lg={8}>
                                 <Row>
@@ -132,16 +142,20 @@ const EditMeals = () => {
                                         />
                                     </Col>
                                     <Col xs={3}>
-                                        <Button variant="primary" type="submit" className="w-100">Search</Button>
+                                        <Button variant="primary" type="submit" className="w-100">
+                                            Search
+                                        </Button>
                                     </Col>
                                 </Row>
                             </Col>
                         </Row>
                     </Form>
 
+
                     {loading && <div className="text-center"><Spinner animation="border"/></div>}
                     {searchError && <Alert variant="danger" className="text-center">{searchError}</Alert>}
 
+                    {/* Results with smaller cards */}
                     {results.map(rec => (
                         <div key={rec.recipeId} style={{
                             border: '1px solid #ccc',
@@ -236,7 +250,7 @@ const EditMeals = () => {
 
                     <div className="d-flex justify-content-center gap-3 mt-4">
                         <Button variant="success" onClick={handleSave}>Save Meals</Button>
-                        <Button variant="secondary" onClick={goBackWithState}>Cancel</Button>
+                        <Button variant="secondary" onClick={() => navigate(-1)}>Cancel</Button>
                     </div>
                 </Card.Body>
             </Card>

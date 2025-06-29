@@ -8,6 +8,9 @@ const MealPlanCreateDiet = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
+    const { days = [], day = null } = location.state || {};
+
+    const [state, setState] = useState(null);
     const [weekOffset, setWeekOffset] = useState(0);
     const [mealPlanData, setMealPlanData] = useState(() => {
         const storedMealsRaw = localStorage.getItem('mealsPerDay');
@@ -30,6 +33,8 @@ const MealPlanCreateDiet = () => {
     const hasUpdatedFromLocation = useRef(false);
 
     useEffect(() => {
+        setState(location.state)
+        console.log(location.state)
         if (
             !hasUpdatedFromLocation.current &&
             location.state &&

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { Card, Form, Row, Col, Button, Modal } from 'react-bootstrap';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, {useState} from 'react';
+import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
+import {useNavigate, useLocation} from 'react-router-dom';
 import axios from 'axios';
 
 import colors from "../../../../constans/colors.js";
 import theme from "../../../../constans/theme.js";
-import { DIET_API } from "../../../../constans/config.js";
+import {DIET_API} from "../../../../constans/config.js";
 
 const AddDietForm = () => {
     const navigate = useNavigate();
@@ -29,7 +29,7 @@ const AddDietForm = () => {
     });
 
     const handleChange = (e) => {
-        const { name, value, type, checked } = e.target;
+        const {name, value, type, checked} = e.target;
         setPattern(prevForm => ({
             ...prevForm,
             [name]: type === 'checkbox' ? checked : value
@@ -87,11 +87,11 @@ const AddDietForm = () => {
                 paddingBottom: '20px',
                 fontFamily: theme.fonts.body
             }}>
-                Dietician<span style={{ color: colors.primary_green }}>+</span>
+                Dietician<span style={{color: colors.primary_green}}>+</span>
             </h1>
 
-            <Card className="p-5 shadow-sm" style={{ maxWidth: '800px', margin: 'auto' }}>
-                <h3 className="text-center" style={{ color: '#531ECE', fontSize: '40px' }}>Add diet:</h3>
+            <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto'}}>
+                <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>Add diet:</h3>
 
                 <Form className="mt-4">
                     <Row className="mb-3">
@@ -132,18 +132,18 @@ const AddDietForm = () => {
                             placeholder="..."
                             value={pattern.description}
                             onChange={handleChange}
-                            style={{ maxHeight: '200px', overflowY: 'auto' }}
+                            style={{maxHeight: '200px', overflowY: 'auto'}}
                         />
                     </Form.Group>
 
                     <Row className="mb-3">
                         <Col>
                             <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled />
+                            <Form.Control value={pattern.avgCalories} disabled/>
                         </Col>
                         <Col>
                             <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled />
+                            <Form.Control value={pattern.avgProtein} disabled/>
                         </Col>
                     </Row>
 
@@ -155,7 +155,7 @@ const AddDietForm = () => {
                                     name="visibility"
                                     value={pattern.visibility ? "true" : "false"}
                                     onChange={e =>
-                                        setPattern(prev => ({ ...prev, visibility: e.target.value === "true" }))
+                                        setPattern(prev => ({...prev, visibility: e.target.value === "true"}))
                                     }
                                 >
                                     <option value="true">Public</option>
@@ -164,8 +164,10 @@ const AddDietForm = () => {
                             </Form.Group>
                         </Col>
                         <Col className="d-grid">
-                            <Form.Label style={{ visibility: 'hidden' }}>Spacer</Form.Label>
-                            <Button variant="success" onClick={() => navigate("/diets/new-plan")}>Add/Modify meals</Button>
+                            <Form.Label style={{visibility: 'hidden'}}>Spacer</Form.Label>
+                            <Button variant="success"
+                                    onClick={() => navigate("/diets/new-plan", {state: {days: [], day: null}})}>Add/Modify
+                                meals</Button>
                         </Col>
                     </Row>
 
