@@ -29,8 +29,6 @@ public class DietService {
                 .name(diet.getName())
                 .description(diet.getDescription())
                 .dietitianId(diet.getDietitianId())
-                .startDate(diet.getStartDate())
-                .endDate(diet.getEndDate())
                 .totalKcal(diet.getTotalKcal())
                 .totalProtein(diet.getTotalProtein())
                 .totalFats(diet.getTotalFats())
@@ -76,8 +74,6 @@ public class DietService {
                 privateDiet(diet.privateDiet()).
                 name(diet.name()).
                 dietitianId(diet.dietitianId()).
-                startDate(diet.startDate()).
-                endDate(diet.endDate()).
                 totalFats(diet.totalFats()).
                 totalProtein(diet.totalProtein()).
                 totalCarbs(diet.totalCarbs()).
@@ -117,8 +113,6 @@ public class DietService {
         existingDiet.setName(updatedDiet.name());
         existingDiet.setDietitianId(updatedDiet.dietitianId());
         existingDiet.setDescription(updatedDiet.description());
-        existingDiet.setStartDate(updatedDiet.startDate());
-        existingDiet.setEndDate(updatedDiet.endDate());
         existingDiet.setTotalKcal(updatedDiet.totalKcal());
         existingDiet.setTotalProtein(updatedDiet.totalProtein());
         existingDiet.setTotalFats(updatedDiet.totalFats());

@@ -1,7 +1,6 @@
 import React from 'react';
 import './diets.css';
 import {useNavigate} from "react-router-dom";
-import {differenceInDays} from "date-fns";
 
 const PatternCard = ({pattern}) => {
     const navigate = useNavigate();
@@ -15,7 +14,7 @@ const PatternCard = ({pattern}) => {
     return (<div className="pattern-row">
             <div className="pattern-left">
                 <div className="pattern-duration"><i style={{fontSize: "12px"}}>
-                    {differenceInDays(pattern.endDate, pattern.startDate)} days</i>
+                    {pattern.days.length} day(s)</i>
                 </div>
                 <div className="pattern-name">{pattern.name}</div>
                 <div className="pattern-description">{pattern.purpose}</div>

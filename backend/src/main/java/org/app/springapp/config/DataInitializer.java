@@ -280,8 +280,6 @@ public class  DataInitializer implements CommandLineRunner {
                     .description("A balanced, calorie-deficit diet focused on fat loss.")
                     .purpose("Includes high-protein meals.")
                     .dietitianId(savedUser4.getId())
-                    .startDate(LocalDate.now())
-                    .endDate(LocalDate.now().plusDays(7))
                     .totalKcal(1800f)
                     .totalProtein(130f)
                     .totalFats(60f)
@@ -303,8 +301,6 @@ public class  DataInitializer implements CommandLineRunner {
                     .description("High-calorie meals aimed at muscle mass increase.")
                     .purpose("Includes calorie surplus and protein-rich recipes.")
                     .dietitianId(savedUser2.getId())
-                    .startDate(LocalDate.now())
-                    .endDate(LocalDate.now().plusDays(7))
                     .totalKcal(1800f)
                     .totalProtein(130f)
                     .totalFats(60f)
@@ -325,8 +321,6 @@ public class  DataInitializer implements CommandLineRunner {
                     .description("Custom diet tailored to individual health needs.")
                     .purpose("Includes high-protein meals.")
                     .dietitianId(savedUser2.getId())
-                    .startDate(LocalDate.now())
-                    .endDate(LocalDate.now().plusDays(7))
                     .totalKcal(1800f)
                     .totalProtein(130f)
                     .totalFats(60f)
@@ -351,8 +345,6 @@ public class  DataInitializer implements CommandLineRunner {
                     .description("A well-rounded diet for general health and energy.")
                     .purpose("Supports energy levels and muscle maintenance.")
                     .dietitianId(savedUser2.getId())
-                    .startDate(LocalDate.now())
-                    .endDate(LocalDate.now().plusDays(5))
                     .totalKcal(2200f)
                     .totalProtein(150f)
                     .totalFats(70f)
@@ -375,8 +367,6 @@ public class  DataInitializer implements CommandLineRunner {
                     .description("Diet focused on increasing protein intake in the morning.")
                     .purpose("Great for training days.")
                     .dietitianId(savedUser2.getId())
-                    .startDate(LocalDate.now())
-                    .endDate(LocalDate.now().plusDays(3))
                     .totalKcal(2000f)
                     .totalProtein(160f)
                     .totalFats(55f)
@@ -386,6 +376,12 @@ public class  DataInitializer implements CommandLineRunner {
                                     .recipes(Map.of(
                                             "07:30", oatmealBowl,
                                             "10:30", yogurtParfait
+                                    ))
+                                    .build(),
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            "05:30", oatmealBowl,
+                                            "12:30", yogurtParfait
                                     ))
                                     .build()
                     ))

@@ -27,9 +27,6 @@ public class Diet {
     // Author of diet
     private String dietitianId;
 
-    private LocalDate startDate;
-    private LocalDate endDate;
-
     private float totalKcal;
     private float totalProtein;
     private float totalFats;

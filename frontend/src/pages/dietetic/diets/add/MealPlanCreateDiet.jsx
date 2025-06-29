@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Row, Card, Spinner, Button } from 'react-bootstrap';
+import React, { useEffect, useState, useRef } from 'react';
+import { Row, Card, Button } from 'react-bootstrap';
 import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import MealCardCreateDiet from "./MealCardCreateDiet.jsx";
@@ -10,29 +10,32 @@ const MealPlanCreateDiet = () => {
 
     const [weekOffset, setWeekOffset] = useState(0);
     const [mealPlanData, setMealPlanData] = useState(() => {
-        // Przy inicjalizacji próbuj wczytać z localStorage, jeśli są dane
-        const storedMeals = JSON.parse(localStorage.getItem('mealsPerDay'));
-        if (storedMeals) {
-            // Zamień obiekt {day: meals} na tablicę [{label, meals}, ...] dla 7 dni
-            // Jeśli klucze to np. "Day 1", "Day 2", itd.
-            return Array.from({ length: 7 }).map((_, idx) => {
-                const label = `Day ${idx + 1}`;
-                return {
-                    label,
-                    meals: storedMeals[label] || [],
-                };
-            });
+        const storedMealsRaw = localStorage.getItem('mealsPerDay');
+        let storedMeals = {};
+        try {
+            storedMeals = storedMealsRaw ? JSON.parse(storedMealsRaw) : {};
+        } catch {
+            storedMeals = {};
         }
-        // Domyślne puste dane jeśli brak w localStorage
-        return Array.from({ length: 7 }).map((_, idx) => ({
-            label: `Day ${idx + 1}`,
-            meals: [],
-        }));
+        return Array.from({ length: 7 }).map((_, idx) => {
+            const label = `Day ${idx + 1}`;
+            return {
+                label,
+                meals: storedMeals[label] || [],
+            };
+        });
     });
-    const [loading, setLoading] = useState(false);
+
+    // Flaga, aby aktualizacja z location.state wykonała się tylko raz
+    const hasUpdatedFromLocation = useRef(false);
 
     useEffect(() => {
-        if (location.state && location.state.day && location.state.meals) {
+        if (
+            !hasUpdatedFromLocation.current &&
+            location.state &&
+            location.state.day &&
+            location.state.meals
+        ) {
             setMealPlanData(prev =>
                 prev.map(entry =>
                     entry.label === location.state.day
@@ -40,24 +43,21 @@ const MealPlanCreateDiet = () => {
                         : entry
                 )
             );
+            hasUpdatedFromLocation.current = true;
         }
     }, [location.state]);
 
     const startOfWeek = 1 + weekOffset * 7;
 
-    // Wyświetlane 7 dni (uwaga: tu możesz rozwinąć logikę, jeśli masz więcej niż 7 dni)
     const fullWeek = mealPlanData.slice(weekOffset * 7, weekOffset * 7 + 7);
 
     const handleSave = () => {
-        // Zamień tablicę na obiekt { label: meals }
         const mealsObject = mealPlanData.reduce((acc, { label, meals }) => {
             acc[label] = meals;
             return acc;
         }, {});
-
         localStorage.setItem('mealsPerDay', JSON.stringify(mealsObject));
         console.log("Saved meal plan:", mealsObject);
-
         navigate(-1);
     };
 
@@ -92,11 +92,7 @@ const MealPlanCreateDiet = () => {
                 </Card.Body>
             </Card>
 
-            {loading ? (
-                <div className="text-center my-5">
-                    <Spinner animation="border" />
-                </div>
-            ) : (
+            {(
                 <Row className="justify-content-center flex-nowrap overflow-auto px-4">
                     {fullWeek.map((data, idx) => (
                         <MealCardCreateDiet

@@ -17,9 +17,6 @@ public record DietDTO(
         // Author of diet
         String dietitianId,
 
-        LocalDate startDate,
-        LocalDate endDate,
-
         float totalKcal,
         float totalProtein,
         float totalFats,
