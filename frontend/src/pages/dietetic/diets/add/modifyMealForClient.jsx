@@ -32,17 +32,27 @@ const ModifyMealForClient = () => {
     }, []);
 
     const handleSave = () => {
+        const updatedDays = [...days];
+        const existingIndex = updatedDays.findIndex(d => d.day === day);
+
+        if (existingIndex !== -1) {
+            updatedDays[existingIndex] = { day, meals };
+        } else {
+            updatedDays.push({ day, meals });
+        }
+
         navigate("/diets/new-plan", {
             state: {
-                days: [...days, {day, meals}],
+                days: updatedDays,
                 day: day
             }
         });
-    }
+    };
+
 
     const handleModify = () => {
         navigate("/diets/view-day/modify-meal", {
-            state: {days, currentDay: day}
+            state: {days: days, day: day}
         });
     };
 
