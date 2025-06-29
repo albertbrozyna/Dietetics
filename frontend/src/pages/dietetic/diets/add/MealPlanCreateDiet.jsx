@@ -33,18 +33,17 @@ const MealPlanCreateDiet = () => {
     });
 
     useEffect(() => {
-        // Only run this effect once when component mounts
         if (hasInitialized.current || !Array.isArray(days)) return;
 
         setMealPlanData(prevData => {
             const updated = [...prevData];
 
-            days.forEach(({ day, meals }) => {
-                const index = updated.findIndex(d => d.label === day);
+            days.forEach(({ day: incomingDay, meals }) => {
+                const index = updated.findIndex(d => d.label === incomingDay);
                 if (index !== -1) {
                     updated[index] = { ...updated[index], meals };
                 } else {
-                    updated.push({ label: day, meals });
+                    updated.push({ label: incomingDay, meals });
                 }
             });
 
@@ -53,6 +52,7 @@ const MealPlanCreateDiet = () => {
 
         hasInitialized.current = true;
     }, [days]);
+
 
     const startOfWeek = 1 + weekOffset * 7;
     const endOfWeek = startOfWeek + 6;

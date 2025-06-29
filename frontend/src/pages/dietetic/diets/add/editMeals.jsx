@@ -16,8 +16,25 @@ const EditMeals = () => {
     const [searchError, setSearchError] = useState(null);
     const [formError, setFormError] = useState(null);
 
-    const {day, meals: initialMeals = []} = location.state || {};
-    const [meals, setMeals] = useState(initialMeals.map(m => ({...m, scheduledTime: m.time || ''})));
+    const { day, days = [] } = location.state || {};
+
+    const [meals, setMeals] = useState([]);
+
+    useEffect(() => {
+        if (day && Array.isArray(days)) {
+            const foundDay = days.find(d => d.day === day);
+            if (foundDay?.meals?.length > 0) {
+                const mealsWithTime = foundDay.meals.map(m => ({
+                    ...m,
+                    scheduledTime: m.time || '',
+                }));
+                setMeals(mealsWithTime);
+            } else {
+                setMeals([]);
+            }
+        }
+    }, [day, days]);
+
 
     const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
 
@@ -46,7 +63,9 @@ const EditMeals = () => {
     };
 
     const goBackWithState = () => {
-        navigate('/diets/view-day', {state: {day, meals}});
+        navigate('/diets/view-day', {
+            state: location.state
+        });
     };
 
     const handleSave = () => {

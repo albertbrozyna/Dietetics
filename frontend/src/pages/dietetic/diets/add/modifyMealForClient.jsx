@@ -17,7 +17,6 @@ const ModifyMealForClient = () => {
 
     console.log("STATE: ", location.state)
 
-
     const [meals, setMeals] = useState([]);
 
     useEffect(() => {
@@ -29,17 +28,21 @@ const ModifyMealForClient = () => {
             return;
         }
 
-
         setDietitian(dietitian);
         setClientId(clientId);
     }, []);
 
     // Get data from location state
     useEffect(() => {
-        if (location.state?.meals) {
-            setMeals(location.state.meals);
+        const { day, days } = location.state || {};
+
+        if (day && Array.isArray(days)) {
+            const foundDay = days.find(d => d.day === day);
+            if (foundDay && Array.isArray(foundDay.meals)) {
+                setMeals(foundDay.meals);
+            }
         }
-    }, [location.state?.meals]);
+    }, [location.state?.day, location.state?.days]);
 
     const handleSave = () => {
         const updatedDays = [...days];
