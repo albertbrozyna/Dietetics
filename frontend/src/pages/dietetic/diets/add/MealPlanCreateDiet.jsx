@@ -71,6 +71,21 @@ const MealPlanCreateDiet = () => {
         navigate(-1);
     };
 
+    useEffect(() => {
+        const requiredLength = (weekOffset + 1) * 7;
+        if (mealPlanData.length < requiredLength) {
+            const newDays = Array.from({ length: requiredLength - mealPlanData.length }).map((_, idx) => {
+                const dayIndex = mealPlanData.length + idx;
+                return {
+                    label: `Day ${dayIndex + 1}`,
+                    meals: [],
+                };
+            });
+            setMealPlanData(prev => [...prev, ...newDays]);
+        }
+    }, [weekOffset, mealPlanData]);
+
+
     return (
         <>
             <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{ margin: '0 auto' }}>
