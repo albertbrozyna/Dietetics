@@ -9,7 +9,7 @@ import axios from 'axios';
 const EditMeals = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    
+
     const [searchTerm, setSearchTerm] = useState('');
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);

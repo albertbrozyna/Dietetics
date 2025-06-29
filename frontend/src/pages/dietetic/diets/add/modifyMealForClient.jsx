@@ -29,9 +29,17 @@ const ModifyMealForClient = () => {
             return;
         }
 
+
         setDietitian(dietitian);
         setClientId(clientId);
     }, []);
+
+    // Get data from location state
+    useEffect(() => {
+        if (location.state?.meals) {
+            setMeals(location.state.meals);
+        }
+    }, [location.state?.meals]);
 
     const handleSave = () => {
         const updatedDays = [...days];
