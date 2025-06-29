@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
 import {useNavigate, useLocation} from 'react-router-dom';
 import axios from 'axios';
@@ -7,26 +7,42 @@ import colors from "../../../../constans/colors.js";
 import theme from "../../../../constans/theme.js";
 import {DIET_API} from "../../../../constans/config.js";
 
+const STORAGE_KEY = "addDietFormData";
+
 const AddDietForm = () => {
     const navigate = useNavigate();
+    const location = useLocation();
 
     const user = JSON.parse(localStorage.getItem("user"));
     const dietitianId = user?.id;
 
-    const location = useLocation();
+    // Załaduj dane z sessionStorage lub z location.state.copy albo puste
+    const savedData = sessionStorage.getItem(STORAGE_KEY);
     const copiedPattern = location.state?.copy;
 
+    const initialPattern = savedData
+        ? JSON.parse(savedData)
+        : {
+            dietName: copiedPattern?.dietName || '',
+            purpose: copiedPattern?.purpose || '',
+            description: copiedPattern?.description || '',
+            avgCalories: 'Calculated automatically',
+            avgProtein: 'Calculated automatically',
+            visibility: copiedPattern?.visibility ?? true
+        };
+
+    const [pattern, setPattern] = useState(initialPattern);
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [errors, setErrors] = useState({});
 
-    const [pattern, setPattern] = useState({
-        dietName: copiedPattern?.dietName || '',
-        purpose: copiedPattern?.purpose || '',
-        description: copiedPattern?.description || '',
-        avgCalories: 'Calculated automatically',
-        avgProtein: 'Calculated automatically',
-        visibility: copiedPattern?.visibility ?? true
-    });
+    // Za każdym razem gdy pattern się zmienia, zapisujemy go do sessionStorage
+    useEffect(() => {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(pattern));
+    }, [pattern]);
+
+    const clearFormData = () => {
+        sessionStorage.removeItem(STORAGE_KEY);
+    };
 
     const handleChange = (e) => {
         const {name, value, type, checked} = e.target;
@@ -63,17 +79,25 @@ const AddDietForm = () => {
                 totalProtein: 0,
                 totalFats: 0,
                 totalCarbs: 0,
-                days: [],
+                days: location.state.days
             };
 
             await axios.post(`${DIET_API}/add`, dietData, {
                 withCredentials: true
             });
 
+            clearFormData(); // wyczyść dane po dodaniu
             navigate("/diets");
         } catch (error) {
             console.error("Error adding diet:", error);
         }
+    };
+
+    // Przygotuj dane do przekazania do /diets/new-plan
+    const newPlanState = {
+        ...pattern,
+        days: location.state?.days || [],
+        day: location.state?.day || null
     };
 
     return (
@@ -166,8 +190,9 @@ const AddDietForm = () => {
                         <Col className="d-grid">
                             <Form.Label style={{visibility: 'hidden'}}>Spacer</Form.Label>
                             <Button variant="success"
-                                    onClick={() => navigate("/diets/new-plan", {state: {days: [], day: null}})}>Add/Modify
-                                meals</Button>
+                                    onClick={() => navigate("/diets/new-plan", {state: newPlanState})}>
+                                Add/Modify meals
+                            </Button>
                         </Col>
                     </Row>
 
@@ -176,7 +201,10 @@ const AddDietForm = () => {
                             <Button variant="success" onClick={handleAdd}>Add diet</Button>
                         </Col>
                         <Col className="d-grid">
-                            <Button variant="danger" onClick={() => setShowCancelModal(true)}>Cancel</Button>
+                            <Button variant="danger" onClick={() => {
+                                clearFormData();
+                                setShowCancelModal(true);
+                            }}>Cancel</Button>
                         </Col>
                     </Row>
                 </Form>

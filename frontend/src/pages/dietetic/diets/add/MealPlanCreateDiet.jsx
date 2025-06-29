@@ -66,13 +66,10 @@ const MealPlanCreateDiet = () => {
         }, {});
         localStorage.setItem('mealsPerDay', JSON.stringify(mealsObject));
         console.log("Saved meal plan:", mealsObject);
-        navigate(-1);
+
+        navigate('/addDiet', { state: location.state });
     };
 
-    const handleCancel = () => {
-        console.log("Cancelled");
-        navigate(-1);
-    };
 
     return (
         <>
@@ -113,10 +110,7 @@ const MealPlanCreateDiet = () => {
             </Row>
 
             <div className="d-flex flex-row gap-3 my-3 shadow card" style={{ margin: 'auto' }}>
-                <Button variant="outline-danger" onClick={handleCancel} style={{ width: '100px' }}>
-                    Cancel
-                </Button>
-                <Button variant="outline-success" onClick={handleSave} style={{ width: '100px' }}>
+                <Button variant="outline-success" onClick={handleSave} style={{ width: '200px' }}>
                     Save
                 </Button>
             </div>
