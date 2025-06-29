@@ -1,114 +1,169 @@
-import React, { useEffect, useState } from 'react';
-import { Row, Card, Button } from 'react-bootstrap';
-import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
-import { useNavigate, useLocation } from 'react-router-dom';
-import MealCardCreateDiet from "./MealCardCreateDiet.jsx";
+import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
+import {useNavigate, useLocation} from 'react-router-dom';
+import theme from "../../../../constans/theme.js";
+import colors from "../../../../constans/colors.js";
+import axios from "axios";
+import {DIET_API} from "../../../../constans/config.js";
+import {useEffect, useState} from "react";
 
-const MealPlanCreateDiet = () => {
+const ModifyMealForClient = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const [dietitian, setDietitian] = useState(null);
+    const [clientId, setClientId] = useState(null);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-    // Inicjalizacja stanu tylko raz - z localStorage
-    const [mealPlanData, setMealPlanData] = useState(() => {
-        const storedMealsRaw = localStorage.getItem('mealsPerDay');
-        let storedMeals = {};
-        try {
-            storedMeals = storedMealsRaw ? JSON.parse(storedMealsRaw) : {};
-        } catch {
-            storedMeals = {};
-        }
-        return Array.from({ length: 7 }).map((_, idx) => {
-            const label = `Day ${idx + 1}`;
-            return {
-                label,
-                meals: storedMeals[label] || [],
-            };
-        });
-    });
+    const {day, meals: initialMeals} = location.state || {};
+    const [meals, setMeals] = useState(initialMeals || []);
 
-    // Uaktualniamy stan tylko wtedy, gdy wracamy z innej strony z jednym dniem
     useEffect(() => {
-        if (location.state && location.state.day && location.state.meals) {
-            setMealPlanData(prev => {
-                // Znajdź indeks dnia
-                const index = prev.findIndex(d => d.label === location.state.day);
-                if (index === -1) return prev;
+        console.log("STATE:", location.state)
+        const dietitian = JSON.parse(localStorage.getItem('user'));
+        const clientId = JSON.parse(localStorage.getItem('selectedClient'));
 
-                // Stwórz nową tablicę z podmienionym dniem
-                const updated = [...prev];
-                updated[index] = { label: location.state.day, meals: location.state.meals };
-                return updated;
-            });
-
-            // Wyczyść location.state, żeby nie aktualizować znowu przy re-renderze (opcjonalne)
-            navigate(location.pathname, { replace: true });
+        if (!dietitian || !clientId) {
+            console.error("Please select a client first");
+            return;
         }
-    }, [location.state, navigate, location.pathname]);
 
-    const [weekOffset, setWeekOffset] = useState(0);
-    const startOfWeek = 1 + weekOffset * 7;
-    const fullWeek = mealPlanData.slice(weekOffset * 7, weekOffset * 7 + 7);
+        setDietitian(dietitian);
+        setClientId(clientId);
+    }, []);
 
-    // Zapisywanie całego planu do localStorage
     const handleSave = () => {
-        const mealsObject = mealPlanData.reduce((acc, { label, meals }) => {
-            acc[label] = meals;
-            return acc;
-        }, {});
-        localStorage.setItem('mealsPerDay', JSON.stringify(mealsObject));
-        console.log("Saved meal plan:", mealsObject);
-        navigate(-1);
+        console.log(day, meals)
+        navigate("/diets/new-plan", { state: { day, meals } });
     };
 
-    const handleCancel = () => {
-        navigate(-1);
+
+    const handleModify = () => {
+        navigate("/diets/view-day/modify-meal", {
+            state: { day, meals}
+        });
+    };
+
+    const handleShowConfirmModal = () => setShowConfirmModal(true);
+    const handleCloseConfirmModal = () => setShowConfirmModal(false);
+
+    const handleClearAllMeals = () => {
+        setShowConfirmModal(false);
+        setMeals([]);
+    };
+
+
+    const handleNavigateToRecipe = (meal) => {
+        navigate(`/meals/view-day/view-recipe`, {
+            state: {
+                recipe: meal,
+                day,
+                meals
+            }
+        });
+    };
+
+    const handleClose = () => {
+        navigate("/diets/new-plan", {state: {day, meals}});
     };
 
     return (
-        <>
-            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{ margin: '0 auto' }}>
-                <Card.Body className="d-flex justify-content-center align-items-center gap-3">
-                    <Calendar size={24} />
-                    <ChevronLeft
-                        role="button"
-                        onClick={() => {
-                            if (weekOffset > 0) setWeekOffset(weekOffset - 1);
-                        }}
-                        style={{
-                            opacity: weekOffset === 0 ? 0.3 : 1,
-                            cursor: weekOffset === 0 ? 'not-allowed' : 'pointer',
-                        }}
-                    />
-                    <span>
-                        Day: {startOfWeek} - {startOfWeek + 6}
-                    </span>
-                    <ChevronRight
-                        role="button"
-                        onClick={() => setWeekOffset(weekOffset + 1)}
-                    />
-                </Card.Body>
+        <div className="d-flex flex-column align-items-center min-vh-100 py-4">
+            <h1 style={{
+                fontSize: '100px',
+                fontWeight: 'bold',
+                fontStyle: 'italic',
+                color: colors.primary_red,
+                fontFamily: theme.fonts.body,
+            }}>
+                Dietitian<span style={{color: colors.primary_green}}>+</span>
+            </h1>
+
+            <Card className="shadow-sm w-100" style={{maxWidth: '800px', position: 'relative'}}>
+                <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '10px',
+                        zIndex: 10
+                    }}
+                    onClick={handleClose}
+                >
+                    X
+                </Button>
+
+                <Form className="">
+                    <div className="text-center">
+                        <h2 className="mb-4">Meals for - {day}</h2>
+
+                        {meals && meals.length > 0 ? (
+                            meals.map((meal, index) => (
+                                <Card key={index} className="mb-4 shadow-sm mx-auto p-0"
+                                      style={{maxWidth: '600px', cursor: "pointer"}}
+                                      onClick={() => handleNavigateToRecipe(meal)}>
+                                    <Card.Body className="mt-0 mb-0 pt-0">
+                                        <h3 style={{fontSize: '24px'}} className="mt-3">
+                                            <strong>Time:</strong> {meal.time}
+                                        </h3>
+                                        <h4 className="text-success mb-1 mt-0">
+                                            <strong>{meal.name}</strong>
+                                        </h4>
+                                        <h5 style={{fontSize: '18px'}} className="mt-2">
+                                            <strong>Type:</strong> {meal.mealType}
+                                        </h5>
+
+                                        <Row>
+                                            <Col><strong>Calories:</strong></Col>
+                                            <Col><strong>Protein:</strong></Col>
+                                            <Col><strong>Fats:</strong></Col>
+                                            <Col><strong>Carbs:</strong></Col>
+                                        </Row>
+
+                                        <Row>
+                                            <Col>{meal.totalKcal.toFixed(2)} kcal</Col>
+                                            <Col>{meal.totalProtein.toFixed(2)} g</Col>
+                                            <Col>{meal.totalFats.toFixed(2)} g</Col>
+                                            <Col>{meal.totalCarbs.toFixed(2)} g</Col>
+                                        </Row>
+                                    </Card.Body>
+                                </Card>
+                            ))
+                        ) : (
+                            <p>No meals planned.</p>
+                        )}
+                    </div>
+
+                    <Row className="mb-3">
+                        <Col className="d-grid">
+                            <Button variant="success" onClick={handleModify}>Edit meals</Button>
+                        </Col>
+                        <Col className="d-grid">
+                            <Button variant="danger" onClick={handleShowConfirmModal}>Clear all meals</Button>
+                        </Col>
+                    </Row>
+
+                    <Row>
+                        <Col className="d-grid">
+                            <Button variant="success" onClick={handleSave}>Save</Button>
+                        </Col>
+                    </Row>
+                </Form>
             </Card>
 
-            <Row className="justify-content-center flex-nowrap overflow-auto px-4">
-                {fullWeek.map((data, idx) => (
-                    <MealCardCreateDiet
-                        key={idx}
-                        day={data.label}
-                        meals={data.meals}
-                    />
-                ))}
-            </Row>
-
-            <div className="d-flex flex-row gap-3 my-3 shadow card" style={{ margin: 'auto' }}>
-                <Button variant="outline-danger" onClick={handleCancel} style={{ width: '100px' }}>
-                    Cancel
-                </Button>
-                <Button variant="outline-success" onClick={handleSave} style={{ width: '100px' }}>
-                    Save
-                </Button>
-            </div>
-        </>
+            <Modal show={showConfirmModal} onHide={handleCloseConfirmModal} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Confirm Clear All Meals</Modal.Title>
+                </Modal.Header>
+                <Modal.Body className="text-center">
+                    <p>Are you sure you want to clear all meals for this day?</p>
+                    <div className="d-flex justify-content-center gap-3 mt-4">
+                        <Button variant="secondary" onClick={handleCloseConfirmModal}>Cancel</Button>
+                        <Button variant="danger" onClick={handleClearAllMeals}>Clear All</Button>
+                    </div>
+                </Modal.Body>
+            </Modal>
+        </div>
     );
 };
 
-export default MealPlanCreateDiet;
+export default ModifyMealForClient;

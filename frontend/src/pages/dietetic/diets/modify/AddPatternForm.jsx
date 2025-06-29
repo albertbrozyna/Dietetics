@@ -11,6 +11,7 @@ const AddPatternForm = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const givenPattern = location.state?.pattern;
+    console.log(givenPattern)
 
     const user = JSON.parse(localStorage.getItem("user"));
     const dietitianId = user?.id;
@@ -20,6 +21,7 @@ const AddPatternForm = () => {
     const [errors, setErrors] = useState({});
 
     const [pattern, setPattern] = useState({
+        dietId: givenPattern.id,
         dietName: givenPattern.name,
         purpose: givenPattern.purpose,
         description: givenPattern.description,

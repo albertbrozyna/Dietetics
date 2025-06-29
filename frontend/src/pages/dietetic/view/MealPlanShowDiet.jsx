@@ -1,21 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { Row, Card, Spinner } from 'react-bootstrap';
-import { ChevronLeft, ChevronRight, Calendar } from 'react-bootstrap-icons';
+import React, {useEffect, useState} from 'react';
+import {Row, Card, Spinner, Button} from 'react-bootstrap';
+import {ChevronLeft, ChevronRight, Calendar} from 'react-bootstrap-icons';
 import dayjs from 'dayjs';
-import { DIET_API } from '../../../constans/config.js';
+import {DIET_API} from '../../../constans/config.js';
 import axios from 'axios';
 import ClientMealCard from "../../client/features/meals-plan/ClientMealCard.jsx";
+import {useLocation} from "react-router-dom";
 
 const MealPlanShowDiet = () => {
     const [weekOffset, setWeekOffset] = useState(0);
     const [mealPlanData, setMealPlanData] = useState([]);
     const [loading, setLoading] = useState(true);
+    const location = useLocation()
 
-    const dietApi = axios.create({ baseURL: DIET_API, timeout: 5000 });
+    const dietApi = axios.create({
+        baseURL: DIET_API,
+        timeout: 5000
+    });
 
     useEffect(() => {
         const dietitian = JSON.parse(localStorage.getItem('user'));
         const clientId = JSON.parse(localStorage.getItem('selectedClient'));
+        const state = location.state
 
         if (!dietitian || !clientId) {
             console.error("Please select a client first");
@@ -23,25 +29,38 @@ const MealPlanShowDiet = () => {
             return;
         }
 
+        const dietitianId = dietitian.id;
+
         const fetchMeals = async () => {
             try {
-                const { data } = await dietApi.get(`/meals-plan`, {
-                    params: { dietitianId: dietitian.id, clientId },
+                const res = await dietApi.get(`/get/${state.id}`, {
                     withCredentials: true
                 });
 
+                console.log(res)
+
+                const data = res.data;
+
                 const formatted = Object.entries(data || {})
-                    .map(([date, value]) => ({
-                        date,
-                        meals: Object.entries(value.recipes || {})
-                            .sort(([a], [b]) => {
-                                const [hA, mA] = a.split(':').map(Number);
-                                const [hB, mB] = b.split(':').map(Number);
+                    .map(([date, value]) => {
+                        const sortedMealsArray = Object.entries(value.recipes || {})
+                            .sort((a, b) => {
+                                const [hA, mA] = a[0].split(':').map(Number);
+                                const [hB, mB] = b[0].split(':').map(Number);
                                 return hA !== hB ? hA - hB : mA - mB;
                             })
-                            .map(([time, meal]) => ({ time, ...meal }))
-                    }))
+                            .map(([time, meal]) => ({
+                                time,
+                                ...meal
+                            }));
+
+                        return {
+                            date,
+                            meals: sortedMealsArray
+                        };
+                    })
                     .sort((a, b) => new Date(a.date) - new Date(b.date));
+
 
                 setMealPlanData(formatted);
             } catch (err) {
@@ -54,50 +73,56 @@ const MealPlanShowDiet = () => {
         fetchMeals();
     }, []);
 
-    const generateFullWeek = () => {
-        if (mealPlanData.length === 0) return [];
+    const startOfWeek = 1 + weekOffset * 7;
 
-        const daysPerPage = 7;
-        const minDate = dayjs(mealPlanData[0].date);
+    const daysPerPage = 7;
 
-        return Array.from({ length: daysPerPage }).map((_, idx) => {
-            const dayIndex = weekOffset * daysPerPage + idx;
-            const currentDate = minDate.add(dayIndex, 'day');
-            const found = mealPlanData.find(entry => dayjs(entry.date).isSame(currentDate, 'day'));
+    const sortedDates = mealPlanData.map(entry => dayjs(entry.date)).sort((a, b) => a - b);
 
-            return {
-                label: `Day ${dayIndex + 1}`,
-                date: currentDate.format('YYYY-MM-DD'),
-                meals: found ? found.meals : []
-            };
-        });
-    };
+    if (sortedDates.length === 0) return [];
 
-    const fullWeek = generateFullWeek();
+    const minDate = sortedDates[0];
+
+    const fullWeek = Array.from({ length: daysPerPage }).map((_, idx) => {
+        const globalDayIndex = weekOffset * daysPerPage + idx;
+        const currentDate = minDate.add(globalDayIndex, 'day');
+        const found = mealPlanData.find(entry => dayjs(entry.date).isSame(currentDate, 'day'));
+
+        return {
+            label: `Day ${globalDayIndex + 1}`,
+            date: currentDate.format('YYYY-MM-DD'),
+            meals: found ? found.meals : []
+        };
+    });
+
+
 
     return (
         <>
-            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{ margin: '0 auto' }}>
+            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{margin: '0 auto'}}>
                 <Card.Body className="d-flex justify-content-center align-items-center gap-3">
-                    <Calendar size={24} />
+                    <Calendar size={24}/>
                     <ChevronLeft
                         role="button"
-                        onClick={() => weekOffset > 0 && setWeekOffset(weekOffset - 1)}
+                        onClick={() => {
+                            if (weekOffset > 0) setWeekOffset(weekOffset - 1);
+                        }}
                         style={{
                             opacity: weekOffset === 0 ? 0.3 : 1,
                             cursor: weekOffset === 0 ? 'not-allowed' : 'pointer'
                         }}
                     />
+
                     <span>
-                        Day: {weekOffset * 7 + 1} - {weekOffset * 7 + 7}
-                    </span>
-                    <ChevronRight role="button" onClick={() => setWeekOffset(weekOffset + 1)} />
+                    Day: {startOfWeek} - {startOfWeek + 6}
+                </span>
+                    <ChevronRight role="button" onClick={() => setWeekOffset(weekOffset + 1)}/>
                 </Card.Body>
             </Card>
 
             {loading ? (
                 <div className="text-center my-5">
-                    <Spinner animation="border" />
+                    <Spinner animation="border"/>
                 </div>
             ) : (
                 <Row className="justify-content-center flex-nowrap overflow-auto px-4">
@@ -113,6 +138,7 @@ const MealPlanShowDiet = () => {
             )}
         </>
     );
+
 };
 
 export default MealPlanShowDiet;
