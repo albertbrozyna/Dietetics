@@ -8,5 +8,4 @@ const REPORT_API =  "http://localhost:8080/api/v1/client-report"
 const CLIENT_API =  "http://localhost:8080/api/v1/client"
 const DIET_API =  "http://localhost:8080/api/v1/diet"
 
-
 export { API_BASE_URL, POST_BASE_URL,DIETETIC_API,RECIPE_API ,PRODUCT_API,IMAGE_PATH,REPORT_API,CLIENT_API,DIET_API};

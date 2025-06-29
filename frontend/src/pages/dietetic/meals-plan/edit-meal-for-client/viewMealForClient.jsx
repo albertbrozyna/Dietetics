@@ -103,7 +103,7 @@ const ViewMealForClient = () => {
     const handleNavigateToRecipe = (meal) => {
         navigate(`/meals/view-day/view-recipe`, {
             state: {
-                recipe: meal
+                recipe: meal, day, date, meals
             }
         });
     };
@@ -133,7 +133,7 @@ const ViewMealForClient = () => {
                         right: '10px',
                         zIndex: 10
                     }}
-                    onClick={() => navigate(-1)}
+                    onClick={() => navigate("/mealsPlan")}
                 >
                     X
                 </Button>

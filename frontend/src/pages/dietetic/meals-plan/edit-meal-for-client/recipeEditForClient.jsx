@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Form, Button, Container, Alert, ListGroup, Spinner, Row, Col } from 'react-bootstrap';
 import axios from 'axios';
-import { RECIPE_API, IMAGE_PATH, PRODUCT_API } from '../../../../constans/config';
+import { PRODUCT_API } from '../../../../constans/config';
 
-// Duplicated displayUnit
 const displayUnit = (unit) => {
     const map = {
         GRAM: 'g',
@@ -15,7 +14,6 @@ const displayUnit = (unit) => {
     return map[unit] || unit;
 };
 
-// Duplicated toGrams
 const toGrams = (quantity, unit) => {
     switch (unit) {
         case 'kg': return quantity * 1000;
@@ -27,16 +25,16 @@ const toGrams = (quantity, unit) => {
 };
 
 const RecipeEditForClient = () => {
-    const { recipeID } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
-    const recipeData = location.state?.recipe;
+    // Fetch data from location
+    const {day, date, meals,recipe : recipeData } = location.state || {};
+
 
     const [recipe, setRecipe] = useState(null);
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [previewImage, setPreviewImage] = useState(null);
-    const [imageFile, setImageFile] = useState(null);
+
 
     const [product, setProduct] = useState('');
     const [searchedProducts, setSearchedProducts] = useState([]);
@@ -44,38 +42,10 @@ const RecipeEditForClient = () => {
     const [unit, setUnit] = useState('g');
     const [selectedProduct, setSelectedProduct] = useState(null);
 
-    const recipeApi = axios.create({ baseURL: RECIPE_API, timeout: 5000 });
     const productApi = axios.create({ baseURL: PRODUCT_API, timeout: 5000 });
 
-    useEffect(() => {
-        const fetchRecipe = async () => {
-            try {
-                const resp = await recipeApi.get(`/details?recipeID=${recipeID}`, { withCredentials: true });
-                const data = resp.data;
-                const enriched = data.ingredientList.map((ing) => {
-                    const grams = toGrams(ing.quantity, displayUnit(ing.unit));
-                    return {
-                        ...ing,
-                        nutrition: {
-                            carbs: +(ing.product.carbsPerKg * grams / 1000).toFixed(1),
-                            proteins: +(ing.product.proteinsPerKg * grams / 1000).toFixed(1),
-                            fats: +(ing.product.fatsPerKg * grams / 1000).toFixed(1),
-                            kcal: +(ing.product.kcalPerKg * grams / 1000).toFixed(1),
-                        }
-                    };
-                });
-                setRecipe({ ...data, ingredientList: enriched });
-            } catch {
-                setError('Could not load recipe');
-            }
-        };
-        if (recipeData) {
-            setRecipe(recipeData);
-        } else {
-            fetchRecipe();
-        }
-    }, [recipeID, recipeData]);
 
+    // Caluclate to proper units
     const totals = useMemo(() => {
         return (recipe?.ingredientList || []).reduce((acc, ing) => {
             const grams = toGrams(ing.quantity, displayUnit(ing.unit));
@@ -86,6 +56,17 @@ const RecipeEditForClient = () => {
             return acc;
         }, { totalCarbs:0, totalProteins:0, totalFats:0, totalCalories:0 });
     }, [recipe?.ingredientList]);
+
+
+    useEffect(() => {
+        setRecipe(recipeData)
+
+        console.log("Meals" );
+        console.log( meals);
+        console.log("Recipe" );
+        console.log(recipeData);
+
+    }, [recipeData]);
 
     useEffect(() => {
         if (recipe) {
@@ -155,28 +136,28 @@ const RecipeEditForClient = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!recipe.ingredientList.length) return setError({ message: 'Add at least one ingredient', isInfo: true });
+
+        if (!recipe.ingredientList.length) {
+            return setError({ message: 'Add at least one ingredient', isInfo: true });
+        }
 
         if (!recipe.name?.trim() || !recipe.preparationSteps?.trim()) {
             return setError({ message: 'Name and preparation cannot be empty', isInfo: true });
         }
-        try {
-            if (imageFile) {
-                const fd = new FormData();
-                fd.append('image', imageFile);
-                await axios.post(`${RECIPE_API}/${recipeID}/uploadImage`, fd, {
-                    headers: { 'Content-Type': 'multipart/form-data' },
-                    withCredentials: true
-                });
+
+        const updatedMeals = meals.map(m => {
+            return m.recipeId === recipe.recipeId ? recipe : m;
+        });
+
+        // Przejście dalej (np. zapis do serwera lub powrót do widoku zaktualizowanej listy)
+        navigate("/meals/view-day/view-recipe", {
+            state: {
+                day,
+                date,
+                meals: updatedMeals,
+                recipe
             }
-            navigate("/meals/view-day/view-recipe",{
-                state:{
-                    recipe:recipe
-                }
-            });
-        } catch {
-            setError('Failed to save recipe');
-        }
+        });
     };
 
     if (!recipe) return <div>Loading...</div>;
@@ -216,7 +197,7 @@ const RecipeEditForClient = () => {
                             </Form.Select>
                         </Col>
                         <Col md={1}>
-                            <Button variant="primary" onClick={handleAddProduct} disabled={!selectedProduct}>Add</Button>
+                            <Button  type="button" variant="primary"   onClick={handleAddProduct} disabled={!selectedProduct}>Add</Button>
                         </Col>
                     </Row>
                 </Form.Group>
@@ -234,7 +215,7 @@ const RecipeEditForClient = () => {
                             const proteins = (prod.proteinsPerKg * grams/1000).toFixed(1);
                             const fats = (prod.fatsPerKg * grams/1000).toFixed(1);
                             return (
-                                <ListGroup.Item key={prod.productID} as="button" action active={isSel} onClick={() => setSelectedProduct(prod)}>
+                                <ListGroup.Item key={prod.productID} as="div" action active={isSel} onClick={() => setSelectedProduct(prod)}>
                                     <div className="d-flex justify-content-between">
                                         <strong>{prod.name}</strong>
                                         <small>{kcal} kcal | {carbs}g carbs | {proteins}g proteins | {fats}g fats</small>
@@ -276,31 +257,11 @@ const RecipeEditForClient = () => {
                     <Form.Control as="textarea" rows={5} name="preparationSteps" value={recipe.preparationSteps || ''} onChange={handleChange} />
                 </Form.Group>
 
-                <Form.Group className="mb-3">
-                    <Form.Label>Recipe Image</Form.Label>
-                    <Form.Control type="file" accept="image/*" onChange={e => {
-                        const file = e.target.files?.[0];
-                        setImageFile(file);
-                        if (file) {
-                            const reader = new FileReader();
-                            reader.onloadend = () => setPreviewImage(reader.result);
-                            reader.readAsDataURL(file);
-                        } else {
-                            setPreviewImage(null);
-                        }
-                    }} />
-                </Form.Group>
-
-                {(previewImage || recipe.imageUrl) && (
-                    <div className="mb-3">
-                        <img src={previewImage || `${IMAGE_PATH}${recipe.imageUrl}`} alt="Preview" style={{ maxWidth:'100%', maxHeight:300, objectFit:'contain' }} />
-                    </div>
-                )}
-
                 <div className="d-flex justify-content-end gap-2 mt-3">
                     <Button variant="outline-secondary" onClick={() => navigate("/meals/view-day/view-recipe",{
+                        // Go back and do not modify it
                         state:{
-                            recipe:recipe
+                            day, date, meals,recipe: recipeData
                         }
                     })}>Cancel</Button>
                     <Button type="submit" variant="success">Save Changes</Button>
