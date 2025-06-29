@@ -468,11 +468,17 @@ const RecipeEdit = () => {
                 </Form.Group>
 
                 {(previewImage || recipe.imageUrl) && (
-                    <div className="mb-3">
+                    <div className="mb-3 text-center">
                         <img
                             src={previewImage || `${IMAGE_PATH}${recipe.imageUrl}`}
                             alt="Recipe Preview"
-                            style={{ maxWidth: '100%', maxHeight: '300px', objectFit: 'contain' }}
+                            style={{
+                                maxWidth: '100%',
+                                maxHeight: '300px',
+                                objectFit: 'contain',
+                                display: 'block',
+                                margin: '0 auto'
+                            }}
                         />
                     </div>
                 )}
