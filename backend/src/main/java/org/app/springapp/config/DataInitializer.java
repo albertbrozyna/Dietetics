@@ -35,8 +35,8 @@ public class  DataInitializer implements CommandLineRunner {
         if(userService.countRecords() == 0){
             User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Male","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
             User person2 = new User("Albert","Brozyna", LocalDate.of(2005, 7, 30),"Male","brozynaalbert@gmail.com","Dietetic", passwordEncoder.encode("bb"));
-            User person3 = new User("Rafal","Szkopik", LocalDate.now(),"Male","szkopikrafal@gmail.com","Client", passwordEncoder.encode("bb"));
-            User person4 = new User("Zbyszek","Ciszek", LocalDate.now(),"Male","zb@gmail.com","Client", passwordEncoder.encode("bb"));
+            User person3 = new User("Rafal","Szkopik", LocalDate.of(2003, 4, 25),"Male","szkopikrafal@gmail.com","Client", passwordEncoder.encode("bb"));
+            User person4 = new User("Zbysław","Ciszek", LocalDate.of(1999,12,12),"Male","zb@gmail.com","Client", passwordEncoder.encode("bb"));
 
             User savedUser1 = userService.saveUser(person1);
             User savedUser2 = userService.saveUser(person2);
