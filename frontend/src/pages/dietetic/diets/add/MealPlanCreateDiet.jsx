@@ -8,29 +8,33 @@ const MealPlanCreateDiet = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const { days = [] } = location.state || {};
     const [weekOffset, setWeekOffset] = useState(0);
     const hasInitialized = useRef(false);
 
+    const { days = [], mealPlanData: initialMealPlanData } = location.state || {};
+
     const [mealPlanData, setMealPlanData] = useState(() => {
-        // Initial load: localStorage
-        const stored = localStorage.getItem('mealsPerDay');
-        try {
-            const parsed = stored ? JSON.parse(stored) : {};
+        if (initialMealPlanData) {
+            return initialMealPlanData;
+        }
+
+        if (Array.isArray(days) && days.length > 0) {
             return Array.from({ length: 14 }).map((_, idx) => {
                 const label = `Day ${idx + 1}`;
+                const dayData = days.find(d => d.day === label);
                 return {
                     label,
-                    meals: parsed[label] || [],
+                    meals: dayData ? dayData.meals : [],
                 };
             });
-        } catch {
-            return Array.from({ length: 14 }).map((_, idx) => ({
-                label: `Day ${idx + 1}`,
-                meals: [],
-            }));
         }
+
+        return Array.from({ length: 14 }).map((_, idx) => ({
+            label: `Day ${idx + 1}`,
+            meals: [],
+        }));
     });
+
 
     useEffect(() => {
         if (hasInitialized.current || !Array.isArray(days)) return;
