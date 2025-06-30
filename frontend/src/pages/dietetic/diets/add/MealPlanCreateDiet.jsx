@@ -51,7 +51,7 @@ const MealPlanCreateDiet = () => {
     }, [pattern]);
 
     // State for the full meal plan (14 days, each with a label and list of meals)
-    const [mealPlanData, setMealPlanData] = useState(() => {
+    const [mealPlanData] = useState(() => {
         // Check if there are days and is array
         if (pattern?.days && Array.isArray(pattern.days)) {
             // If days are present, I convert it to the days with labels and meals it looks like {label,meals};
@@ -103,7 +103,7 @@ const MealPlanCreateDiet = () => {
     return (
         <>
             {/* Top card with week navigation and calendar icon */}
-            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{ margin: '0 auto' }}>
+            <Card className="text-center mt-2 my-1 py-1 shadow-sm" style={{ margin: '0 auto' }}>
                 <Card.Body className="d-flex justify-content-center align-items-center gap-3">
                     <Calendar size={24} />
 

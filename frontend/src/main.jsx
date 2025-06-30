@@ -35,6 +35,8 @@ import ClientViewRecipeForClient from "./pages/client/features/meals-plan/view/c
 import ModifyMealForClient from "./pages/dietetic/diets/add/modifyMealForClient.jsx";
 import EditMeals from "./pages/dietetic/diets/add/editMeals.jsx";
 import MealsShowDietPlan from "./pages/dietetic/view/mealsShowDietPlan.jsx";
+import ViewRecipeForDiet from "./pages/dietetic/diets/modify/ViewRecipeForDiet.jsx";
+import RecipeEditForDiet from "./pages/dietetic/diets/modify/RecipeEditForDiet.jsx";
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -83,6 +85,9 @@ createRoot(document.getElementById('root')).render(
           <Route path="/diets/view-day" element={<ModifyMealForClient/>}/>
           <Route path="/diets/view-day/modify-meal" element={<EditMeals/>}/>
           <Route path="/diets/show-diet" element={<MealsShowDietPlan/>}/>
+          <Route path="/diets/view-day/view-recipe" element={<ViewRecipeForDiet/>}/>
+          <Route path="/diets/view-day/view-recipe/edit-recipe" element={<RecipeEditForDiet/>}/>
+
 
       </Routes>
     </BrowserRouter>

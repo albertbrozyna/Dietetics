@@ -17,7 +17,6 @@ function MealsCreateDietPlan() {
 
     return (
         <>
-            <TopNavbar/>
             <div className="meals-plan-wrapper">
                 <div className="meals-plan-content">
                     <MealPlanCreateDiet/>

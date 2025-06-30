@@ -76,9 +76,9 @@ const ModifyMealForClient = () => {
         setMeals([]);
     };
 
-
+    // Navigate to view recipe
     const handleNavigateToRecipe = (meal) => {
-        navigate(`/meals/view-day/view-recipe`, {
+        navigate(`/diets/view-day/view-recipe`, {
             state: {
                 recipe: meal,
                 pattern,
