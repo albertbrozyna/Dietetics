@@ -18,32 +18,29 @@ const EditMeals = () => {
 
     const { pattern = { days: [] }, dayIndex = 0 } = location.state || {};
 
-
-    console.log(pattern)
-
     // Get days from pattern
     const [meals, setMeals] = useState([]);
 
     const days = pattern.days || [];
-    const recipesObj = days[dayIndex]?.recipes || {};
 
-// Convert recipes object to array for editing
+    // Convert recipes object to array for editing
     useEffect(() => {
-        if (recipesObj && typeof recipesObj === 'object') {
-            const mealsWithTime = Object.entries(recipesObj).map(([time, recipe]) => ({
+        const days = pattern.days || [];
+        const recipes = days[dayIndex]?.recipes || {};
+
+        if (recipes && typeof recipes === 'object') {
+            const mealsWithTime = Object.entries(recipes).map(([time, recipe]) => ({
                 ...recipe,
                 scheduledTime: time,
             }));
 
-            // Sort meals by scheduledTime ascending
             mealsWithTime.sort((a, b) => (a.scheduledTime > b.scheduledTime ? 1 : -1));
 
             setMeals(mealsWithTime);
         } else {
             setMeals([]);
         }
-    }, [recipesObj]);
-
+    }, [pattern, dayIndex]);
 
     const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
 

@@ -106,8 +106,7 @@ const ModifyMealForClient = () => {
                 color: colors.primary_red,
                 fontFamily: theme.fonts.body,
             }}>
-                {/*TODO TO delete this mark*/}
-                DietitianE<span style={{color: colors.primary_green}}>+</span>
+                Dietitian<span style={{color: colors.primary_green}}>+</span>
             </h1>
 
             <Card className="shadow-sm w-100" style={{maxWidth: '800px', position: 'relative'}}>

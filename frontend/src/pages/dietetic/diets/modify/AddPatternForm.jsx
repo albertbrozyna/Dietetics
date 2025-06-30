@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useState} from 'react';
 import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
 import {useNavigate} from "react-router-dom";
 
@@ -75,40 +75,78 @@ const AddPatternForm = ({pattern: givenPattern}) => {
 
     // Save diets
     const handleSave = async () => {
-        const newErrors = {};
+        if(givenPattern.id == null){ // If id is null then we need to add, if id is present we are editing
+            const newErrors = {};
 
-        // Check if fields are not empty
-        if (!pattern.name.trim()) newErrors.name = true;
-        if (!pattern.purpose.trim()) newErrors.purpose = true;
+            // Check if fields are not empty
+            if (!pattern.name.trim()) newErrors.name = true;
+            if (!pattern.purpose.trim()) newErrors.purpose = true;
 
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-            return;
-        }
+            if (Object.keys(newErrors).length > 0) {
+                setErrors(newErrors);
+                return;
+            }
 
-        try {
-            // Fixed dietData
-            const dietData = {
-                id: givenPattern.id,
-                name: pattern.name,
-                description: pattern.description,
-                purpose: pattern.purpose,
-                privateDiet: pattern.visibility,
-                dietitianId: givenPattern.dietitianId,
-                startDate: givenPattern.startDate,
-                endDate: givenPattern.endDate,
-                totalKcal: givenPattern.totalKcal,
-                totalProtein: givenPattern.totalProtein,
-                totalFats: givenPattern.totalFats,
-                totalCarbs: givenPattern.totalCarbs,
-                days: givenPattern.days
-            };
+            try {
+                // Fixed dietData
+                const dietData = {
+                    id: givenPattern.id,
+                    name: pattern.name,
+                    description: pattern.description,
+                    purpose: pattern.purpose,
+                    privateDiet: pattern.visibility,
+                    dietitianId: givenPattern.dietitianId,
+                    startDate: givenPattern.startDate,
+                    endDate: givenPattern.endDate,
+                    totalKcal: givenPattern.totalKcal,
+                    totalProtein: givenPattern.totalProtein,
+                    totalFats: givenPattern.totalFats,
+                    totalCarbs: givenPattern.totalCarbs,
+                    days: givenPattern.days
+                };
 
-            // Update data
-            await dietApi.post(`/update`, dietData, {withCredentials: true});
-            navigate("/diets");
-        } catch (error) {
-            console.error("Error saving diet:", error);
+                // Update data
+                await dietApi.post(`/add`, dietData, {withCredentials: true});
+                navigate("/diets");
+            } catch (error) {
+                console.error("Error saving diet:", error);
+            }
+        }else{
+            const newErrors = {};
+
+            // Check if fields are not empty
+            if (!pattern.name.trim()) newErrors.name = true;
+            if (!pattern.purpose.trim()) newErrors.purpose = true;
+
+            if (Object.keys(newErrors).length > 0) {
+                setErrors(newErrors);
+                return;
+            }
+
+            try {
+                // Fixed dietData
+                const dietData = {
+                    id: givenPattern.id,
+                    name: pattern.name,
+                    description: pattern.description,
+                    purpose: pattern.purpose,
+                    privateDiet: pattern.visibility,
+                    dietitianId: givenPattern.dietitianId,
+                    startDate: givenPattern.startDate,
+                    endDate: givenPattern.endDate,
+                    totalKcal: givenPattern.totalKcal,
+                    totalProtein: givenPattern.totalProtein,
+                    totalFats: givenPattern.totalFats,
+                    totalCarbs: givenPattern.totalCarbs,
+                    days: givenPattern.days
+                };
+
+                // Update data
+                await dietApi.post(`/update`, dietData, {withCredentials: true});
+                navigate("/diets");
+            } catch (error) {
+                console.error("Error saving diet:", error);
+            }
         }
     };
 
@@ -120,6 +158,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
             }
         });
     };
+
 
 
     return (
@@ -140,7 +179,13 @@ const AddPatternForm = ({pattern: givenPattern}) => {
             {/*If user is owner he can edit it*/}
             <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto'}}>
                 <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>
-                    {isOwner ? "Edit pattern:" : "View pattern:"}
+                    {
+                        !givenPattern?.id
+                            ? "Create new pattern:"
+                            : isOwner
+                                ? "Edit pattern:"
+                                : "View pattern:"
+                    }
                 </h3>
 
                 <Form className="mt-4">
@@ -282,9 +327,12 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                     <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
                         Cancel
                     </Button>
-                    <Button variant="danger" onClick={confirmDelete}>
-                        Delete
-                    </Button>
+                    {/*If id is present means that we are editing*/}
+                    {givenPattern.id && (
+                        <Button variant="danger" onClick={confirmDelete}>
+                            Delete
+                        </Button>
+                    )}
                 </Modal.Footer>
             </Modal>
         </div>

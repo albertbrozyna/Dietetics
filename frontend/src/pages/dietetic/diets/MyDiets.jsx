@@ -16,9 +16,30 @@ const MyDiets = () => {
     });
 
     // navigate to add diet
+// navigate to add diet
     const handleAdd = () => {
-        navigate("/addDiet");
-    };
+        const user = JSON.parse(localStorage.getItem('user'));
+        const emptyPattern = {
+            id: null,
+            name: '',
+            description: '',
+            purpose: '',
+            dietitianId: user?.id || '',
+            privateDiet: null,
+            totalCarbs: 0,
+            totalFats: 0,
+            totalKcal: 0,
+            totalProtein: 0,
+            days: Array.from({ length: 14 }, () => ({ recipes: {} })),
+        };
+
+        navigate('/dietsModifyDiets', {
+            state: {
+                pattern: emptyPattern,
+                isNew: true,
+            }
+        });
+    }
 
     // Fetch diets from database
     useEffect(() => {
