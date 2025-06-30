@@ -27,14 +27,11 @@ const toGrams = (quantity, unit) => {
 const RecipeEditForClient = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    // Fetch data from location
-    const {day, date, meals,recipe : recipeData } = location.state || {};
-
+    const { day, date, meals, recipe: recipeData } = location.state || {};
 
     const [recipe, setRecipe] = useState(null);
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-
 
     const [product, setProduct] = useState('');
     const [searchedProducts, setSearchedProducts] = useState([]);
@@ -44,38 +41,37 @@ const RecipeEditForClient = () => {
 
     const productApi = axios.create({ baseURL: PRODUCT_API, timeout: 5000 });
 
-
-    // Caluclate to proper units
     const totals = useMemo(() => {
         return (recipe?.ingredientList || []).reduce((acc, ing) => {
             const grams = toGrams(ing.quantity, displayUnit(ing.unit));
             acc.totalCarbs += (ing.product.carbsPerKg * grams) / 1000;
-            acc.totalProteins += (ing.product.proteinsPerKg * grams) / 1000;
+            acc.totalProtein += (ing.product.proteinsPerKg * grams) / 1000;
             acc.totalFats += (ing.product.fatsPerKg * grams) / 1000;
-            acc.totalCalories += (ing.product.kcalPerKg * grams) / 1000;
+            acc.totalKcal += (ing.product.kcalPerKg * grams) / 1000;
             return acc;
-        }, { totalCarbs:0, totalProteins:0, totalFats:0, totalCalories:0 });
+        }, { totalCarbs: 0, totalProtein: 0, totalFats: 0, totalKcal: 0 });
     }, [recipe?.ingredientList]);
 
-
     useEffect(() => {
-        setRecipe(recipeData)
-
-        console.log("Meals" );
-        console.log( meals);
-        console.log("Recipe" );
-        console.log(recipeData);
-
+        if (recipeData) {
+            setRecipe({
+                ...recipeData,
+                totalCarbs: recipeData.totalCarbs ?? 0,
+                totalProtein: recipeData.totalProtein ?? 0,
+                totalFats: recipeData.totalFats ?? 0,
+                totalKcal: recipeData.totalKcal ?? 0,
+            });
+        }
     }, [recipeData]);
 
     useEffect(() => {
         if (recipe) {
             setRecipe(prev => ({
                 ...prev,
-                totalCarbs: +totals.totalCarbs.toFixed(1),
-                totalProteins: +totals.totalProteins.toFixed(1),
-                totalFats: +totals.totalFats.toFixed(1),
-                totalCalories: +totals.totalCalories.toFixed(1),
+                totalCarbs: prev.totalCarbs ? prev.totalCarbs : +totals.totalCarbs.toFixed(1),
+                totalProtein: prev.totalProtein ? prev.totalProtein : +totals.totalProtein.toFixed(1),
+                totalFats: prev.totalFats ? prev.totalFats : +totals.totalFats.toFixed(1),
+                totalKcal: prev.totalKcal ? prev.totalKcal : +totals.totalKcal.toFixed(1),
             }));
         }
     }, [totals]);
@@ -107,7 +103,7 @@ const RecipeEditForClient = () => {
             setError({ message: 'Valid product & quantity required', isInfo: true });
             return;
         }
-        const unitMap = { g:'GRAM', kg:'KILOGRAM', ml:'MILLILITERS', l:'LITERS' };
+        const unitMap = { g: 'GRAM', kg: 'KILOGRAM', ml: 'MILLILITERS', l: 'LITERS' };
         const grams = toGrams(parseFloat(quantity), unit);
         const newIng = {
             product: selectedProduct,
@@ -132,7 +128,15 @@ const RecipeEditForClient = () => {
         setError({ message: 'Product added', isInfo: true });
     };
 
-    const handleChange = (e) => setRecipe({ ...recipe, [e.target.name]: e.target.value });
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setRecipe(prev => ({
+            ...prev,
+            [name]: ['totalKcal', 'totalCarbs', 'totalProtein', 'totalFats'].includes(name)
+                ? parseFloat(value)
+                : value
+        }));
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -149,7 +153,6 @@ const RecipeEditForClient = () => {
             return m.recipeId === recipe.recipeId ? recipe : m;
         });
 
-        // Przejście dalej (np. zapis do serwera lub powrót do widoku zaktualizowanej listy)
         navigate("/meals/view-day/view-recipe", {
             state: {
                 day,
@@ -188,21 +191,21 @@ const RecipeEditForClient = () => {
                                           onChange={e => setQuantity(e.target.value)}
                                           min="0"
                                           step="0.1"
-                                          onKeyDown={e => ['e','E','+','-'].includes(e.key) && e.preventDefault()}
+                                          onKeyDown={e => ['e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
                             />
                         </Col>
                         <Col md={1}>
                             <Form.Select value={unit} onChange={e => setUnit(e.target.value)}>
-                                {['g','kg','ml','l'].map(u => <option key={u} value={u}>{u}</option>)}
+                                {['g', 'kg', 'ml', 'l'].map(u => <option key={u} value={u}>{u}</option>)}
                             </Form.Select>
                         </Col>
                         <Col md={1}>
-                            <Button  type="button" variant="primary"   onClick={handleAddProduct} disabled={!selectedProduct}>Add</Button>
+                            <Button type="button" variant="primary" onClick={handleAddProduct} disabled={!selectedProduct}>Add</Button>
                         </Col>
                     </Row>
                 </Form.Group>
 
-                {isLoading && <Spinner animation="border" size="sm" className="ms-2"/>}
+                {isLoading && <Spinner animation="border" size="sm" className="ms-2" />}
                 {error && <Alert variant={error.isInfo ? 'info' : 'danger'} className="mt-2">{error.message}</Alert>}
 
                 {searchedProducts.length > 0 && (
@@ -210,10 +213,10 @@ const RecipeEditForClient = () => {
                         {searchedProducts.map(prod => {
                             const isSel = selectedProduct?.productID === prod.productID;
                             const grams = toGrams(parseFloat(quantity || 0), unit);
-                            const kcal = (prod.kcalPerKg * grams/1000).toFixed(1);
-                            const carbs = (prod.carbsPerKg * grams/1000).toFixed(1);
-                            const proteins = (prod.proteinsPerKg * grams/1000).toFixed(1);
-                            const fats = (prod.fatsPerKg * grams/1000).toFixed(1);
+                            const kcal = (prod.kcalPerKg * grams / 1000).toFixed(1);
+                            const carbs = (prod.carbsPerKg * grams / 1000).toFixed(1);
+                            const proteins = (prod.proteinsPerKg * grams / 1000).toFixed(1);
+                            const fats = (prod.fatsPerKg * grams / 1000).toFixed(1);
                             return (
                                 <ListGroup.Item key={prod.productID} as="div" action active={isSel} onClick={() => setSelectedProduct(prod)}>
                                     <div className="d-flex justify-content-between">
@@ -226,43 +229,110 @@ const RecipeEditForClient = () => {
                     </ListGroup>
                 )}
 
-                {recipe.ingredientList.length > 0 && (
+                {recipe.ingredientList?.length > 0 && (
                     <>
-                        <div className="mt-4">
-                            <h5>Total Nutrition</h5>
-                            <p>{recipe.totalCalories} kcal | {recipe.totalCarbs}g carbs | {recipe.totalProteins}g proteins | {recipe.totalFats}g fats</p>
-                        </div>
-                        <ListGroup className="mt-3">
-                            {recipe.ingredientList.map((ing, idx) => (
-                                <ListGroup.Item key={ing.product.productID || idx} className="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>{ing.product.name}</strong> – {ing.quantity} {displayUnit(ing.unit)}
-                                        <div className="small text-muted">
+                        <div className="mt-4 recipe-section">
+                            <h5>Current Ingredients</h5>
+                            <ListGroup>
+                                {recipe.ingredientList.map((ing, index) => (
+                                    <ListGroup.Item
+                                        key={index}
+                                        className="p-3 d-flex justify-content-between align-items-center"
+                                    >
+                                        <div>
+                                            <strong>{ing.product.name}</strong> – {ing.quantity} {displayUnit(ing.unit)}
+                                            {ing.nutrition && (
+                                                <div className="text-muted small">
+                                                    {ing.nutrition.kcal} kcal | {ing.nutrition.carbs}g carbs
+                                                    | {ing.nutrition.proteins}g proteins | {ing.nutrition.fats}g fats
+                                                </div>
+                                            )}
                                         </div>
-                                    </div>
-                                    <Button variant="outline-danger" size="sm" onClick={() => setRecipe(prev => ({
-                                        ...prev,
-                                        ingredientList: prev.ingredientList.filter((_, i) => i !== idx)
-                                    }))}>
-                                        Remove
-                                    </Button>
-                                </ListGroup.Item>
-                            ))}
-                        </ListGroup>
+
+                                        <div></div>
+
+                                        <Button
+                                            variant="outline-danger"
+                                            size="sm"
+                                            onClick={() =>
+                                                setRecipe(prev => ({
+                                                    ...prev,
+                                                    ingredientList: prev.ingredientList.filter((_, i) => i !== index)
+                                                }))
+                                            }
+                                        >
+                                            Remove
+                                        </Button>
+                                    </ListGroup.Item>
+                                ))}
+                            </ListGroup>
+                        </div>
+
+                        <Form.Group className="mb-3 mt-4">
+                            <Form.Label>Total Nutrition</Form.Label>
+                            <Row className="g-2">
+                                <Col>
+                                    <Form.Label>Total Calories</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalKcal"
+                                        placeholder="Calories"
+                                        value={recipe.totalKcal}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Carbs</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalCarbs"
+                                        placeholder="Carbs (g)"
+                                        value={recipe.totalCarbs}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Protein</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalProtein"
+                                        placeholder="Proteins (g)"
+                                        value={recipe.totalProtein}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Fats</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalFats"
+                                        placeholder="Fats (g)"
+                                        value={recipe.totalFats}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                            </Row>
+                        </Form.Group>
                     </>
                 )}
 
                 <Form.Group className="mb-3 mt-4">
                     <Form.Label>Preparation Steps</Form.Label>
-                    <Form.Control as="textarea" rows={5} name="preparationSteps" value={recipe.preparationSteps || ''} onChange={handleChange} />
+                    <Form.Control as="textarea" rows={5} name="preparationSteps" value={recipe.preparationSteps || ''}
+                                  onChange={handleChange}/>
                 </Form.Group>
 
                 <div className="d-flex justify-content-end gap-2 mt-3">
-                    <Button variant="outline-secondary" onClick={() => navigate("/meals/view-day/view-recipe",{
-                        // Go back and do not modify it
-                        state:{
-                            day, date, meals,recipe: recipeData
-                        }
+                    <Button variant="outline-secondary" onClick={() => navigate("/meals/view-day/view-recipe", {
+                        state: {day, date, meals, recipe: recipeData}
                     })}>Cancel</Button>
                     <Button type="submit" variant="success">Save Changes</Button>
                 </div>
