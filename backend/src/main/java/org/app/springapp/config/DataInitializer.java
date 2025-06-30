@@ -26,11 +26,11 @@ public class  DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        if(userService.countRecords() == 0 || dietService.countRecords() == 0 || recipeService.countRecords() == 0){
-            dietService.clearAllDiets();
-            userService.deleteAllPersons();
-            recipeService.clearAllRecipes();
-        }
+
+        dietService.clearAllDiets();
+        userService.deleteAllPersons();
+        recipeService.clearAllRecipes();
+
 
         if(userService.countRecords() == 0){
             User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30),"Male","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));

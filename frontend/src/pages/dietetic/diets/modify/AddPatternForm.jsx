@@ -8,7 +8,7 @@ import axios from "axios";
 import {DIET_API} from "../../../../constans/config.js";
 
 // Modify diets screen /dietsModifyDiets
-const AddPatternForm = ({ pattern: givenPattern }) => {
+const AddPatternForm = ({pattern: givenPattern}) => {
     const navigate = useNavigate();
     // Error before was used location, now I use parameter
     // const givenPattern = location.state?.pattern;
@@ -30,15 +30,20 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
 
     // use pattern passed in location
     const [pattern, setPattern] = useState({
-        dietId: givenPattern.id,
-        dietName: givenPattern.name,
-        purpose: givenPattern.purpose,
+        id: givenPattern.id,
+        name: givenPattern.name,
         description: givenPattern.description,
-        visibility: givenPattern.privateDiet,
-        // TODO or TO DELETE
-        avgCalories: 'Calculated automatically',
-        avgProtein: 'Calculated automatically',
+        purpose: givenPattern.purpose,
+        privateDiet: givenPattern.privateDiet,
+        dietitianId: givenPattern.dietitianId,
+        totalKcal: givenPattern.totalKcal,
+        totalProtein: givenPattern.totalProtein,
+        totalFats: givenPattern.totalFats,
+        totalCarbs: givenPattern.totalCarbs,
+        days: givenPattern.days
     });
+
+    console.log(pattern)
 
     const handleChange = (e) => {
         const {name, value, type, checked} = e.target;
@@ -73,7 +78,7 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
         const newErrors = {};
 
         // Check if fields are not empty
-        if (!pattern.dietName.trim()) newErrors.dietName = true;
+        if (!pattern.name.trim()) newErrors.name = true;
         if (!pattern.purpose.trim()) newErrors.purpose = true;
 
         if (Object.keys(newErrors).length > 0) {
@@ -82,20 +87,21 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
         }
 
         try {
+            // Fixed dietData
             const dietData = {
                 id: givenPattern.id,
-                name: pattern.dietName,
+                name: pattern.name,
                 description: pattern.description,
                 purpose: pattern.purpose,
                 privateDiet: pattern.visibility,
                 dietitianId: givenPattern.dietitianId,
                 startDate: givenPattern.startDate,
                 endDate: givenPattern.endDate,
-                totalKcal: 0,
-                totalProtein: 0,
-                totalFats: 0,
-                totalCarbs: 0,
-                days: []
+                totalKcal: givenPattern.totalKcal,
+                totalProtein: givenPattern.totalProtein,
+                totalFats: givenPattern.totalFats,
+                totalCarbs: givenPattern.totalCarbs,
+                days: givenPattern.days
             };
 
             // Update data
@@ -106,30 +112,11 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
         }
     };
 
-    // Function to convert normal days into days with label "Day1" itd
-    const transformToMealPlanData = (rawDays) => {
-        return rawDays.map((dayObj, index) => {
-            const label = `Day ${index + 1}`;
-            const recipes = dayObj.recipes || {};
-            const meals = Object.entries(recipes).map(([time, recipe]) => ({
-                time,
-                ...recipe
-            }));
-
-            return {
-                label,
-                meals
-            };
-        });
-    };
-
     // Handling navigation to add/modify meals
     const handleAddModifyMeals = () => {
-        const mealPlanData = transformToMealPlanData(givenPattern.days);
-        navigate("/diets/new-plan",{
-            state:{
-                // Pass meal plan data as days with labels
-                mealPlanData
+        navigate("/diets/new-plan", {
+            state: {
+                pattern
             }
         });
     };
@@ -161,12 +148,13 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
                         <Col>
                             {/*Diet name*/}
                             <Form.Label>Diet name:</Form.Label>
+                            {/*This name field should be named exactly like in diet structure*/}
                             <Form.Control
-                                name="dietName"
+                                name="name"
                                 placeholder="..."
-                                value={pattern.dietName}
+                                value={pattern.name}
                                 onChange={handleChange}
-                                isInvalid={errors.dietName}
+                                isInvalid={errors.name}
                                 readOnly={!isOwner}
                             />
                             {/*Feedback info*/}
@@ -207,16 +195,17 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
                         />
                     </Form.Group>
 
-                    <Row className="mb-3">
-                        <Col>
-                            <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled/>
-                        </Col>
-                        <Col>
-                            <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled/>
-                        </Col>
-                    </Row>
+                    {/*I deleted it because it is too much to do jbć*/}
+                    {/*<Row className="mb-3">*/}
+                    {/*    <Col>*/}
+                    {/*        <Form.Label>Average calories:</Form.Label>*/}
+                    {/*        <Form.Control value={pattern.avgCalories} disabled/>*/}
+                    {/*    </Col>*/}
+                    {/*    <Col>*/}
+                    {/*        <Form.Label>Average protein:</Form.Label>*/}
+                    {/*        <Form.Control value={pattern.avgProtein} disabled/>*/}
+                    {/*    </Col>*/}
+                    {/*</Row>*/}
 
                     <Row className="mb-3">
                         <Col>
@@ -224,8 +213,8 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
                                 {/*Visibility od the diet*/}
                                 <Form.Label>Visibility:</Form.Label>
                                 <Form.Select
-                                    name="visibility"
-                                    value={pattern.visibility ? "true" : "false"}
+                                    name="privateDiet"
+                                    value={pattern.privateDiet ? "true" : "false"}
                                     onChange={e =>
                                         isOwner && setPattern(prev => ({
                                             ...prev,
@@ -265,7 +254,8 @@ const AddPatternForm = ({ pattern: givenPattern }) => {
                         <>
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="primary" onClick={() => navigate("/diets/show-diet", {state: pattern})}>
+                                    <Button variant="primary"
+                                            onClick={() => navigate("/diets/show-diet", {state: pattern})}>
                                         Show diet plan
                                     </Button>
                                 </Col>

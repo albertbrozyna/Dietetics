@@ -22,36 +22,34 @@ const MealPlanCreateDiet = () => {
     // Used to prevent multiple initializations of meal data in useEffect
     const hasInitialized = useRef(false);
 
-    // Destructures the passed state: days (existing meal plan), and optionally full mealPlanData
-    const { days = [], mealPlanData: initialMealPlanData } = location.state || {};
+    // Passed pattern, pattern is full diet structure
+    const { pattern } = location.state || {};
 
-    console.log("Days")
-    console.log(days)
-    console.log("MealPlanData")
-    console.log(initialMealPlanData)
+    // Function to convert normal days into days with label "Day1" itd
+    const transformToMealPlanData = (rawDays) => {
+        return Array.from({ length: 14 }).map((_, index) => {
+            const label = `Day ${index + 1}`;
+
+            const dayObj = rawDays[index]; // może być undefined
+            const recipes = dayObj?.recipes || {}; // bezpieczne odczytanie recipes
+
+            const meals = Object.entries(recipes).map(([time, recipe]) => ({
+                time,
+                ...recipe
+            }));
+
+            return {
+                label,
+                meals
+            };
+        });
+    };
 
     // State for the full meal plan (14 days, each with a label and list of meals)
     const [mealPlanData, setMealPlanData] = useState(() => {
-        if (initialMealPlanData) {
-            // If meal plan data is already passed in state, use it directly
-            return initialMealPlanData;
-        }
-        
-        // {
-        // label:
-        // Meals
-        // }
-
-        if (Array.isArray(days) && days.length > 0) {
-            // If only `days` data is available (from backend or another form), map it to 14-day structure
-            return Array.from({ length: 14 }).map((_, idx) => {
-                const label = `Day ${idx + 1}`;
-                const dayData = days.find(d => d.day === label);
-                return {
-                    label,
-                    meals: dayData ? dayData.meals : [],
-                };
-            });
+        // Check if there are days and is array
+        if (pattern?.days && Array.isArray(pattern.days)) {
+            return transformToMealPlanData(pattern.days);
         }
 
         // Default fallback: initialize empty meal plan with 14 days
@@ -60,29 +58,6 @@ const MealPlanCreateDiet = () => {
             meals: [],
         }));
     });
-
-    // Runs only once to merge any incoming `days` data into the existing structure
-    useEffect(() => {
-        if (hasInitialized.current || !Array.isArray(days)) return;
-
-        setMealPlanData(prevData => {
-            const updated = [...prevData];
-
-            // Merge each incoming day's data into the existing structure
-            days.forEach(({ day: incomingDay, meals }) => {
-                const index = updated.findIndex(d => d.label === incomingDay);
-                if (index !== -1) {
-                    updated[index] = { ...updated[index], meals };
-                } else {
-                    updated.push({ label: incomingDay, meals });
-                }
-            });
-
-            return updated;
-        });
-
-        hasInitialized.current = true; // Mark as initialized to prevent re-run
-    }, [days]);
 
     // Calculate which days to show for the current "week" view (e.g., 1–7 or 8–14)
     const startOfWeek = 1 + weekOffset * 7;
@@ -93,17 +68,10 @@ const MealPlanCreateDiet = () => {
 
     // Save meal plan to localStorage and navigate back to the main diet screen
     const handleSave = () => {
-        const mealsObject = mealPlanData.reduce((acc, { label, meals }) => {
-            acc[label] = meals;
-            return acc;
-        }, {});
 
-        // Save to local storage so it can be retrieved on another screen
-        localStorage.setItem('mealsPerDay', JSON.stringify(mealsObject));
-        console.log("Saved meal plan:", mealsObject);
-
-        // Navigate to /addDiet, keeping the original state
-        navigate('/addDiet', { state: location.state });
+        navigate('/dietsModifyDiets',{
+            state:{}
+        })
     };
 
     return (
