@@ -3,8 +3,11 @@ import '../../meals-plan/mealsPlan.css';
 import TopNavbar from '../../NavBar.jsx';
 import MealPlanCreateDiet from "./MealPlanCreateDiet.jsx";
 
+// add/modify meals section
 function MealsCreateDietPlan() {
+
     useEffect(() => {
+        // Background
         document.body.classList.add('meals-plan-bg');
 
         return () => {
@@ -14,10 +17,10 @@ function MealsCreateDietPlan() {
 
     return (
         <>
-            <TopNavbar />
+            <TopNavbar/>
             <div className="meals-plan-wrapper">
                 <div className="meals-plan-content">
-                    <MealPlanCreateDiet />
+                    <MealPlanCreateDiet/>
                 </div>
             </div>
         </>

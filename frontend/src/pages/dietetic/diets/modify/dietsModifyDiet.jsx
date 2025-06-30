@@ -3,8 +3,9 @@ import './dietsModifyDiet.css';
 import AddPatternForm from './AddPatternForm.jsx';
 import {useLocation} from "react-router-dom";
 
-// Fetch pattern from the arg
+
 function DietsModifyDiet() {
+    // Fetch pattern from the location
     const location = useLocation();
     const pattern = location.state?.pattern;
 

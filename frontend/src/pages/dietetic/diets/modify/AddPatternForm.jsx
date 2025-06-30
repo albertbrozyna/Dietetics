@@ -1,6 +1,6 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
-import {useNavigate, useLocation} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
 import colors from "../../../../constans/colors.js";
 import theme from "../../../../constans/theme.js";
@@ -8,11 +8,18 @@ import axios from "axios";
 import {DIET_API} from "../../../../constans/config.js";
 
 // Modify diets screen /dietsModifyDiets
-const AddPatternForm = () => {
+const AddPatternForm = ({ pattern: givenPattern }) => {
     const navigate = useNavigate();
-    const location = useLocation();
-    const givenPattern = location.state?.pattern;
+    // Error before was used location, now I use parameter
+    // const givenPattern = location.state?.pattern;
+
     console.log(givenPattern)
+
+    // Diet API
+    const dietApi = axios.create({
+        baseURL: DIET_API,
+        timeout: 5000
+    });
 
     const user = JSON.parse(localStorage.getItem("user"));
     const dietitianId = user?.id;
@@ -28,6 +35,7 @@ const AddPatternForm = () => {
         purpose: givenPattern.purpose,
         description: givenPattern.description,
         visibility: givenPattern.privateDiet,
+        // TODO or TO DELETE
         avgCalories: 'Calculated automatically',
         avgProtein: 'Calculated automatically',
     });
@@ -49,18 +57,22 @@ const AddPatternForm = () => {
 
     const confirmDelete = async () => {
         try {
-            await axios.delete(`${DIET_API}/delete/${givenPattern.id}`, {
+            // Delete diet
+            await dietApi.delete(`/delete/${givenPattern.id}`, {
                 withCredentials: true
             });
+            // Go back to diets
             navigate("/diets");
         } catch (error) {
             console.error("Error deleting diet:", error);
         }
     };
 
+    // Save diets
     const handleSave = async () => {
         const newErrors = {};
 
+        // Check if fields are not empty
         if (!pattern.dietName.trim()) newErrors.dietName = true;
         if (!pattern.purpose.trim()) newErrors.purpose = true;
 
@@ -86,15 +98,46 @@ const AddPatternForm = () => {
                 days: []
             };
 
-            await axios.post(`${DIET_API}/update`, dietData, {withCredentials: true});
+            // Update data
+            await dietApi.post(`/update`, dietData, {withCredentials: true});
             navigate("/diets");
         } catch (error) {
             console.error("Error saving diet:", error);
         }
     };
 
+    // Function to convert normal days into days with label "Day1" itd
+    const transformToMealPlanData = (rawDays) => {
+        return rawDays.map((dayObj, index) => {
+            const label = `Day ${index + 1}`;
+            const recipes = dayObj.recipes || {};
+            const meals = Object.entries(recipes).map(([time, recipe]) => ({
+                time,
+                ...recipe
+            }));
+
+            return {
+                label,
+                meals
+            };
+        });
+    };
+
+    // Handling navigation to add/modify meals
+    const handleAddModifyMeals = () => {
+        const mealPlanData = transformToMealPlanData(givenPattern.days);
+        navigate("/diets/new-plan",{
+            state:{
+                // Pass meal plan data as days with labels
+                mealPlanData
+            }
+        });
+    };
+
+
     return (
         <div>
+            {/*Header dietitian+*/}
             <h1 style={{
                 fontSize: '100px',
                 fontWeight: 'bold',
@@ -104,9 +147,10 @@ const AddPatternForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{color: colors.primary_green}}>+</span>
+                Dietitian<span style={{color: colors.primary_green}}>+</span>
             </h1>
 
+            {/*If user is owner he can edit it*/}
             <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto'}}>
                 <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>
                     {isOwner ? "Edit pattern:" : "View pattern:"}
@@ -115,6 +159,7 @@ const AddPatternForm = () => {
                 <Form className="mt-4">
                     <Row className="mb-3">
                         <Col>
+                            {/*Diet name*/}
                             <Form.Label>Diet name:</Form.Label>
                             <Form.Control
                                 name="dietName"
@@ -124,11 +169,13 @@ const AddPatternForm = () => {
                                 isInvalid={errors.dietName}
                                 readOnly={!isOwner}
                             />
+                            {/*Feedback info*/}
                             <Form.Control.Feedback type="invalid">
                                 This field is required.
                             </Form.Control.Feedback>
                         </Col>
                         <Col>
+                            {/*Purpose of the diet*/}
                             <Form.Label>Diet purpose:</Form.Label>
                             <Form.Control
                                 name="purpose"
@@ -138,12 +185,14 @@ const AddPatternForm = () => {
                                 isInvalid={errors.purpose}
                                 readOnly={!isOwner}
                             />
+
                             <Form.Control.Feedback type="invalid">
                                 This field is required.
                             </Form.Control.Feedback>
                         </Col>
                     </Row>
 
+                    {/*Description*/}
                     <Form.Group className="mb-3">
                         <Form.Label>Description:</Form.Label>
                         <Form.Control
@@ -172,6 +221,7 @@ const AddPatternForm = () => {
                     <Row className="mb-3">
                         <Col>
                             <Form.Group>
+                                {/*Visibility od the diet*/}
                                 <Form.Label>Visibility:</Form.Label>
                                 <Form.Select
                                     name="visibility"
@@ -191,13 +241,16 @@ const AddPatternForm = () => {
                         </Col>
                     </Row>
 
+                    {/*If is owner then allow to navigate to add/modify meals*/}
                     {isOwner ? (
                         <>
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="success" onClick={() => navigate("/diets/new-plan")}>Add/Modify meals</Button>
+                                    {/*Navigate to add/modify meals*/}
+                                    <Button variant="success" onClick={handleAddModifyMeals}>Add/Modify meals</Button>
                                 </Col>
                                 <Col className="d-grid">
+                                    {/*Delete option*/}
                                     <Button variant="danger" onClick={() => setShowDeleteModal(true)}>
                                         Delete pattern
                                     </Button>

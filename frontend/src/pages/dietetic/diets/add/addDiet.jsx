@@ -4,6 +4,7 @@ import AddDietForm from './AddDietForm.jsx';
 
 function AddDiet() {
     useEffect(() => {
+        // Background
         document.body.classList.add('add-diet-bg');
 
         return () => {
@@ -14,6 +15,7 @@ function AddDiet() {
 
     return (
         <div className="d-flex align-items-center justify-content-center vh-100">
+            {/*Using the same AddDietForm*/}
             <AddDietForm />
         </div>
     );
