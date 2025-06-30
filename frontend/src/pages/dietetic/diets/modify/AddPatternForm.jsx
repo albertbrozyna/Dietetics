@@ -10,10 +10,6 @@ import {DIET_API} from "../../../../constans/config.js";
 // Modify diets screen /dietsModifyDiets
 const AddPatternForm = ({pattern: givenPattern}) => {
     const navigate = useNavigate();
-    // Error before was used location, now I use parameter
-    // const givenPattern = location.state?.pattern;
-
-    console.log(givenPattern)
 
     // Diet API
     const dietApi = axios.create({
@@ -167,7 +163,15 @@ const AddPatternForm = ({pattern: givenPattern}) => {
         });
     }
 
-
+    const handleCreateCopy = () =>{
+        pattern.id = null
+        pattern.dietitianId = dietitianId
+        navigate("/dietsModifyDiets",{
+            state:{
+                pattern
+            }
+        });
+    }
 
     return (
         <div>
@@ -314,7 +318,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                                 </Col>
                                 <Col className="d-grid">
                                     <Button variant="secondary"
-                                            onClick={() => navigate("/addDiet", {state: {copy: pattern}})}>
+                                            onClick={handleCreateCopy}>
                                         Create copy
                                     </Button>
                                 </Col>
