@@ -1,5 +1,5 @@
 // React core imports
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 
 // Bootstrap layout components and icons
 import { Row, Card, Button } from 'react-bootstrap';
@@ -15,24 +15,22 @@ import MealCardCreateDiet from "./MealCardCreateDiet.jsx";
 const MealPlanCreateDiet = () => {
     const navigate = useNavigate();           // For navigation to other pages
     const location = useLocation();           // To access data passed from previous screen
+    const [editedPattern,setEditedPattern] = useState();
 
     // Tracks which week (0, 1) the user is viewing. Each week = 7 days
     const [weekOffset, setWeekOffset] = useState(0);
-
-    // Used to prevent multiple initializations of meal data in useEffect
-    const hasInitialized = useRef(false);
 
     // Passed pattern, pattern is full diet structure
     const { pattern } = location.state || {};
 
     // Function to convert normal days into days with label "Day1" itd
     const transformToMealPlanData = (rawDays) => {
+        // TODO IMPORTANT HERE in the length we can change the length of the diet, this function add an empty meals [] if the day is not filled
         return Array.from({ length: 14 }).map((_, index) => {
             const label = `Day ${index + 1}`;
 
-            const dayObj = rawDays[index]; // może być undefined
-            const recipes = dayObj?.recipes || {}; // bezpieczne odczytanie recipes
-
+            const dayObj = rawDays[index];
+            const recipes = dayObj?.recipes || {};
             const meals = Object.entries(recipes).map(([time, recipe]) => ({
                 time,
                 ...recipe
@@ -45,10 +43,18 @@ const MealPlanCreateDiet = () => {
         });
     };
 
+    // Use effect on start set editedPattern
+    useEffect(() => {
+        if (pattern) {
+            setEditedPattern(pattern);
+        }
+    }, [pattern]);
+
     // State for the full meal plan (14 days, each with a label and list of meals)
     const [mealPlanData, setMealPlanData] = useState(() => {
         // Check if there are days and is array
         if (pattern?.days && Array.isArray(pattern.days)) {
+            // If days are present, I convert it to the days with labels and meals it looks like {label,meals};
             return transformToMealPlanData(pattern.days);
         }
 
@@ -66,12 +72,32 @@ const MealPlanCreateDiet = () => {
     // Slice the 14-day meal plan to get just the current week
     const currentWeek = mealPlanData.slice(startOfWeek - 1, endOfWeek);
 
-    // Save meal plan to localStorage and navigate back to the main diet screen
+    // Save meal plan and navigate to AddPatternForm
     const handleSave = () => {
+        if (!editedPattern) return;
 
-        navigate('/dietsModifyDiets',{
-            state:{}
-        })
+        // Reformat mealPlanData into the original `days` structure
+        const updatedDays = mealPlanData.map(day => {
+            const recipes = {};
+            for (const meal of day.meals) {
+                if (meal.time) {
+                    recipes[meal.time] = meal;
+                }
+            }
+            return { recipes };
+        });
+
+        const updatedPattern = {
+            ...editedPattern,
+            days: updatedDays
+        };
+
+        // Go back to modify diet screen with updated pattern
+        navigate('/dietsModifyDiets', {
+            state: {
+                pattern: updatedPattern
+            }
+        });
     };
 
     return (
@@ -116,6 +142,8 @@ const MealPlanCreateDiet = () => {
                         key={idx}
                         day={data.label}
                         meals={data.meals}
+                        pattern={pattern}
+                        dayIndex={startOfWeek - 1 + idx}
                     />
                 ))}
             </Row>

@@ -2,62 +2,53 @@ import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
 import {useNavigate, useLocation} from 'react-router-dom';
 import theme from "../../../../constans/theme.js";
 import colors from "../../../../constans/colors.js";
-import {DIET_API} from "../../../../constans/config.js";
 import {useEffect, useState} from "react";
 
+// Screen that allows to edit meals for day
+//'/diets/view-day'
 const ModifyMealForClient = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const [dietitian, setDietitian] = useState(null);
-    const [clientId, setClientId] = useState(null);
+
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-    // Fetched from state
-    const {days = [], day = null} = location.state || {};
+    // Fetched from state full diet info and dayIndex
+    const { pattern = { days: [] }, dayIndex = 0 } = location.state || {};
 
     console.log("STATE: ", location.state)
 
     const [meals, setMeals] = useState([]);
 
+    // Get pattern from the location
     useEffect(() => {
-        const dietitian = JSON.parse(localStorage.getItem('user'));
-        const clientId = JSON.parse(localStorage.getItem('selectedClient'));
-
-        if (!dietitian || !clientId) {
-            console.error("Please select a client first");
-            return;
+        // Instead of pattern.days[dayIndex].meals, extract from pattern.days[dayIndex].recipes:
+        const dayObj = pattern.days[dayIndex];
+        if (dayObj && dayObj.recipes) {
+            const mealsArray = Object.entries(dayObj.recipes).map(([time, recipe]) => ({
+                time,
+                ...recipe
+            }));
+            setMeals(mealsArray);
+        } else {
+            setMeals([]);
         }
-
-        setDietitian(dietitian);
-        setClientId(clientId);
-    }, []);
-
-    // Get data from location state
-    useEffect(() => {
-        const { day, days } = location.state || {};
-
-        if (day && Array.isArray(days)) {
-            const foundDay = days.find(d => d.day === day);
-            if (foundDay && Array.isArray(foundDay.meals)) {
-                setMeals(foundDay.meals);
-            }
-        }
-    }, [location.state?.day, location.state?.days]);
+    }, [pattern, dayIndex]);
 
     const handleSave = () => {
-        const updatedDays = [...days];
-        const existingIndex = updatedDays.findIndex(d => d.day === day);
+        const updatedDays = [...pattern.days];
+        updatedDays[dayIndex] = {
+            ...updatedDays[dayIndex],
+            meals
+        };
 
-        if (existingIndex !== -1) {
-            updatedDays[existingIndex] = { day, meals };
-        } else {
-            updatedDays.push({ day, meals });
-        }
+        const updatedPattern = {
+            ...pattern,
+            days: updatedDays
+        };
 
         navigate("/diets/new-plan", {
             state: {
-                days: updatedDays,
-                day: day
+                pattern: updatedPattern
             }
         });
     };
@@ -65,7 +56,7 @@ const ModifyMealForClient = () => {
 
     const handleModify = () => {
         navigate("/diets/view-day/modify-meal", {
-            state: {days: days, day: day}
+            state: { pattern, dayIndex }
         });
     };
 
@@ -82,15 +73,18 @@ const ModifyMealForClient = () => {
         navigate(`/meals/view-day/view-recipe`, {
             state: {
                 recipe: meal,
-                days,
-                currentDay: day,
+                pattern,
+                dayIndex,
                 currentMeals: meals
             }
         });
     };
 
     const handleClose = () => {
-        navigate("/diets/new-plan", {state: {days, currentDay: day, currentMeals: meals}});
+        navigate("/diets/new-plan", {state: {
+            pattern
+            },
+        });
     };
 
     return (
@@ -102,7 +96,8 @@ const ModifyMealForClient = () => {
                 color: colors.primary_red,
                 fontFamily: theme.fonts.body,
             }}>
-                Dietitian<span style={{color: colors.primary_green}}>+</span>
+                {/*TODO TO delete this mark*/}
+                DietitianE<span style={{color: colors.primary_green}}>+</span>
             </h1>
 
             <Card className="shadow-sm w-100" style={{maxWidth: '800px', position: 'relative'}}>
@@ -122,7 +117,8 @@ const ModifyMealForClient = () => {
 
                 <Form className="">
                     <div className="text-center">
-                        <h2 className="mb-4">Meals for - {day}</h2>
+                        <h2 className="mb-4">Meals for - {pattern.days[dayIndex]?.label || `Day ${dayIndex + 1}`}</h2>
+
 
                         {meals && meals.length > 0 ? (
                             meals.map((meal, index) => (
@@ -163,7 +159,7 @@ const ModifyMealForClient = () => {
 
                     <Row className="mb-3">
                         <Col className="d-grid">
-                            <Button variant="success" onClick={handleModify}>Edit meals</Button>
+                        <Button variant="success" onClick={handleModify}>Edit meals</Button>
                         </Col>
                         <Col className="d-grid">
                             <Button variant="danger" onClick={handleShowConfirmModal}>Clear all meals</Button>
