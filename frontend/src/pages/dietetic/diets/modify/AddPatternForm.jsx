@@ -159,6 +159,14 @@ const AddPatternForm = ({pattern: givenPattern}) => {
         });
     };
 
+    const handleShowDietPlan = () =>{
+        navigate("/diets/show-diet",{
+            state:{
+                pattern
+            }
+        });
+    }
+
 
 
     return (
@@ -300,7 +308,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                             <Row className="mb-3">
                                 <Col className="d-grid">
                                     <Button variant="primary"
-                                            onClick={() => navigate("/diets/show-diet", {state: pattern})}>
+                                            onClick={handleShowDietPlan}>
                                         Show diet plan
                                     </Button>
                                 </Col>

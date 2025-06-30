@@ -31,7 +31,7 @@ const MealPlanShowDiet = () => {
 
         const fetchMeals = async () => {
             try {
-                const res = await dietApi.get(`/get/${state.dietId}`, {
+                const res = await dietApi.get(`/get/${state.pattern.id}`, {
                     withCredentials: true
                 });
 
@@ -89,7 +89,7 @@ const MealPlanShowDiet = () => {
 
     return (
         <>
-            <Card className="text-center mt-5 my-1 py-1 shadow-sm" style={{margin: '0 auto'}}>
+            <Card className="text-center mt-2 my-1 py-1 shadow-sm" style={{margin: '0 auto'}}>
                 <Card.Body className="d-flex justify-content-center align-items-center gap-3">
                     <Calendar size={24}/>
                     <ChevronLeft

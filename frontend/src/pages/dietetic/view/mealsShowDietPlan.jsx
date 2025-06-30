@@ -14,7 +14,6 @@ function MealsShowDietPlan() {
 
     return (
         <>
-            <TopNavbar />
             <div className="meals-plan-wrapper">
                 <div className="meals-plan-content">
                     <MealPlanShowDiet />
