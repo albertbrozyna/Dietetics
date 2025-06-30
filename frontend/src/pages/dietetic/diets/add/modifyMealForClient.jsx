@@ -10,14 +10,12 @@ const ModifyMealForClient = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
+    // Show confirmation dialog
     const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [meals, setMeals] = useState([]);
 
     // Fetched from state full diet info and dayIndex
-    const { pattern = { days: [] }, dayIndex = 0 } = location.state || {};
-
-    console.log("STATE: ", location.state)
-
-    const [meals, setMeals] = useState([]);
+    const {pattern = {days: []}, dayIndex = 0} = location.state || {};
 
     // Get pattern from the location
     useEffect(() => {
@@ -36,9 +34,20 @@ const ModifyMealForClient = () => {
 
     const handleSave = () => {
         const updatedDays = [...pattern.days];
+
+        // Convert meals array to recipes object keyed by time
+        const updatedRecipes = meals.reduce((acc, meal) => {
+            acc[meal.time] = {
+                ...meal,
+                time: undefined  // remove 'time' property from meal object because it's used as key
+            };
+            delete acc[meal.time].time;
+            return acc;
+        }, {});
+
         updatedDays[dayIndex] = {
             ...updatedDays[dayIndex],
-            meals
+            recipes: updatedRecipes
         };
 
         const updatedPattern = {
@@ -53,10 +62,9 @@ const ModifyMealForClient = () => {
         });
     };
 
-
     const handleModify = () => {
         navigate("/diets/view-day/modify-meal", {
-            state: { pattern, dayIndex }
+            state: {pattern, dayIndex}
         });
     };
 
@@ -81,8 +89,10 @@ const ModifyMealForClient = () => {
     };
 
     const handleClose = () => {
-        navigate("/diets/new-plan", {state: {
-            pattern
+        navigate("/diets/new-plan", {
+            // Go without any changes
+            state: {
+                pattern
             },
         });
     };
@@ -159,7 +169,7 @@ const ModifyMealForClient = () => {
 
                     <Row className="mb-3">
                         <Col className="d-grid">
-                        <Button variant="success" onClick={handleModify}>Edit meals</Button>
+                            <Button variant="success" onClick={handleModify}>Edit meals</Button>
                         </Col>
                         <Col className="d-grid">
                             <Button variant="danger" onClick={handleShowConfirmModal}>Clear all meals</Button>
