@@ -1,9 +1,15 @@
 import React, {useEffect} from 'react';
 import './dietsModifyDiet.css';
 import AddPatternForm from './AddPatternForm.jsx';
+import {useLocation} from "react-router-dom";
 
-function DietsModifyDiet( {pattern}) {
+// Fetch pattern from the arg
+function DietsModifyDiet() {
+    const location = useLocation();
+    const pattern = location.state?.pattern;
+
     useEffect(() => {
+        // Background
         document.body.classList.add('diets-modify-diets-bg');
 
         return () => {
@@ -11,7 +17,7 @@ function DietsModifyDiet( {pattern}) {
         };
     }, []);
 
-
+    // Modify diets screen /dietsModifyDiets
     return (
         <div className="d-flex align-items-center justify-content-center vh-100">
             <AddPatternForm pattern={pattern}/>

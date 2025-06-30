@@ -7,6 +7,7 @@ import theme from "../../../../constans/theme.js";
 import axios from "axios";
 import {DIET_API} from "../../../../constans/config.js";
 
+// Modify diets screen /dietsModifyDiets
 const AddPatternForm = () => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -20,6 +21,7 @@ const AddPatternForm = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [errors, setErrors] = useState({});
 
+    // use pattern passed in location
     const [pattern, setPattern] = useState({
         dietId: givenPattern.id,
         dietName: givenPattern.name,
