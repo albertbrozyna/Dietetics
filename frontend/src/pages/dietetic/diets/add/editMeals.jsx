@@ -34,6 +34,10 @@ const EditMeals = () => {
                 ...recipe,
                 scheduledTime: time,
             }));
+
+            // Sort meals by scheduledTime ascending
+            mealsWithTime.sort((a, b) => (a.scheduledTime > b.scheduledTime ? 1 : -1));
+
             setMeals(mealsWithTime);
         } else {
             setMeals([]);
@@ -82,18 +86,17 @@ const EditMeals = () => {
             return;
         }
 
-        
-
         const missingTimes = meals.filter(meal => !meal.scheduledTime);
         if (missingTimes.length > 0) {
             setFormError('Please set a time for each meal.');
             return;
         }
 
-
+        // Sort meals by scheduledTime before building updatedRecipes
+        const sortedMeals = [...meals].sort((a, b) => (a.scheduledTime > b.scheduledTime ? 1 : -1));
 
         // Build recipes object keyed by scheduledTime
-        const updatedRecipes = meals.reduce((acc, meal) => {
+        const updatedRecipes = sortedMeals.reduce((acc, meal) => {
             if (meal.scheduledTime) {
                 acc[meal.scheduledTime] = { ...meal };
                 delete acc[meal.scheduledTime].scheduledTime;
@@ -220,7 +223,9 @@ const EditMeals = () => {
                     {meals.length === 0 ? (
                         <p className="text-center">No meals selected yet.</p>
                     ) : (
-                        meals.map(meal => (
+                        [...meals]
+                        .sort((a, b) => (a.scheduledTime > b.scheduledTime ? 1 : -1))
+                        .map(meal => (
                             <Card key={meal.recipeId} className="mb-4 shadow-sm mx-auto p-0"
                                   style={{maxWidth: '700px'}}>
                                 <Card.Body>

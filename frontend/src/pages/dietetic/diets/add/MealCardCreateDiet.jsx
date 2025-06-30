@@ -31,23 +31,29 @@ const MealCardCreateDiet = ({day, meals, pattern, dayIndex}) => {
                     <span style={{color: colors.primary_green, fontStyle: theme.fonts.heading}}>{day}</span>
                 </h5>
                 <hr/>
-                {meals.length === 0 ? (
-                    // Show here  info if there is no meals for today
-                    <div style={{color: '#aaa', fontStyle: theme.fonts.body, marginTop: '2rem', marginBottom: '1rem'}}>
-                        No meals planned for this day.
-                    </div>
-                ) : (
-                    // Show meals
-                    meals.map((meal, idx) => (
-                        <div key={idx} className="my-3">
-                            {/*Meal info like time name*/}
-                            <strong style={{fontStyle: theme.fonts.body}}>{meal.time}</strong><br/>
-                            <div style={{fontStyle: theme.fonts.body}}>{meal.name}</div>
-                            <div
-                                style={{color: colors.primary_green, fontStyle: theme.fonts.body}}>{meal.mealType}</div>
-                            {idx !== meals.length - 1 && <hr />}                        </div>
-                    ))
-                )}
+                {/* Scrollable container */}
+                <div style={{
+                    maxHeight: '380px',  // adjust as needed, less than card height to fit header/button
+                    overflowY: 'auto',
+                    paddingRight: '8px', // for scrollbar spacing
+                    marginBottom: '1rem'
+                }}>
+                    {meals.length === 0 ? (
+                        <div style={{color: '#aaa', fontStyle: theme.fonts.body, marginTop: '2rem', marginBottom: '1rem'}}>
+                            No meals planned for this day.
+                        </div>
+                    ) : (
+                        meals.map((meal, idx) => (
+                            <div key={idx} className="my-3">
+                                <strong style={{fontStyle: theme.fonts.body}}>{meal.time}</strong><br/>
+                                <div style={{fontStyle: theme.fonts.body}}>{meal.name}</div>
+                                <div style={{color: colors.primary_green, fontStyle: theme.fonts.body}}>{meal.mealType}</div>
+                                {idx !== meals.length - 1 && <hr />}
+                            </div>
+                        ))
+                    )}
+                </div>
+
                 {/*Edit button*/}
                 <Button onClick={handleAdd} variant="success" className={"w-75"}>
                     Edit
