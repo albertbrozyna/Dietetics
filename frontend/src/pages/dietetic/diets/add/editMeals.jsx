@@ -3,9 +3,9 @@ import {useEffect, useState} from 'react';
 import {Form, Card, Row, Col, Button, Spinner, Alert} from 'react-bootstrap';
 import theme from '../../../../constans/theme.js';
 import colors from '../../../../constans/colors.js';
-import {DIET_API, RECIPE_API} from '../../../../constans/config.js';
+import {RECIPE_API} from '../../../../constans/config.js';
 import axios from 'axios';
-
+//"/diets/view-day/modify-meal"
 const EditMeals = () => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -16,24 +16,29 @@ const EditMeals = () => {
     const [searchError, setSearchError] = useState(null);
     const [formError, setFormError] = useState(null);
 
-    const { day, days = [] } = location.state || {};
+    const { pattern = { days: [] }, dayIndex = 0 } = location.state || {};
 
+
+    console.log(pattern)
+
+    // Get days from pattern
     const [meals, setMeals] = useState([]);
 
+    const days = pattern.days || [];
+    const recipesObj = days[dayIndex]?.recipes || {};
+
+// Convert recipes object to array for editing
     useEffect(() => {
-        if (day && Array.isArray(days)) {
-            const foundDay = days.find(d => d.day === day);
-            if (foundDay?.meals?.length > 0) {
-                const mealsWithTime = foundDay.meals.map(m => ({
-                    ...m,
-                    scheduledTime: m.time || '',
-                }));
-                setMeals(mealsWithTime);
-            } else {
-                setMeals([]);
-            }
+        if (recipesObj && typeof recipesObj === 'object') {
+            const mealsWithTime = Object.entries(recipesObj).map(([time, recipe]) => ({
+                ...recipe,
+                scheduledTime: time,
+            }));
+            setMeals(mealsWithTime);
+        } else {
+            setMeals([]);
         }
-    }, [day, days]);
+    }, [recipesObj]);
 
 
     const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
@@ -68,6 +73,7 @@ const EditMeals = () => {
         });
     };
 
+
     const handleSave = () => {
         setFormError(null);
 
@@ -76,37 +82,47 @@ const EditMeals = () => {
             return;
         }
 
+        
+
         const missingTimes = meals.filter(meal => !meal.scheduledTime);
         if (missingTimes.length > 0) {
             setFormError('Please set a time for each meal.');
             return;
         }
 
-        const updatedMeals = meals.map(({ scheduledTime, ...rest }) => ({
-            ...rest,
-            time: scheduledTime,
-        }));
 
-        const currentDays = location.state?.days || [];
 
-        const existingIndex = currentDays.findIndex(d => d.day === day);
+        // Build recipes object keyed by scheduledTime
+        const updatedRecipes = meals.reduce((acc, meal) => {
+            if (meal.scheduledTime) {
+                acc[meal.scheduledTime] = { ...meal };
+                delete acc[meal.scheduledTime].scheduledTime;
+                delete acc[meal.scheduledTime].time; // just in case
+            }
+            return acc;
+        }, {});
 
-        let updatedDays;
-        if (existingIndex !== -1) {
-            updatedDays = [...currentDays];
-            updatedDays[existingIndex] = { ...updatedDays[existingIndex], meals: updatedMeals };
-        } else {
-            updatedDays = [...currentDays, { day, meals: updatedMeals }];
-        }
+        // Update days array with new recipes object at dayIndex
+        const updatedDays = [...days];
+        updatedDays[dayIndex] = {
+            ...updatedDays[dayIndex],
+            recipes: updatedRecipes,
+        };
 
+        // Navigate back with updated pattern
         navigate('/diets/view-day', {
             state: {
                 ...location.state,
-                days: updatedDays
-            }
+                pattern: {
+                    ...pattern,
+                    days: updatedDays,
+                },
+                dayIndex,
+            },
         });
     };
 
+    const dayLabel = `Day ${dayIndex + 1}`;
 
     return (
         <div className="d-flex flex-column align-items-center min-vh-100 py-4">
@@ -136,7 +152,7 @@ const EditMeals = () => {
                 </Button>
 
                 <Card.Body>
-                    <h2 className="text-center mb-4">Add Meals for - {day}</h2>
+                    <h2 className="text-center mb-4">Add Meals for - {dayLabel}</h2>
 
                     <Form onSubmit={(e) => {
                         e.preventDefault();

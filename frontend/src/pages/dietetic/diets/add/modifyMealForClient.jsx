@@ -168,6 +168,7 @@ const ModifyMealForClient = () => {
                     </div>
 
                     <Row className="mb-3">
+                        {/*Edit meals screen*/}
                         <Col className="d-grid">
                             <Button variant="success" onClick={handleModify}>Edit meals</Button>
                         </Col>
@@ -175,7 +176,7 @@ const ModifyMealForClient = () => {
                             <Button variant="danger" onClick={handleShowConfirmModal}>Clear all meals</Button>
                         </Col>
                     </Row>
-
+                    {/*Save button*/}
                     <Row>
                         <Col className="d-grid">
                             <Button variant="success" onClick={handleSave}>Save</Button>
@@ -184,6 +185,7 @@ const ModifyMealForClient = () => {
                 </Form>
             </Card>
 
+            {/*Confirmation screen*/}
             <Modal show={showConfirmModal} onHide={handleCloseConfirmModal} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>Confirm Clear All Meals</Modal.Title>
