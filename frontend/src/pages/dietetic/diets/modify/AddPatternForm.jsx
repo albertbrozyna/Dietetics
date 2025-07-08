@@ -30,7 +30,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
         name: givenPattern.name,
         description: givenPattern.description,
         purpose: givenPattern.purpose,
-        privateDiet: givenPattern.privateDiet,
+        visibility: givenPattern.privateDiet,
         dietitianId: givenPattern.dietitianId,
         totalKcal: givenPattern.totalKcal,
         totalProtein: givenPattern.totalProtein,
@@ -257,7 +257,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                                 <Form.Label>Visibility:</Form.Label>
                                 <Form.Select
                                     name="privateDiet"
-                                    value={pattern.privateDiet ? "true" : "false"}
+                                    value={pattern.visibility ? "true" : "false"}
                                     onChange={e =>
                                         isOwner && setPattern(prev => ({
                                             ...prev,
