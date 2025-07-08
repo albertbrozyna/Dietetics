@@ -14,7 +14,6 @@ import colors from "../../../../constans/colors.js";
 import axios from "axios";
 import {DIET_API} from "../../../../constans/config.js";
 import {useEffect, useState} from "react";
-import {differenceInDays} from "date-fns";
 
 const ChooseDietForClient = () => {
     const navigate = useNavigate();
@@ -129,7 +128,7 @@ const ChooseDietForClient = () => {
                             className={`d-flex justify-content-between align-items-center ps-3 ${index === results.length - 1 ? 'mb-0' : ''}`}
                         >
                         <div>
-                            <strong>{diet.name}</strong> <i style={{fontSize: "12px", marginLeft: "6px"}}> {differenceInDays(diet.endDate, diet.startDate)} days</i> <br/>
+                            <strong>{diet.name}</strong> <i style={{fontSize: "12px", marginLeft: "6px"}}> {diet.days.length} day(s)</i> <br/>
                                 <small>{diet.description || 'No description'}</small>
                             </div>
                             <Button

@@ -16,7 +16,7 @@ const PublicDiets = () => {
         const fetchDiets = async () => {
             try {
                 const pubDiets = await dieteticApi.get("/public")
-
+                console.log(pubDiets)
                 setPublicDiets(pubDiets);
                 // Fetch my diets
             } catch (error) {

@@ -1,16 +1,21 @@
-import React, {useState} from 'react';
+import React, { useState} from 'react';
 import {Card, Form, Row, Col, Button, Modal} from 'react-bootstrap';
-import {useNavigate, useLocation} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
 import colors from "../../../../constans/colors.js";
 import theme from "../../../../constans/theme.js";
 import axios from "axios";
 import {DIET_API} from "../../../../constans/config.js";
 
-const AddPatternForm = () => {
+// Modify diets screen /dietsModifyDiets
+const AddPatternForm = ({pattern: givenPattern}) => {
     const navigate = useNavigate();
-    const location = useLocation();
-    const givenPattern = location.state?.pattern;
+
+    // Diet API
+    const dietApi = axios.create({
+        baseURL: DIET_API,
+        timeout: 5000
+    });
 
     const user = JSON.parse(localStorage.getItem("user"));
     const dietitianId = user?.id;
@@ -19,14 +24,22 @@ const AddPatternForm = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [errors, setErrors] = useState({});
 
+    // use pattern passed in location
     const [pattern, setPattern] = useState({
-        dietName: givenPattern.name,
-        purpose: givenPattern.purpose,
+        id: givenPattern.id,
+        name: givenPattern.name,
         description: givenPattern.description,
-        visibility: givenPattern.privateDiet,
-        avgCalories: 'Calculated automatically',
-        avgProtein: 'Calculated automatically',
+        purpose: givenPattern.purpose,
+        privateDiet: givenPattern.privateDiet,
+        dietitianId: givenPattern.dietitianId,
+        totalKcal: givenPattern.totalKcal,
+        totalProtein: givenPattern.totalProtein,
+        totalFats: givenPattern.totalFats,
+        totalCarbs: givenPattern.totalCarbs,
+        days: givenPattern.days
     });
+
+    console.log(pattern)
 
     const handleChange = (e) => {
         const {name, value, type, checked} = e.target;
@@ -45,52 +58,124 @@ const AddPatternForm = () => {
 
     const confirmDelete = async () => {
         try {
-            await axios.delete(`${DIET_API}/delete/${givenPattern.id}`, {
+            // Delete diet
+            await dietApi.delete(`/delete/${givenPattern.id}`, {
                 withCredentials: true
             });
+            // Go back to diets
             navigate("/diets");
         } catch (error) {
             console.error("Error deleting diet:", error);
         }
     };
 
+    // Save diets
     const handleSave = async () => {
-        const newErrors = {};
+        if(givenPattern.id == null){ // If id is null then we need to add, if id is present we are editing
+            const newErrors = {};
 
-        if (!pattern.dietName.trim()) newErrors.dietName = true;
-        if (!pattern.purpose.trim()) newErrors.purpose = true;
+            // Check if fields are not empty
+            if (!pattern.name.trim()) newErrors.name = true;
+            if (!pattern.purpose.trim()) newErrors.purpose = true;
 
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-            return;
-        }
+            if (Object.keys(newErrors).length > 0) {
+                setErrors(newErrors);
+                return;
+            }
 
-        try {
-            const dietData = {
-                id: givenPattern.id,
-                name: pattern.dietName,
-                description: pattern.description,
-                purpose: pattern.purpose,
-                privateDiet: pattern.visibility,
-                dietitianId: givenPattern.dietitianId,
-                startDate: givenPattern.startDate,
-                endDate: givenPattern.endDate,
-                totalKcal: 0,
-                totalProtein: 0,
-                totalFats: 0,
-                totalCarbs: 0,
-                days: []
-            };
+            try {
+                // Fixed dietData
+                const dietData = {
+                    id: givenPattern.id,
+                    name: pattern.name,
+                    description: pattern.description,
+                    purpose: pattern.purpose,
+                    privateDiet: pattern.visibility,
+                    dietitianId: givenPattern.dietitianId,
+                    startDate: givenPattern.startDate,
+                    endDate: givenPattern.endDate,
+                    totalKcal: givenPattern.totalKcal,
+                    totalProtein: givenPattern.totalProtein,
+                    totalFats: givenPattern.totalFats,
+                    totalCarbs: givenPattern.totalCarbs,
+                    days: givenPattern.days
+                };
 
-            await axios.post(`${DIET_API}/update`, dietData, {withCredentials: true});
-            navigate("/diets");
-        } catch (error) {
-            console.error("Error saving diet:", error);
+                // Update data
+                await dietApi.post(`/add`, dietData, {withCredentials: true});
+                navigate("/diets");
+            } catch (error) {
+                console.error("Error saving diet:", error);
+            }
+        }else{
+            const newErrors = {};
+
+            // Check if fields are not empty
+            if (!pattern.name.trim()) newErrors.name = true;
+            if (!pattern.purpose.trim()) newErrors.purpose = true;
+
+            if (Object.keys(newErrors).length > 0) {
+                setErrors(newErrors);
+                return;
+            }
+
+            try {
+                // Fixed dietData
+                const dietData = {
+                    id: givenPattern.id,
+                    name: pattern.name,
+                    description: pattern.description,
+                    purpose: pattern.purpose,
+                    privateDiet: pattern.visibility,
+                    dietitianId: givenPattern.dietitianId,
+                    startDate: givenPattern.startDate,
+                    endDate: givenPattern.endDate,
+                    totalKcal: givenPattern.totalKcal,
+                    totalProtein: givenPattern.totalProtein,
+                    totalFats: givenPattern.totalFats,
+                    totalCarbs: givenPattern.totalCarbs,
+                    days: givenPattern.days
+                };
+
+                // Update data
+                await dietApi.post(`/update`, dietData, {withCredentials: true});
+                navigate("/diets");
+            } catch (error) {
+                console.error("Error saving diet:", error);
+            }
         }
     };
 
+    // Handling navigation to add/modify meals
+    const handleAddModifyMeals = () => {
+        navigate("/diets/new-plan", {
+            state: {
+                pattern
+            }
+        });
+    };
+
+    const handleShowDietPlan = () =>{
+        navigate("/diets/show-diet",{
+            state:{
+                pattern
+            }
+        });
+    }
+
+    const handleCreateCopy = () =>{
+        pattern.id = null
+        pattern.dietitianId = dietitianId
+        navigate("/dietsModifyDiets",{
+            state:{
+                pattern
+            }
+        });
+    }
+
     return (
         <div>
+            {/*Header dietitian+*/}
             <h1 style={{
                 fontSize: '100px',
                 fontWeight: 'bold',
@@ -100,31 +185,42 @@ const AddPatternForm = () => {
                 textAlign: 'center',
                 paddingBottom: '20px'
             }}>
-                Dietician<span style={{color: colors.primary_green}}>+</span>
+                Dietitian<span style={{color: colors.primary_green}}>+</span>
             </h1>
 
+            {/*If user is owner he can edit it*/}
             <Card className="p-5 shadow-sm" style={{maxWidth: '800px', margin: 'auto'}}>
                 <h3 className="text-center" style={{color: '#531ECE', fontSize: '40px'}}>
-                    {isOwner ? "Edit pattern:" : "View pattern:"}
+                    {
+                        !givenPattern?.id
+                            ? "Create new pattern:"
+                            : isOwner
+                                ? "Edit pattern:"
+                                : "View pattern:"
+                    }
                 </h3>
 
                 <Form className="mt-4">
                     <Row className="mb-3">
                         <Col>
+                            {/*Diet name*/}
                             <Form.Label>Diet name:</Form.Label>
+                            {/*This name field should be named exactly like in diet structure*/}
                             <Form.Control
-                                name="dietName"
+                                name="name"
                                 placeholder="..."
-                                value={pattern.dietName}
+                                value={pattern.name}
                                 onChange={handleChange}
-                                isInvalid={errors.dietName}
+                                isInvalid={errors.name}
                                 readOnly={!isOwner}
                             />
+                            {/*Feedback info*/}
                             <Form.Control.Feedback type="invalid">
                                 This field is required.
                             </Form.Control.Feedback>
                         </Col>
                         <Col>
+                            {/*Purpose of the diet*/}
                             <Form.Label>Diet purpose:</Form.Label>
                             <Form.Control
                                 name="purpose"
@@ -134,12 +230,14 @@ const AddPatternForm = () => {
                                 isInvalid={errors.purpose}
                                 readOnly={!isOwner}
                             />
+
                             <Form.Control.Feedback type="invalid">
                                 This field is required.
                             </Form.Control.Feedback>
                         </Col>
                     </Row>
 
+                    {/*Description*/}
                     <Form.Group className="mb-3">
                         <Form.Label>Description:</Form.Label>
                         <Form.Control
@@ -154,24 +252,26 @@ const AddPatternForm = () => {
                         />
                     </Form.Group>
 
-                    <Row className="mb-3">
-                        <Col>
-                            <Form.Label>Average calories:</Form.Label>
-                            <Form.Control value={pattern.avgCalories} disabled/>
-                        </Col>
-                        <Col>
-                            <Form.Label>Average protein:</Form.Label>
-                            <Form.Control value={pattern.avgProtein} disabled/>
-                        </Col>
-                    </Row>
+                    {/*I deleted it because it is too much to do jbć*/}
+                    {/*<Row className="mb-3">*/}
+                    {/*    <Col>*/}
+                    {/*        <Form.Label>Average calories:</Form.Label>*/}
+                    {/*        <Form.Control value={pattern.avgCalories} disabled/>*/}
+                    {/*    </Col>*/}
+                    {/*    <Col>*/}
+                    {/*        <Form.Label>Average protein:</Form.Label>*/}
+                    {/*        <Form.Control value={pattern.avgProtein} disabled/>*/}
+                    {/*    </Col>*/}
+                    {/*</Row>*/}
 
                     <Row className="mb-3">
                         <Col>
                             <Form.Group>
+                                {/*Visibility od the diet*/}
                                 <Form.Label>Visibility:</Form.Label>
                                 <Form.Select
-                                    name="visibility"
-                                    value={pattern.visibility ? "true" : "false"}
+                                    name="privateDiet"
+                                    value={pattern.privateDiet ? "true" : "false"}
                                     onChange={e =>
                                         isOwner && setPattern(prev => ({
                                             ...prev,
@@ -187,13 +287,16 @@ const AddPatternForm = () => {
                         </Col>
                     </Row>
 
+                    {/*If is owner then allow to navigate to add/modify meals*/}
                     {isOwner ? (
                         <>
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="success" onClick={() => navigate("/diets/new-plan")}>Add/Modify meals</Button>
+                                    {/*Navigate to add/modify meals*/}
+                                    <Button variant="success" onClick={handleAddModifyMeals}>Add/Modify meals</Button>
                                 </Col>
                                 <Col className="d-grid">
+                                    {/*Delete option*/}
                                     <Button variant="danger" onClick={() => setShowDeleteModal(true)}>
                                         Delete pattern
                                     </Button>
@@ -208,13 +311,14 @@ const AddPatternForm = () => {
                         <>
                             <Row className="mb-3">
                                 <Col className="d-grid">
-                                    <Button variant="primary" onClick={() => navigate("/diets/new-plan", {state: pattern})}>
+                                    <Button variant="primary"
+                                            onClick={handleShowDietPlan}>
                                         Show diet plan
                                     </Button>
                                 </Col>
                                 <Col className="d-grid">
                                     <Button variant="secondary"
-                                            onClick={() => navigate("/addDiet", {state: {copy: pattern}})}>
+                                            onClick={handleCreateCopy}>
                                         Create copy
                                     </Button>
                                 </Col>
@@ -235,9 +339,12 @@ const AddPatternForm = () => {
                     <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
                         Cancel
                     </Button>
-                    <Button variant="danger" onClick={confirmDelete}>
-                        Delete
-                    </Button>
+                    {/*If id is present means that we are editing*/}
+                    {givenPattern.id && (
+                        <Button variant="danger" onClick={confirmDelete}>
+                            Delete
+                        </Button>
+                    )}
                 </Modal.Footer>
             </Modal>
         </div>

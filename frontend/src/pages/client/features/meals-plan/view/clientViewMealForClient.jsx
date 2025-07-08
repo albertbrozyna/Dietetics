@@ -67,7 +67,12 @@ const ClientViewMealForClient = () => {
                 {/* Form */}
                 <Form className="">
                     <div className="text-center">
-                        <h2 className="mb-4">Meals for {day} - {date}</h2>
+                        {date === null ? (
+                            <h2 className="mb-4">Meals for - {day}</h2>
+                        ) : (
+                            <h2 className="mb-4">Meals for {day} - {date}</h2>
+                        )}
+
 
                         {meals && meals.length > 0 ? (
                             meals.map((meal, index) => (

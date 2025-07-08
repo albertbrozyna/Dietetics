@@ -32,6 +32,11 @@ import RecipeEditForClient from "./pages/dietetic/meals-plan/edit-meal-for-clien
 import ViewRecipeForClient from "./pages/dietetic/meals-plan/edit-meal-for-client/viewRecipeForClient.jsx";
 import ClientViewMealForClient from "./pages/client/features/meals-plan/view/clientViewMealForClient.jsx";
 import ClientViewRecipeForClient from "./pages/client/features/meals-plan/view/clientViewRecipeForClient.jsx";
+import ModifyMealForClient from "./pages/dietetic/diets/add/modifyMealForClient.jsx";
+import EditMeals from "./pages/dietetic/diets/add/editMeals.jsx";
+import MealsShowDietPlan from "./pages/dietetic/view/mealsShowDietPlan.jsx";
+import ViewRecipeForDiet from "./pages/dietetic/diets/modify/ViewRecipeForDiet.jsx";
+import RecipeEditForDiet from "./pages/dietetic/diets/modify/RecipeEditForDiet.jsx";
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -49,13 +54,10 @@ createRoot(document.getElementById('root')).render(
           <Route path="/register" element={<Register />} />
 
           <Route path="/clientInfo" element={<ClientInfo />} />
-          <Route path="/diets" element={<Diets />} />
-          <Route path="/diets/new-plan" element={<MealsCreateDietPlan />} />
           <Route path="/recipes" element={<Recipe />} />
           <Route path="/addClient" element={<AddClient />} />
           <Route path="/modifyDiet" element={<ModifyDiet />} />
           <Route path="/report/:reportID" element={<ReportForm />} />
-          <Route path="/dietsModifyDiets" element={<DietsModifyDiet />} />
           <Route path="/addDiet" element={<AddDiet />} />
           <Route path="/recipesView/:recipeID" element={<RecipesView />} />
           <Route path="/recipes/edit/:recipeID" element={<RecipeEdit />} />
@@ -76,6 +78,17 @@ createRoot(document.getElementById('root')).render(
           <Route path="/meals/view-day/modify-meal" element={<ModifyMeals/>}/>
           <Route path="/meals/view-day/choose-diet" element={<ChooseDietForClient/>}/>
           <Route path="/meals/view-day/view-recipe/edit-recipe" element={<RecipeEditForClient/>}/>
+
+          <Route path="/diets" element={<Diets />} />
+          <Route path="/dietsModifyDiets" element={<DietsModifyDiet />} />
+          <Route path="/diets/new-plan" element={<MealsCreateDietPlan />} />
+          <Route path="/diets/view-day" element={<ModifyMealForClient/>}/>
+          <Route path="/diets/view-day/modify-meal" element={<EditMeals/>}/>
+          <Route path="/diets/show-diet" element={<MealsShowDietPlan/>}/>
+          <Route path="/diets/view-day/view-recipe" element={<ViewRecipeForDiet/>}/>
+          <Route path="/diets/view-day/view-recipe/edit-recipe" element={<RecipeEditForDiet/>}/>
+
+
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

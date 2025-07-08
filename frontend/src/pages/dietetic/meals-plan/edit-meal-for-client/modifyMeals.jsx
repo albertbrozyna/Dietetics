@@ -18,8 +18,21 @@ const ModifyMeals = () => {
     const [searchError, setSearchError] = useState(null);
     const [formError, setFormError] = useState(null);
 
-    const {day, date, meals: initialMeals = []} = location.state || {};
-    const [meals, setMeals] = useState(initialMeals.map(m => ({...m, scheduledTime: m.time || ''})));
+    const {day, date} = location.state || {};
+
+    // Ładujemy z localStorage lub bierzemy initialMeals z location.state
+    const [meals, setMeals] = useState(() => {
+        const storedMealsRaw = localStorage.getItem(`meals_${date}`);
+        if (storedMealsRaw) {
+            try {
+                const parsed = JSON.parse(storedMealsRaw);
+                return parsed.map(m => ({...m, scheduledTime: m.scheduledTime || m.time || ''}));
+            } catch {
+                return (location.state?.meals || []).map(m => ({...m, scheduledTime: m.time || ''}));
+            }
+        }
+        return (location.state?.meals || []).map(m => ({...m, scheduledTime: m.time || ''}));
+    });
 
     const recipeApi = axios.create({baseURL: RECIPE_API, timeout: 5000});
     const dietApi = axios.create({baseURL: DIET_API, timeout: 5000});
@@ -51,7 +64,7 @@ const ModifyMeals = () => {
 
     const handleAddRecipe = (recipe) => {
         if (!meals.find(m => m.recipeId === recipe.recipeId)) {
-            setMeals([...meals, {...recipe, scheduledTime: ''}]);
+            setMeals(prev => [...prev, {...recipe, scheduledTime: ''}]);
         }
     };
 
@@ -88,6 +101,10 @@ const ModifyMeals = () => {
                 },
                 withCredentials: true
             });
+
+            // Zapis do localStorage
+            localStorage.setItem(`meals_${date}`, JSON.stringify(meals));
+
             navigate('/mealsPlan');
         } catch (err) {
             setFormError('An error occurred while saving meals.');
@@ -152,7 +169,6 @@ const ModifyMeals = () => {
                             </Col>
                         </Row>
                     </Form>
-
 
                     {loading && <div className="text-center"><Spinner animation="border"/></div>}
                     {searchError && <Alert variant="danger" className="text-center">{searchError}</Alert>}
