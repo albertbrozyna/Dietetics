@@ -1,15 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Form, Button, Container, Alert, ListGroup, Spinner, Row, Col } from 'react-bootstrap';
+import React, {useEffect, useState} from 'react';
+import {useNavigate, useParams} from 'react-router-dom';
+import {Form, Button, Container, Alert, ListGroup, Spinner, Row, Col} from 'react-bootstrap';
 import axios from 'axios';
-import { RECIPE_API ,IMAGE_PATH} from '../../../../../constans/config.js';
-import { PRODUCT_API } from '../../../../../constans/config.js';
+import {RECIPE_API, IMAGE_PATH} from '../../../../../constans/config.js';
+import {PRODUCT_API} from '../../../../../constans/config.js';
 
 const RecipeEdit = () => {
-  // TODO Dodaj wyswietlanie sumy liczby kalori białka weglowadanów itd zeby dzieś było info o tym
-  // TODO ułożenie layout spradzić walidacje poł i ew błedów poszukać
-  // TODO przycisk do powrotu// TODO przycisk do powrotu
-
     const {recipeID} = useParams();
     const navigate = useNavigate();
     const [recipe, setRecipe] = useState(null);
@@ -69,7 +65,6 @@ const RecipeEdit = () => {
     };
 
     // Auto calculating carbs, kcal itd
-
     useEffect(() => {
         if (!recipe || !recipe.ingredientList) {
             return;
@@ -79,25 +74,25 @@ const RecipeEdit = () => {
             const grams = toGrams(ing.quantity, displayUnit(ing.unit));
 
             acc.totalCarbs += (ing.product.carbsPerKg * grams) / 1000;
-            acc.totalProteins += (ing.product.proteinsPerKg * grams) / 1000;
+            acc.totalProtein += (ing.product.proteinsPerKg * grams) / 1000;
             acc.totalFats += (ing.product.fatsPerKg * grams) / 1000;
-            acc.totalCalories += (ing.product.kcalPerKg * grams) / 1000;
+            acc.totalKcal += (ing.product.kcalPerKg * grams) / 1000;
 
             return acc;
         }, {
             totalCarbs: 0,
-            totalProteins: 0,
+            totalProtein: 0,
             totalFats: 0,
-            totalCalories: 0
+            totalKcal: 0
         });
 
         // Aktualizujemy recipe z wyliczonymi wartościami
         setRecipe(prev => ({
             ...prev,
             totalCarbs: Number(totals.totalCarbs.toFixed(1)),
-            totalProteins: Number(totals.totalProteins.toFixed(1)),
+            totalProtein: Number(totals.totalProtein.toFixed(1)),
             totalFats: Number(totals.totalFats.toFixed(1)),
-            totalCalories: Number(totals.totalCalories.toFixed(1)),
+            totalKcal: Number(totals.totalKcal.toFixed(1)),
         }));
 
     }, [recipe?.ingredientList])
@@ -229,7 +224,13 @@ const RecipeEdit = () => {
     }, [recipeID]);
 
     const handleChange = (e) => {
-        setRecipe({...recipe, [e.target.name]: e.target.value});
+        const { name, value } = e.target;
+        setRecipe(prev => ({
+            ...prev,
+            [name]: ['totalKcal', 'totalCarbs', 'totalProtein', 'totalFats'].includes(name)
+                ? parseFloat(value)
+                : value
+        }));
     };
 
     const handleSubmit = async (e) => {
@@ -376,17 +377,17 @@ const RecipeEdit = () => {
                                     <div className="d-flex align-items-center gap-2">
                                         {isSelected && <span className="text-success">✓</span>}
 
-                                            <strong>{product.name}</strong>
-                                            <div className="text-muted small">
-                                                {product.category} | {(() => {
-                                                const grams = toGrams(parseFloat(quantity || 0), unit);
-                                                const kcal = (product.kcalPerKg * grams) / 1000;
-                                                const carbs = (product.carbsPerKg * grams) / 1000;
-                                                const proteins = (product.proteinsPerKg * grams) / 1000;
-                                                const fats = (product.fatsPerKg * grams) / 1000;
+                                        <strong>{product.name}</strong>
+                                        <div className="text-muted small">
+                                            {product.category} | {(() => {
+                                            const grams = toGrams(parseFloat(quantity || 0), unit);
+                                            const kcal = (product.kcalPerKg * grams) / 1000;
+                                            const carbs = (product.carbsPerKg * grams) / 1000;
+                                            const proteins = (product.proteinsPerKg * grams) / 1000;
+                                            const fats = (product.fatsPerKg * grams) / 1000;
 
-                                                return `${kcal.toFixed(1)} kcal | ${carbs.toFixed(1)}g carbs | ${proteins.toFixed(1)}g proteins | ${fats.toFixed(1)}g fats`;
-                                            })()}
+                                            return `${kcal.toFixed(1)} kcal | ${carbs.toFixed(1)}g carbs | ${proteins.toFixed(1)}g proteins | ${fats.toFixed(1)}g fats`;
+                                        })()}
                                         </div>
                                     </div>
                                 </ListGroup.Item>
@@ -395,43 +396,101 @@ const RecipeEdit = () => {
                     </ListGroup>
                 )}
 
+
                 {recipe.ingredientList?.length > 0 && (
-                    <div className="mt-4 recipe-section">
-                        <h5>Current Ingredients</h5>
-                        <ListGroup>
-                            {recipe.ingredientList.map((ing, index) => (
-                                <ListGroup.Item
-                                    key={index}
-                                    className="p-3 d-flex justify-content-between align-items-center"
-                                >
-                                    <div>
-                                        <strong>{ing.product.name}</strong> – {ing.quantity} {displayUnit(ing.unit)}
-                                        {ing.nutrition && (
-                                            <div className="text-muted small">
-                                                {ing.nutrition.kcal} kcal | {ing.nutrition.carbs}g carbs
-                                                | {ing.nutrition.proteins}g proteins | {ing.nutrition.fats}g fats
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div></div>
-
-                                    <Button
-                                        variant="outline-danger"
-                                        size="sm"
-                                        onClick={() =>
-                                            setRecipe(prev => ({
-                                                ...prev,
-                                                ingredientList: prev.ingredientList.filter((_, i) => i !== index)
-                                            }))
-                                        }
+                    <>
+                        <div className="mt-4 recipe-section">
+                            <h5>Current Ingredients</h5>
+                            <ListGroup>
+                                {recipe.ingredientList.map((ing, index) => (
+                                    <ListGroup.Item
+                                        key={index}
+                                        className="p-3 d-flex justify-content-between align-items-center"
                                     >
-                                        Remove
-                                    </Button>
-                                </ListGroup.Item>
-                            ))}
-                        </ListGroup>
-                    </div>
+                                        <div>
+                                            <strong>{ing.product.name}</strong> – {ing.quantity} {displayUnit(ing.unit)}
+                                            {ing.nutrition && (
+                                                <div className="text-muted small">
+                                                    {ing.nutrition.kcal} kcal | {ing.nutrition.carbs}g carbs
+                                                    | {ing.nutrition.proteins}g proteins | {ing.nutrition.fats}g fats
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div></div>
+
+                                        <Button
+                                            variant="outline-danger"
+                                            size="sm"
+                                            onClick={() =>
+                                                setRecipe(prev => ({
+                                                    ...prev,
+                                                    ingredientList: prev.ingredientList.filter((_, i) => i !== index)
+                                                }))
+                                            }
+                                        >
+                                            Remove
+                                        </Button>
+                                    </ListGroup.Item>
+                                ))}
+                            </ListGroup>
+                        </div>
+
+                        <Form.Group className="mb-3 mt-4">
+                            <Form.Label>Total Nutrition</Form.Label>
+                            <Row className="g-2">
+                                <Col>
+                                    <Form.Label>Total Calories</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalKcal"
+                                        placeholder="Calories"
+                                        value={recipe.totalKcal}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Carbs</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalCarbs"
+                                        placeholder="Carbs (g)"
+                                        value={recipe.totalCarbs}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Protein</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalProtein"
+                                        placeholder="Proteins (g)"
+                                        value={recipe.totalProtein}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Fats</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalFats"
+                                        placeholder="Fats (g)"
+                                        value={recipe.totalFats}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.1"
+                                    />
+                                </Col>
+                            </Row>
+                        </Form.Group>
+
+                    </>
                 )}
 
                 <Form.Group className="mb-3 mt-4">
@@ -468,11 +527,17 @@ const RecipeEdit = () => {
                 </Form.Group>
 
                 {(previewImage || recipe.imageUrl) && (
-                    <div className="mb-3">
+                    <div className="mb-3 text-center">
                         <img
                             src={previewImage || `${IMAGE_PATH}${recipe.imageUrl}`}
                             alt="Recipe Preview"
-                            style={{ maxWidth: '100%', maxHeight: '300px', objectFit: 'contain' }}
+                            style={{
+                                maxWidth: '100%',
+                                maxHeight: '300px',
+                                objectFit: 'contain',
+                                display: 'block',
+                                margin: '0 auto'
+                            }}
                         />
                     </div>
                 )}
