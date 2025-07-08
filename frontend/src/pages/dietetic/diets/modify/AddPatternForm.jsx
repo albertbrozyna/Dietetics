@@ -39,7 +39,6 @@ const AddPatternForm = ({pattern: givenPattern}) => {
         days: givenPattern.days
     });
 
-    console.log(pattern)
 
     const handleChange = (e) => {
         const {name, value, type, checked} = e.target;
@@ -65,7 +64,6 @@ const AddPatternForm = ({pattern: givenPattern}) => {
             // Go back to diets
             navigate("/diets");
         } catch (error) {
-            console.error("Error deleting diet:", error);
         }
     };
 
@@ -90,7 +88,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                     name: pattern.name,
                     description: pattern.description,
                     purpose: pattern.purpose,
-                    privateDiet: pattern.visibility,
+                    privateDiet: pattern.privateDiet,
                     dietitianId: givenPattern.dietitianId,
                     startDate: givenPattern.startDate,
                     endDate: givenPattern.endDate,
@@ -105,7 +103,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                 await dietApi.post(`/add`, dietData, {withCredentials: true});
                 navigate("/diets");
             } catch (error) {
-                console.error("Error saving diet:", error);
+
             }
         }else{
             const newErrors = {};
@@ -126,7 +124,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                     name: pattern.name,
                     description: pattern.description,
                     purpose: pattern.purpose,
-                    privateDiet: pattern.visibility,
+                    privateDiet: pattern.privateDiet,
                     dietitianId: givenPattern.dietitianId,
                     startDate: givenPattern.startDate,
                     endDate: givenPattern.endDate,
@@ -252,18 +250,6 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                         />
                     </Form.Group>
 
-                    {/*I deleted it because it is too much to do jbć*/}
-                    {/*<Row className="mb-3">*/}
-                    {/*    <Col>*/}
-                    {/*        <Form.Label>Average calories:</Form.Label>*/}
-                    {/*        <Form.Control value={pattern.avgCalories} disabled/>*/}
-                    {/*    </Col>*/}
-                    {/*    <Col>*/}
-                    {/*        <Form.Label>Average protein:</Form.Label>*/}
-                    {/*        <Form.Control value={pattern.avgProtein} disabled/>*/}
-                    {/*    </Col>*/}
-                    {/*</Row>*/}
-
                     <Row className="mb-3">
                         <Col>
                             <Form.Group>
@@ -275,7 +261,7 @@ const AddPatternForm = ({pattern: givenPattern}) => {
                                     onChange={e =>
                                         isOwner && setPattern(prev => ({
                                             ...prev,
-                                            visibility: e.target.value === "true"
+                                            privateDiet: e.target.value === "true"
                                         }))
                                     }
                                     disabled={!isOwner}
