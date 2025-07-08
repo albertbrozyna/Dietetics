@@ -183,7 +183,12 @@ const RecipeEditForClient = () => {
                     <Form.Label>Add ingredients</Form.Label>
                     <Row className="g-2">
                         <Col md={8}>
-                            <Form.Control type="search" placeholder="Find products" value={product} onChange={e => handleSearch(e.target.value)} />
+                            <Form.Control
+                                type="search"
+                                placeholder="Find products"
+                                value={product}
+                                onChange={(e) => handleSearch(e.target.value)}
+                            />
                         </Col>
                         <Col md={2}>
                             <Form.Control type="number" placeholder="Qty"
@@ -210,18 +215,34 @@ const RecipeEditForClient = () => {
 
                 {searchedProducts.length > 0 && (
                     <ListGroup className="mt-3">
-                        {searchedProducts.map(prod => {
-                            const isSel = selectedProduct?.productID === prod.productID;
-                            const grams = toGrams(parseFloat(quantity || 0), unit);
-                            const kcal = (prod.kcalPerKg * grams / 1000).toFixed(1);
-                            const carbs = (prod.carbsPerKg * grams / 1000).toFixed(1);
-                            const proteins = (prod.proteinsPerKg * grams / 1000).toFixed(1);
-                            const fats = (prod.fatsPerKg * grams / 1000).toFixed(1);
+                        {searchedProducts.map(product => {
+                            const isSelected = selectedProduct?.productID === product.productID;
                             return (
-                                <ListGroup.Item key={prod.productID} as="div" action active={isSel} onClick={() => setSelectedProduct(prod)}>
-                                    <div className="d-flex justify-content-between">
-                                        <strong>{prod.name}</strong>
-                                        <small>{kcal} kcal | {carbs}g carbs | {proteins}g proteins | {fats}g fats</small>
+                                <ListGroup.Item
+                                    key={product.productID}
+                                    as="button"
+                                    active={isSelected}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setSelectedProduct(product);
+                                    }}
+                                    className={`d-flex justify-content-between align-items-center search-item ${isSelected ? 'active-item' : ''}`}
+                                >
+                                    <div className="d-flex align-items-center gap-2">
+                                        {isSelected && <span className="text-success">✓</span>}
+
+                                        <strong>{product.name}</strong>
+                                        <div className="text-muted small">
+                                            {product.category} | {(() => {
+                                            const grams = toGrams(parseFloat(quantity || 0), unit);
+                                            const kcal = (product.kcalPerKg * grams) / 1000;
+                                            const carbs = (product.carbsPerKg * grams) / 1000;
+                                            const proteins = (product.proteinsPerKg * grams) / 1000;
+                                            const fats = (product.fatsPerKg * grams) / 1000;
+
+                                            return `${kcal.toFixed(1)} kcal | ${carbs.toFixed(1)}g carbs | ${proteins.toFixed(1)}g proteins | ${fats.toFixed(1)}g fats`;
+                                        })()}
+                                        </div>
                                     </div>
                                 </ListGroup.Item>
                             );
@@ -241,12 +262,17 @@ const RecipeEditForClient = () => {
                                     >
                                         <div>
                                             <strong>{ing.product.name}</strong> – {ing.quantity} {displayUnit(ing.unit)}
-                                            {ing.nutrition && (
-                                                <div className="text-muted small">
-                                                    {ing.nutrition.kcal} kcal | {ing.nutrition.carbs}g carbs
-                                                    | {ing.nutrition.proteins}g proteins | {ing.nutrition.fats}g fats
-                                                </div>
-                                            )}
+                                            <div className="text-muted small">
+                                                {ing.product.category} | {(() => {
+                                                const grams = toGrams(parseFloat(ing.quantity || 0), ing.unit);
+                                                const kcal = (ing.product.kcalPerKg * grams) / 1000;
+                                                const carbs = (ing.product.carbsPerKg * grams) / 1000;
+                                                const proteins = (ing.product.proteinsPerKg * grams) / 1000;
+                                                const fats = (ing.product.fatsPerKg * grams) / 1000;
+
+                                                return `${kcal.toFixed(1)} kcal | ${carbs.toFixed(1)}g carbs | ${proteins.toFixed(1)}g proteins | ${fats.toFixed(1)}g fats`;
+                                            })()}
+                                            </div>
                                         </div>
 
                                         <div></div>
@@ -254,11 +280,13 @@ const RecipeEditForClient = () => {
                                         <Button
                                             variant="outline-danger"
                                             size="sm"
-                                            onClick={() =>
+                                            onClick={(e) => {
+                                                e.preventDefault();
                                                 setRecipe(prev => ({
                                                     ...prev,
                                                     ingredientList: prev.ingredientList.filter((_, i) => i !== index)
                                                 }))
+                                            }
                                             }
                                         >
                                             Remove
@@ -280,7 +308,7 @@ const RecipeEditForClient = () => {
                                         value={recipe.totalKcal}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                                 <Col>
@@ -292,7 +320,7 @@ const RecipeEditForClient = () => {
                                         value={recipe.totalCarbs}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                                 <Col>
@@ -304,7 +332,7 @@ const RecipeEditForClient = () => {
                                         value={recipe.totalProtein}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                                 <Col>
@@ -316,7 +344,7 @@ const RecipeEditForClient = () => {
                                         value={recipe.totalFats}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                             </Row>

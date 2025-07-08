@@ -448,7 +448,7 @@ const RecipeEdit = () => {
                                         value={recipe.totalKcal}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                                 <Col>
@@ -460,7 +460,7 @@ const RecipeEdit = () => {
                                         value={recipe.totalCarbs}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                                 <Col>
@@ -472,7 +472,7 @@ const RecipeEdit = () => {
                                         value={recipe.totalProtein}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                                 <Col>
@@ -484,7 +484,7 @@ const RecipeEdit = () => {
                                         value={recipe.totalFats}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.1"
+                                        step="0.01"
                                     />
                                 </Col>
                             </Row>
