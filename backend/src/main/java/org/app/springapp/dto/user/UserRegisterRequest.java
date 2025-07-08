@@ -1,5 +1,6 @@
 package org.app.springapp.dto.user;
 
+import com.mongodb.lang.Nullable;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -11,6 +12,8 @@ public record UserRegisterRequest(
         @NotBlank String firstName,
         @NotBlank String lastName,
         @NotNull LocalDate dateOfBirth,
+        @Nullable double weight,
+        @Nullable double height,
         @NotBlank String gender,
         @Email @NotBlank String email,
         @Pattern(

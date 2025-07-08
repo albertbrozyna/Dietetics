@@ -47,6 +47,25 @@ public class User implements UserDetails {
 
     private String avatarUrl;
 
+    public User(String firstName, String lastName, LocalDate dateOfBirth, double weight, double height, String gender, String email, String roleString, String password) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.dateOfBirth = dateOfBirth;
+        this.gender = gender;
+        this.email = email;
+        this.password = password;
+        this.weight = weight;
+        this.height = height;
+
+        allergies = new ArrayList<>();
+
+        this.role = roleString.equalsIgnoreCase("Dietetic") ? Role.DIETETIC : Role.CLIENT;
+
+        if (this.role == Role.DIETETIC) {
+            this.clientIds = new ArrayList<>();
+        }
+    }
+
     public User(String firstName, String lastName, LocalDate dateOfBirth, String gender, String email, String roleString, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
