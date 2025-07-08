@@ -10,8 +10,8 @@ public record ClientInfo(
         String gender,
         String email,
         int age,
-        int weight,
-        int height,
+        double weight,
+        double height,
         List<Product> allergies,
         String additionalInfo
 ) {
