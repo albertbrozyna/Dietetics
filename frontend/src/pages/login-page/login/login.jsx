@@ -119,6 +119,7 @@ function Login() {
                                     borderRadius: theme.borderRadius.medium,
                                     border: `1px solid black`,
                                     backgroundColor:theme.colors.primary_lightgray,
+                                    color: "black"
                                 }}
                             />
                         </div>
@@ -142,6 +143,7 @@ function Login() {
                                     borderRadius: theme.borderRadius.medium,
                                     border: `1px solid black`,
                                     backgroundColor:theme.colors.primary_lightgray,
+                                    color: "black"
                                 }}
                             />
                         </div>

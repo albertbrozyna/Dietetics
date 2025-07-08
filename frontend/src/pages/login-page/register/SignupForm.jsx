@@ -55,20 +55,48 @@ const SignupForm = ({
   const validate = () => {
     const newErrors = {};
 
+    const passwordRegex = {
+      minLength: /.{8,}/,
+      upperCase: /[A-Z]/,
+      lowerCase: /[a-z]/,
+      digit: /[0-9]/,
+      specialChar: /[!@#$%^&*(),.?":{}|<>]/,
+    };
+
     if (!name.trim()) newErrors.name = "First name is required";
     if (!lastName.trim()) newErrors.lastName = "Last name is required";
     if (!email.trim()) newErrors.email = "Email is required";
     if (!dateOfBirth) newErrors.dateOfBirth = "Date of birth is required";
     if (!gender) newErrors.gender = "Gender is required";
     if (!role) newErrors.role = "Role is required";
-    if (!password) newErrors.password = "Password is required";
-    if (!confirmPassword) newErrors.confirmPassword = "Confirm your password";
-    if (password && confirmPassword && password !== confirmPassword) newErrors.confirmPassword = "Passwords do not match";
+
+    if (!password) {
+      newErrors.password = "Password is required";
+    } else {
+      if (!passwordRegex.minLength.test(password)) {
+        newErrors.password = "Password must be at least 8 characters long";
+      } else if (!passwordRegex.upperCase.test(password)) {
+        newErrors.password = "Password must contain at least one uppercase letter";
+      } else if (!passwordRegex.lowerCase.test(password)) {
+        newErrors.password = "Password must contain at least one lowercase letter";
+      } else if (!passwordRegex.digit.test(password)) {
+        newErrors.password = "Password must contain at least one number";
+      } else if (!passwordRegex.specialChar.test(password)) {
+        newErrors.password = "Password must contain at least one special character";
+      }
+    }
+
+    if (!confirmPassword) {
+      newErrors.confirmPassword = "Confirm your password";
+    } else if (password && password !== confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
 
     setErrors(newErrors);
 
-    return Object.keys(newErrors).length === 0; // true jeśli brak błędów
+    return Object.keys(newErrors).length === 0;
   };
+
 
   // nowy handler submit, który najpierw waliduje, a potem wywołuje oryginalny handleSubmit
   const onSubmit = (e) => {
