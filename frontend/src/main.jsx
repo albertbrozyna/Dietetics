@@ -14,7 +14,6 @@ import ChangeClient from './pages/dietetic/change-client/changeClient.jsx';
 import AddClient from './pages/dietetic/change-client/add-client/addClient.jsx';
 import ModifyDiet from './pages/modifyDiet.jsx';
 import DietsModifyDiet from './pages/dietetic/diets/modify/dietsModifyDiet.jsx';
-import AddDiet from './pages/dietetic/diets/add/addDiet.jsx';
 import RecipesView from './pages/dietetic/recipes/view/recipesView.jsx';
 import RecipeEdit from './pages/dietetic/recipes/view/edit/RecipeEdit.jsx';
 import RecipeAdd from "./pages/dietetic/recipes/add/addRecipe.jsx";
@@ -58,7 +57,6 @@ createRoot(document.getElementById('root')).render(
           <Route path="/addClient" element={<AddClient />} />
           <Route path="/modifyDiet" element={<ModifyDiet />} />
           <Route path="/report/:reportID" element={<ReportForm />} />
-          <Route path="/addDiet" element={<AddDiet />} />
           <Route path="/recipesView/:recipeID" element={<RecipesView />} />
           <Route path="/recipes/edit/:recipeID" element={<RecipeEdit />} />
           <Route path="/recipes/add" element={<RecipeAdd/>} />

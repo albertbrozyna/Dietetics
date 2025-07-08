@@ -1,9 +1,8 @@
 import {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Container, Form, Button, Row, Col, Alert } from "react-bootstrap";
+import { Container, Row, Col, Alert } from "react-bootstrap";
 import { API_BASE_URL } from "../../../constans/config.js";
-import theme from "../../../constans/theme.js";
 import "bootstrap/dist/css/bootstrap.min.css";
 import SignupForm from "./SignupForm.jsx";
 import CreateAccountInfo from "./CreateAccountInfo.jsx";
@@ -22,10 +21,6 @@ function Register() {
   const [message, setMessage] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
-  const handleLogin = () => {
-    navigate("/");
-  };
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -47,8 +42,7 @@ function Register() {
 
     try {
       const response = await axios.post(`${API_BASE_URL}/register`, userData);
-      if (response.status === 200) {
-        Alert
+      if (response.status === 201) {
         setMessage("Registered successfully.");
         setTimeout(() => {
           navigate("/");
@@ -73,9 +67,42 @@ function Register() {
       <TopLoginRegisterBar activeButton={"Register"}/>
       <Container className="register-container">
         <Row>
-          <Col md={6}><SignupForm /></Col>
-          <Col md={6}><CreateAccountInfo /></Col>
+          <Col md={6}><SignupForm
+            name={name}
+            setName={setName}
+            lastName={lastName}
+            setLastName={setLastName}
+            email={email}
+            setEmail={setEmail}
+            dateOfBirth={dateOfBirth}
+            setDateOfBirth={setDateOfBirth}
+            gender={gender}
+            setGender={setGender}
+            role={role}
+            setRole={setRole}
+            password={password}
+            setPassword={setPassword}
+            confirmPassword={confirmPassword}
+            setConfirmPassword={setConfirmPassword}
+            handleSubmit={handleRegister}
+            /></Col>
+
+          <Col md={6}>
+            <Row>
+              <CreateAccountInfo/>
+            </Row>
+              {message && (
+                  <Row className="mt-3">
+                    <Col md={12}>
+                      <Alert variant={message.includes("successfully") ? "success" : "danger"} className="text-center">
+                        {message}
+                      </Alert>
+                    </Col>
+                  </Row>
+              )}
+          </Col>
         </Row>
+
       </Container>
     </>
   );
