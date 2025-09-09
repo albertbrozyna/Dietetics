@@ -148,8 +148,9 @@ const SignupForm = ({
                   onChange={(e) => handleDateChange(e.target.value, month, year)}
                   style={{ backgroundColor: theme.colors.primary_lightgray }}
                   isInvalid={!!errors.dateOfBirth}
+                  defaultValue=""
               >
-                <option value="">Day</option>
+                <option value="" disabled hidden>Day</option>
                 {[...Array(31)].map((_, i) => (
                     <option key={i + 1} value={String(i + 1)}>{i + 1}</option>
                 ))}
@@ -158,32 +159,36 @@ const SignupForm = ({
                 {errors.dateOfBirth}
               </Form.Control.Feedback>
             </Col>
+
             <Col>
               <Form.Select
                   value={month}
                   onChange={(e) => handleDateChange(day, e.target.value, year)}
                   style={{ backgroundColor: theme.colors.primary_lightgray }}
                   isInvalid={!!errors.dateOfBirth}
+                  defaultValue=""
               >
-                <option value="">Month</option>
+                <option value="" disabled hidden>Month</option>
                 {[
                   '01', '02', '03', '04', '05', '06',
                   '07', '08', '09', '10', '11', '12'
                 ].map((val, idx) => (
                     <option key={val} value={val}>
-                      {new Date(0, idx).toLocaleString('default', { month: 'long' })}
+                      {new Date(0, idx).toLocaleString('en-US', { month: 'long' })}
                     </option>
                 ))}
               </Form.Select>
             </Col>
+
             <Col>
               <Form.Select
                   value={year}
                   onChange={(e) => handleDateChange(day, month, e.target.value)}
                   style={{ backgroundColor: theme.colors.primary_lightgray }}
                   isInvalid={!!errors.dateOfBirth}
+                  defaultValue=""
               >
-                <option value="">Year</option>
+                <option value="" disabled hidden>Year</option>
                 {[...Array(100)].map((_, i) => {
                   const y = 2024 - i;
                   return <option key={y} value={y}>{y}</option>;
@@ -237,9 +242,9 @@ const SignupForm = ({
                   isInvalid={!!errors.role}
               />
               <Form.Check
-                  inline label="Dietetician" name="role" type="radio" value="Dietetician"
-                  checked={role === "Dietetician"}
-                  onChange={() => setRole("Dietetician")}
+                  inline label="Dietetic" name="role" type="radio" value="Dietetic"
+                  checked={role === "Dietetic"}
+                  onChange={() => setRole("Dietetic")}
                   isInvalid={!!errors.role}
               />
             </div>
