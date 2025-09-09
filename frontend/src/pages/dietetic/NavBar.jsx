@@ -72,6 +72,8 @@ const TopNavbar = () => {
                 <Dropdown.Menu align="end">
                     <Dropdown.Item onClick={() => {
                         localStorage.removeItem('user');
+                        localStorage.removeItem('selectedClient');
+                        localStorage.removeItem('token');
                         navigate('/');
                     }}>
                         Logout

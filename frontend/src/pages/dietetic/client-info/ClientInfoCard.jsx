@@ -58,7 +58,7 @@ const ClientInfoCard = () => {
     };
 
     if (loading) return <p>Loading client info...</p>;
-    if (error) return <p>Error: {error}</p>;
+    if (error) return <p className="text-danger fw-semibold fs-5">Error: {error}</p>;
 
     return (
         <Card className="p-4 shadow-sm flex-fill mb-3" style={{height: "auto"}}>
