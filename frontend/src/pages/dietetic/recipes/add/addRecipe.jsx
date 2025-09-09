@@ -62,8 +62,18 @@ const RecipeAdd = () => {
         }
     };
 
+    const displayUnit = (unit) => {
+        const map = {
+            GRAM: 'g',
+            KILOGRAM: 'kg',
+            MILLILITERS: 'ml',
+            LITERS: 'l'
+        };
+        return map[unit] || unit;
+    };
+
     // Auto calculating carbs, kcal itd
-    useEffect( ()=> {
+    useEffect(() => {
         if (!recipe || !recipe.ingredientList) {
             return;
         }
@@ -71,29 +81,28 @@ const RecipeAdd = () => {
         const totals = recipe.ingredientList.reduce((acc, ing) => {
             const grams = toGrams(ing.quantity, ing.unit);
 
-            acc.totalCarbs    += (ing.product.carbsPerKg    * grams) / 1000;
-            acc.totalProteins += (ing.product.proteinsPerKg * grams) / 1000;
-            acc.totalFats     += (ing.product.fatsPerKg     * grams) / 1000;
-            acc.totalCalories += (ing.product.kcalPerKg  * grams) / 1000;
+            acc.totalCarbs  += (ing.product.carbsPerKg    * grams) / 1000;
+            acc.totalProtein+= (ing.product.proteinsPerKg * grams) / 1000;
+            acc.totalFats   += (ing.product.fatsPerKg     * grams) / 1000;
+            acc.totalKcal   += (ing.product.kcalPerKg     * grams) / 1000;
 
             return acc;
         }, {
             totalCarbs: 0,
-            totalProteins: 0,
+            totalProtein: 0,
             totalFats: 0,
-            totalCalories: 0
+            totalKcal: 0
         });
 
-        // Update recipe
         setRecipe(prev => ({
             ...prev,
-            totalCarbs:    Number(totals.totalCarbs.toFixed(1)),
-            totalProteins: Number(totals.totalProteins.toFixed(1)),
-            totalFats:     Number(totals.totalFats.toFixed(1)),
-            totalCalories: Number(totals.totalCalories.toFixed(1)),
+            totalCarbs:   Number(totals.totalCarbs.toFixed(1)),
+            totalProtein: Number(totals.totalProtein.toFixed(1)),
+            totalFats:    Number(totals.totalFats.toFixed(1)),
+            totalKcal:    Number(totals.totalKcal.toFixed(1)),
         }));
+    }, [recipe?.ingredientList]);
 
-    },[recipe?.ingredientList]);
 
     // Handle product search
     const handleSearch = async (searchTerm) => {
@@ -148,10 +157,18 @@ const RecipeAdd = () => {
         };
         const convertedUnit = unitMap[unit] || 'GRAM';
 
+        const grams = toGrams(parseFloat(quantity), unit);
+
         const newIngredient = {
             product,
             quantity: parseFloat(quantity),
-            unit: convertedUnit
+            unit: convertedUnit,
+            nutrition: {
+                carbs: +(product.carbsPerKg * grams / 1000).toFixed(1),
+                proteins: +(product.proteinsPerKg * grams / 1000).toFixed(1),
+                fats: +(product.fatsPerKg * grams / 1000).toFixed(1),
+                kcal: +(product.kcalPerKg * grams / 1000).toFixed(1),
+            }
         };
 
         setRecipe(prev => {
@@ -340,31 +357,97 @@ const RecipeAdd = () => {
                 )}
 
                 {recipe.ingredientList?.length > 0 && (
-                    <div className="mt-4 recipe-section">
-                        <h5>Current Ingredients</h5>
-                        <ListGroup>
-                            {recipe.ingredientList.map((ing, index) => (
-                                <ListGroup.Item key={index}
-                                                className="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>{ing.product.name}</strong> – {ing.quantity} {ing.unit}
-                                    </div>
-                                    <Button
-                                        variant="outline-danger"
-                                        size="sm"
-                                        onClick={() => {
-                                            setRecipe(prev => ({
-                                                ...prev,
-                                                ingredientList: prev.ingredientList.filter((_, i) => i !== index)
-                                            }));
-                                        }}
+                    <>
+                        <div className="mt-4 recipe-section">
+                            <h5>Current Ingredients</h5>
+                            <ListGroup>
+                                {recipe.ingredientList.map((ing, index) => (
+                                    <ListGroup.Item
+                                        key={index}
+                                        className="p-3 d-flex justify-content-between align-items-center"
                                     >
-                                        Remove
-                                    </Button>
-                                </ListGroup.Item>
-                            ))}
-                        </ListGroup>
-                    </div>
+                                        <div>
+                                            <strong>{ing.product.name}</strong> – {ing.quantity} {displayUnit(ing.unit)}
+                                            {ing.nutrition && (
+                                                <div className="text-muted small">
+                                                    {ing.nutrition.kcal} kcal | {ing.nutrition.carbs}g carbs
+                                                    | {ing.nutrition.proteins}g proteins | {ing.nutrition.fats}g fats
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <Button
+                                            variant="outline-danger"
+                                            size="sm"
+                                            onClick={() =>
+                                                setRecipe(prev => ({
+                                                    ...prev,
+                                                    ingredientList: prev.ingredientList.filter((_, i) => i !== index)
+                                                }))
+                                            }
+                                        >
+                                            Remove
+                                        </Button>
+                                    </ListGroup.Item>
+                                ))}
+                            </ListGroup>
+                        </div>
+
+                        <Form.Group className="mb-3 mt-4">
+                            <Form.Label>Total Nutrition</Form.Label>
+                            <Row className="g-2">
+                                <Col>
+                                    <Form.Label>Total Calories</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalKcal"
+                                        placeholder="Calories"
+                                        value={recipe.totalKcal}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.01"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Carbs</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalCarbs"
+                                        placeholder="Carbs (g)"
+                                        value={recipe.totalCarbs}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.01"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Protein</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalProtein"
+                                        placeholder="Proteins (g)"
+                                        value={recipe.totalProtein}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.01"
+                                    />
+                                </Col>
+                                <Col>
+                                    <Form.Label>Total Fats</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="totalFats"
+                                        placeholder="Fats (g)"
+                                        value={recipe.totalFats}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.01"
+                                    />
+                                </Col>
+                            </Row>
+                        </Form.Group>
+
+                    </>
                 )}
 
                 <Form.Group className="mb-3 mt-4">

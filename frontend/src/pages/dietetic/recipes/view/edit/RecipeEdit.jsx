@@ -417,8 +417,6 @@ const RecipeEdit = () => {
                                             )}
                                         </div>
 
-                                        <div></div>
-
                                         <Button
                                             variant="outline-danger"
                                             size="sm"
