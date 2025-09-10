@@ -149,6 +149,196 @@ public class  DataInitializer implements CommandLineRunner {
                     .proteinsPerKg(100.0f)
                     .build();
 
+            Product salmon = Product.builder()
+                    .name("Salmon")
+                    .category("Fish")
+                    .kcalPerKg(2080f)
+                    .fatsPerKg(130f)
+                    .carbsPerKg(0f)
+                    .proteinsPerKg(200f)
+                    .build();
+
+            Product beef = Product.builder()
+                    .name("Beef")
+                    .category("Meat")
+                    .kcalPerKg(2500f)
+                    .fatsPerKg(200f)
+                    .carbsPerKg(0f)
+                    .proteinsPerKg(260f)
+                    .build();
+
+            Product potato = Product.builder()
+                    .name("Potato")
+                    .category("Vegetable")
+                    .kcalPerKg(770f)
+                    .fatsPerKg(1.0f)
+                    .carbsPerKg(170f)
+                    .proteinsPerKg(20.0f)
+                    .build();
+
+            Product broccoli = Product.builder()
+                    .name("Broccoli")
+                    .category("Vegetable")
+                    .kcalPerKg(340f)
+                    .fatsPerKg(3.0f)
+                    .carbsPerKg(60.0f)
+                    .proteinsPerKg(30.0f)
+                    .build();
+
+            Product tomato = Product.builder()
+                    .name("Tomato")
+                    .category("Vegetable")
+                    .kcalPerKg(180f)
+                    .fatsPerKg(0.5f)
+                    .carbsPerKg(40.0f)
+                    .proteinsPerKg(8.0f)
+                    .build();
+
+            Product cucumber = Product.builder()
+                    .name("Cucumber")
+                    .category("Vegetable")
+                    .kcalPerKg(160f)
+                    .fatsPerKg(0.2f)
+                    .carbsPerKg(35.0f)
+                    .proteinsPerKg(6.0f)
+                    .build();
+
+            Product spinach = Product.builder()
+                    .name("Spinach")
+                    .category("Vegetable")
+                    .kcalPerKg(230f)
+                    .fatsPerKg(3.0f)
+                    .carbsPerKg(20.0f)
+                    .proteinsPerKg(30.0f)
+                    .build();
+
+            Product avocado = Product.builder()
+                    .name("Avocado")
+                    .category("Fruit")
+                    .kcalPerKg(1600f)
+                    .fatsPerKg(150f)
+                    .carbsPerKg(80f)
+                    .proteinsPerKg(20f)
+                    .build();
+
+            Product cheese = Product.builder()
+                    .name("Cheddar Cheese")
+                    .category("Dairy")
+                    .kcalPerKg(4020f)
+                    .fatsPerKg(330f)
+                    .carbsPerKg(13f)
+                    .proteinsPerKg(250f)
+                    .build();
+
+            Product milk = Product.builder()
+                    .name("Milk")
+                    .category("Dairy")
+                    .kcalPerKg(420f)
+                    .fatsPerKg(20f)
+                    .carbsPerKg(50f)
+                    .proteinsPerKg(35f)
+                    .build();
+
+            Product peanutButter = Product.builder()
+                    .name("Peanut Butter")
+                    .category("Spread")
+                    .kcalPerKg(5880f)
+                    .fatsPerKg(500f)
+                    .carbsPerKg(200f)
+                    .proteinsPerKg(250f)
+                    .build();
+
+            Product bread = Product.builder()
+                    .name("Whole Wheat Bread")
+                    .category("Grain")
+                    .kcalPerKg(2500f)
+                    .fatsPerKg(40f)
+                    .carbsPerKg(460f)
+                    .proteinsPerKg(110f)
+                    .build();
+
+            Product pasta = Product.builder()
+                    .name("Pasta")
+                    .category("Grain")
+                    .kcalPerKg(1300f)
+                    .fatsPerKg(15f)
+                    .carbsPerKg(270f)
+                    .proteinsPerKg(50f)
+                    .build();
+
+            Product tuna = Product.builder()
+                    .name("Canned Tuna")
+                    .category("Fish")
+                    .kcalPerKg(1320f)
+                    .fatsPerKg(10f)
+                    .carbsPerKg(0f)
+                    .proteinsPerKg(290f)
+                    .build();
+
+            Product carrots = Product.builder()
+                    .name("Carrot")
+                    .category("Vegetable")
+                    .kcalPerKg(410f)
+                    .fatsPerKg(1f)
+                    .carbsPerKg(95f)
+                    .proteinsPerKg(9f)
+                    .build();
+
+            Product orange = Product.builder()
+                    .name("Orange")
+                    .category("Fruit")
+                    .kcalPerKg(470f)
+                    .fatsPerKg(1f)
+                    .carbsPerKg(120f)
+                    .proteinsPerKg(9f)
+                    .build();
+
+            Product strawberry = Product.builder()
+                    .name("Strawberry")
+                    .category("Fruit")
+                    .kcalPerKg(320f)
+                    .fatsPerKg(1f)
+                    .carbsPerKg(75f)
+                    .proteinsPerKg(7f)
+                    .build();
+
+            Product almond = Product.builder()
+                    .name("Almonds")
+                    .category("Nuts")
+                    .kcalPerKg(5790f)
+                    .fatsPerKg(490f)
+                    .carbsPerKg(220f)
+                    .proteinsPerKg(210f)
+                    .build();
+
+            Product honey = Product.builder()
+                    .name("Honey")
+                    .category("Sweetener")
+                    .kcalPerKg(3040f)
+                    .fatsPerKg(0f)
+                    .carbsPerKg(820f)
+                    .proteinsPerKg(3f)
+                    .build();
+
+            productService.addProduct(productService.mapToDTO(salmon));
+            productService.addProduct(productService.mapToDTO(beef));
+            productService.addProduct(productService.mapToDTO(potato));
+            productService.addProduct(productService.mapToDTO(broccoli));
+            productService.addProduct(productService.mapToDTO(tomato));
+            productService.addProduct(productService.mapToDTO(cucumber));
+            productService.addProduct(productService.mapToDTO(spinach));
+            productService.addProduct(productService.mapToDTO(avocado));
+            productService.addProduct(productService.mapToDTO(cheese));
+            productService.addProduct(productService.mapToDTO(milk));
+            productService.addProduct(productService.mapToDTO(peanutButter));
+            productService.addProduct(productService.mapToDTO(bread));
+            productService.addProduct(productService.mapToDTO(pasta));
+            productService.addProduct(productService.mapToDTO(tuna));
+            productService.addProduct(productService.mapToDTO(carrots));
+            productService.addProduct(productService.mapToDTO(orange));
+            productService.addProduct(productService.mapToDTO(strawberry));
+            productService.addProduct(productService.mapToDTO(almond));
+            productService.addProduct(productService.mapToDTO(honey));
             productService.addProduct(productService.mapToDTO(oatmeal));
             productService.addProduct(productService.mapToDTO(yogurt));
             productService.addProduct(productService.mapToDTO(banana));
@@ -282,6 +472,170 @@ public class  DataInitializer implements CommandLineRunner {
                     .imageUrl("/uploads/recipes/gyeran-bap-5.jpg")
                     .build();
 
+            Ingredient salmonIng = Ingredient.builder()
+                    .product(salmon)
+                    .quantity(200f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient broccoliIng = Ingredient.builder()
+                    .product(broccoli)
+                    .quantity(150f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Recipe salmonRecipe = Recipe.builder()
+                    .name("Baked Salmon with Broccoli")
+                    .mealType("Dinner")
+                    .ingredientList(List.of(salmonIng, broccoliIng))
+                    .totalKcal(recipeService.calculateTotalKcal(List.of(salmonIng, broccoliIng)))
+                    .totalProtein(recipeService.calculateTotalProteins(List.of(salmonIng, broccoliIng)))
+                    .totalFats(recipeService.calculateTotalFats(List.of(salmonIng, broccoliIng)))
+                    .totalCarbs(recipeService.calculateTotalCarbs(List.of(salmonIng, broccoliIng)))
+                    .preparationSteps("1. Preheat oven to 180°C\n"
+                            + "2. Place salmon on tray, season with salt, pepper, lemon\n"
+                            + "3. Bake for 20 minutes\n"
+                            + "4. Steam broccoli and serve together")
+                    .imageUrl("/uploads/recipes/salmon-broccoli.jpg")
+                    .build();
+
+            Ingredient tunaIng = Ingredient.builder()
+                    .product(tuna)
+                    .quantity(150f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient tomatoIng = Ingredient.builder()
+                    .product(tomato)
+                    .quantity(100f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient cucumberIng = Ingredient.builder()
+                    .product(cucumber)
+                    .quantity(100f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient spinachIng = Ingredient.builder()
+                    .product(spinach)
+                    .quantity(50f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Recipe tunaSalad = Recipe.builder()
+                    .name("Tuna Salad")
+                    .mealType("Lunch")
+                    .ingredientList(List.of(tunaIng, tomatoIng, cucumberIng, spinachIng))
+                    .totalKcal(recipeService.calculateTotalKcal(List.of(tunaIng, tomatoIng, cucumberIng, spinachIng)))
+                    .totalProtein(recipeService.calculateTotalProteins(List.of(tunaIng, tomatoIng, cucumberIng, spinachIng)))
+                    .totalFats(recipeService.calculateTotalFats(List.of(tunaIng, tomatoIng, cucumberIng, spinachIng)))
+                    .totalCarbs(recipeService.calculateTotalCarbs(List.of(tunaIng, tomatoIng, cucumberIng, spinachIng)))
+                    .preparationSteps("1. Drain tuna\n"
+                            + "2. Chop tomato and cucumber\n"
+                            + "3. Mix all with spinach and season with olive oil and lemon")
+                    .imageUrl("/uploads/recipes/tuna-salad.jpg")
+                    .build();
+
+            Ingredient beefIng = Ingredient.builder()
+                    .product(beef)
+                    .quantity(200f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient pastaIng = Ingredient.builder()
+                    .product(pasta)
+                    .quantity(150f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient carrotIng = Ingredient.builder()
+                    .product(carrots)
+                    .quantity(80f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Recipe spaghettiRecipe = Recipe.builder()
+                    .name("Spaghetti with Beef and Veggies")
+                    .mealType("Dinner")
+                    .ingredientList(List.of(beefIng, pastaIng, tomatoIng, carrotIng))
+                    .totalKcal(recipeService.calculateTotalKcal(List.of(beefIng, pastaIng, tomatoIng, carrotIng)))
+                    .totalProtein(recipeService.calculateTotalProteins(List.of(beefIng, pastaIng, tomatoIng, carrotIng)))
+                    .totalFats(recipeService.calculateTotalFats(List.of(beefIng, pastaIng, tomatoIng, carrotIng)))
+                    .totalCarbs(recipeService.calculateTotalCarbs(List.of(beefIng, pastaIng, tomatoIng, carrotIng)))
+                    .preparationSteps("1. Cook pasta al dente\n"
+                            + "2. Fry ground beef with spices\n"
+                            + "3. Add chopped tomatoes and carrots, simmer 10 min\n"
+                            + "4. Combine with pasta and serve")
+                    .imageUrl("/uploads/recipes/spaghetti-beef.jpg")
+                    .build();
+
+            Ingredient breadIng = Ingredient.builder()
+                    .product(bread)
+                    .quantity(80f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient pbIng = Ingredient.builder()
+                    .product(peanutButter)
+                    .quantity(30f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient bananaIng2 = Ingredient.builder()
+                    .product(banana)
+                    .quantity(100f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Recipe pbSandwich = Recipe.builder()
+                    .name("Peanut Butter Banana Sandwich")
+                    .mealType("Snack")
+                    .ingredientList(List.of(breadIng, pbIng, bananaIng2))
+                    .totalKcal(recipeService.calculateTotalKcal(List.of(breadIng, pbIng, bananaIng2)))
+                    .totalProtein(recipeService.calculateTotalProteins(List.of(breadIng, pbIng, bananaIng2)))
+                    .totalFats(recipeService.calculateTotalFats(List.of(breadIng, pbIng, bananaIng2)))
+                    .totalCarbs(recipeService.calculateTotalCarbs(List.of(breadIng, pbIng, bananaIng2)))
+                    .preparationSteps("1. Toast bread\n"
+                            + "2. Spread peanut butter\n"
+                            + "3. Add banana slices and serve")
+                    .imageUrl("/uploads/recipes/pb-banana-sandwich.jpg")
+                    .build();
+
+// Smoothie truskawkowe
+            Ingredient strawberryIng = Ingredient.builder()
+                    .product(strawberry)
+                    .quantity(150f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Ingredient milkIng = Ingredient.builder()
+                    .product(milk)
+                    .quantity(200f)
+                    .unit(Unit.MILLILITERS)
+                    .build();
+
+            Ingredient honeyIng = Ingredient.builder()
+                    .product(honey)
+                    .quantity(20f)
+                    .unit(Unit.GRAM)
+                    .build();
+
+            Recipe strawberrySmoothie = Recipe.builder()
+                    .name("Strawberry Smoothie")
+                    .mealType("Breakfast")
+                    .ingredientList(List.of(strawberryIng, milkIng, honeyIng))
+                    .totalKcal(recipeService.calculateTotalKcal(List.of(strawberryIng, milkIng, honeyIng)))
+                    .totalProtein(recipeService.calculateTotalProteins(List.of(strawberryIng, milkIng, honeyIng)))
+                    .totalFats(recipeService.calculateTotalFats(List.of(strawberryIng, milkIng, honeyIng)))
+                    .totalCarbs(recipeService.calculateTotalCarbs(List.of(strawberryIng, milkIng, honeyIng)))
+                    .preparationSteps("1. Add all ingredients to blender\n"
+                            + "2. Blend until smooth\n"
+                            + "3. Serve chilled")
+                    .imageUrl("/uploads/recipes/strawberry-smoothie.jpg")
+                    .build();
+
+
             // Add diets
 
             Diet weightLossDiet = Diet.builder()
@@ -405,6 +759,134 @@ public class  DataInitializer implements CommandLineRunner {
 
             dietService.saveDiet(highProteinStart);
 
+            Diet mediterraneanDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("Mediterranean Diet")
+                    .description("Rich in fish, vegetables, and olive oil.")
+                    .purpose("Heart health and balanced nutrition.")
+                    .dietitianId(savedUser2.getId())
+                    .totalKcal(2200f)
+                    .totalProtein(120f)
+                    .totalFats(80f)
+                    .totalCarbs(250f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            "08:00", oatmealBowl,
+                                            "12:30", chickenRecipe,
+                                            "18:30", riceEggBowl
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+            Diet ketoDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("Keto Diet")
+                    .description("Low carb, high fat diet.")
+                    .purpose("Weight loss and stable energy.")
+                    .dietitianId(savedUser4.getId())
+                    .totalKcal(2000f)
+                    .totalProtein(140f)
+                    .totalFats(150f)
+                    .totalCarbs(30f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            "09:00", chickenRecipe,
+                                            "14:00", yogurtParfait
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+            Diet vegetarianDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("Vegetarian Diet")
+                    .description("Plant-based meals rich in fibers and vitamins.")
+                    .purpose("General health and wellness.")
+                    .dietitianId(savedUser2.getId())
+                    .totalKcal(2100f)
+                    .totalProtein(100f)
+                    .totalFats(60f)
+                    .totalCarbs(300f)
+                    .days(List.of(
+                            DietDay.builder()
+                                    .recipes(Map.of(
+                                            "07:30", bananaSmoothie,
+                                            "13:00", oatmealBowl,
+                                            "18:30", yogurtParfait
+                                    ))
+                                    .build()
+                    ))
+                    .build();
+
+            Diet sevenDayDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("7-Day Balanced Plan")
+                    .description("Full week balanced meal plan for energy and health.")
+                    .purpose("Designed to cover 7 days with varied meals.")
+                    .dietitianId(savedUser2.getId())
+                    .totalKcal(2200f)
+                    .totalProtein(150f)
+                    .totalFats(70f)
+                    .totalCarbs(200f)
+                    .days(List.of(
+                            DietDay.builder().recipes(Map.of("08:00", oatmealBowl, "13:00", chickenRecipe, "19:00", riceEggBowl)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", bananaSmoothie, "13:00", tunaSalad, "19:00", spaghettiRecipe)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", yogurtParfait, "13:00", chickenRecipe, "19:00", salmonRecipe)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", oatmealBowl, "13:00", spaghettiRecipe, "19:00", riceEggBowl)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", strawberrySmoothie, "13:00", tunaSalad, "19:00", chickenRecipe)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", bananaSmoothie, "13:00", salmonRecipe, "19:00", riceEggBowl)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", oatmealBowl, "13:00", chickenRecipe, "19:00", tunaSalad)).build()
+                    ))
+                    .build();
+
+
+            Diet fiveDayDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("5-Day Energy Plan")
+                    .description("Diet for five days focused on keeping energy levels high.")
+                    .purpose("Great for work week routine.")
+                    .dietitianId(savedUser4.getId())
+                    .totalKcal(2100f)
+                    .totalProtein(140f)
+                    .totalFats(65f)
+                    .totalCarbs(220f)
+                    .days(List.of(
+                            DietDay.builder().recipes(Map.of("08:00", yogurtParfait, "12:00", chickenRecipe, "18:00", riceEggBowl)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", oatmealBowl, "12:00", tunaSalad, "18:00", spaghettiRecipe)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", bananaSmoothie, "12:00", chickenRecipe, "18:00", salmonRecipe)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", strawberrySmoothie, "12:00", tunaSalad, "18:00", riceEggBowl)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", oatmealBowl, "12:00", chickenRecipe, "18:00", spaghettiRecipe)).build()
+                    ))
+                    .build();
+
+            Diet threeDayDiet = Diet.builder()
+                    .privateDiet(false)
+                    .name("3-Day Reset Plan")
+                    .description("Short 3-day diet to reset metabolism.")
+                    .purpose("Ideal for quick reset or detox before training block.")
+                    .dietitianId(savedUser2.getId())
+                    .totalKcal(1800f)
+                    .totalProtein(130f)
+                    .totalFats(55f)
+                    .totalCarbs(150f)
+                    .days(List.of(
+                            DietDay.builder().recipes(Map.of("08:00", oatmealBowl, "12:00", chickenRecipe, "18:00", riceEggBowl)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", bananaSmoothie, "12:00", tunaSalad, "18:00", salmonRecipe)).build(),
+                            DietDay.builder().recipes(Map.of("08:00", yogurtParfait, "12:00", spaghettiRecipe, "18:00", chickenRecipe)).build()
+                    ))
+                    .build();
+
+            dietService.saveDiet(sevenDayDiet);
+            dietService.saveDiet(fiveDayDiet);
+            dietService.saveDiet(threeDayDiet);
+            dietService.saveDiet(mediterraneanDiet);
+            dietService.saveDiet(ketoDiet);
+            dietService.saveDiet(vegetarianDiet);
+
+
             // --- Save Recipes ---
             recipeService.saveRecipe(fruitRecipe);
             recipeService.saveRecipe(chickenRecipe);
@@ -412,6 +894,11 @@ public class  DataInitializer implements CommandLineRunner {
             recipeService.saveRecipe(riceEggBowl);
             recipeService.saveRecipe(oatmealBowl);
             recipeService.saveRecipe(yogurtParfait);
+            recipeService.saveRecipe(salmonRecipe);
+            recipeService.saveRecipe(tunaSalad);
+            recipeService.saveRecipe(spaghettiRecipe);
+            recipeService.saveRecipe(pbSandwich);
+            recipeService.saveRecipe(strawberrySmoothie);
 
             person2.assignClientToDietitian(person3.getId());
 
