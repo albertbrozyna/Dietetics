@@ -64,3 +64,10 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+@font-face {
+  font-family: 'Quicksand';
+  src: url('/fonts/Quicksand/static/Quicksand-VariableFont_wght.tff') format('truetype');
+  font-weight: Bold;
+  font-style: normal;
+}
