@@ -53,7 +53,14 @@ cd ..
 docker compose up --build
 ```
 
-Open http://localhost. You can register an account or use one of the demo accounts created in [`DataInitializer.java`](backend/src/main/java/org/app/springapp/config/DataInitializer.java); their password is `bb`.
+Open http://localhost. You can register an account or use a demo one (password `bb` for all):
+
+| Email | Role |
+|---|---|
+| `dietitian@example.com` | Dietitian |
+| `client@example.com` | Client assigned to the dietitian, with a meal plan and reports |
+| `client2@example.com` | Client assigned to the dietitian, no plan yet |
+| `client3@example.com` | Client without a dietitian |
 
 The API accepts browser requests only from `http://localhost`, so the frontend has to run on port 80. For development without Docker, start MongoDB on port 27017, set `SPRING_DATA_MONGODB_URI=mongodb://localhost:27017/mydb` for the backend, and run the frontend with `npm run dev -- --port 80`.
 

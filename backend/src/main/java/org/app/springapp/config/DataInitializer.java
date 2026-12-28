@@ -33,11 +33,11 @@ public class  DataInitializer implements CommandLineRunner {
 
 
         if(userService.countRecords() == 0){
-            User person1 = new User("Jakub","Bak", LocalDate.of(2002, 4, 30), 85.5, 183.2, "Male","bakjakub@gmail.com","Client",  passwordEncoder.encode("bb"));
-            User person2 = new User("Albert","Brozyna", LocalDate.of(2005, 7, 30), 84, 192.3, "Male","brozynaalbert@gmail.com","Dietetic", passwordEncoder.encode("bb"));
+            User person1 = new User("Piotr","Zielinski", LocalDate.of(1995, 3, 14), 85.5, 180, "Male","client@example.com","Client",  passwordEncoder.encode("bb"));
+            User person2 = new User("Anna","Nowak", LocalDate.of(1988, 9, 2), 62, 168, "Female","dietitian@example.com","Dietetic", passwordEncoder.encode("bb"));
 
-            User person3 = new User("Rafal","Szkopik", LocalDate.of(2003, 4, 25), 0, 180, "Male","szkopikrafal@gmail.com","Client", passwordEncoder.encode("bb"));
-            User person4 = new User("Zbysław","Ciszek", LocalDate.of(1999,12,12),45, 150.5,"Male","zb@gmail.com","Client", passwordEncoder.encode("bb"));
+            User person3 = new User("Marta","Lis", LocalDate.of(1992, 11, 20), 70, 172, "Female","client2@example.com","Client", passwordEncoder.encode("bb"));
+            User person4 = new User("Jan","Wrona", LocalDate.of(1990, 1, 8), 78, 176, "Male","client3@example.com","Client", passwordEncoder.encode("bb"));
 
 
             User savedUser1 = userService.saveUser(person1);
